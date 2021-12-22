@@ -7,14 +7,15 @@ import android.view.ViewGroup
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import by.kirich1409.viewbindingdelegate.viewBinding
-import de.datlag.burningseries.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import de.datlag.burningseries.R
 import de.datlag.burningseries.common.expand
 import de.datlag.burningseries.common.isTelevision
-import de.datlag.burningseries.common.safeActivity
 import de.datlag.burningseries.common.safeContext
 import de.datlag.burningseries.databinding.DialogSaveScrapedBinding
+import io.michaelrocks.paranoid.Obfuscate
 
+@Obfuscate
 class SaveScrapedDialog : BottomSheetDialogFragment() {
 
     private val binding: DialogSaveScrapedBinding by viewBinding()
