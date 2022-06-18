@@ -29,7 +29,7 @@ import kotlinx.serialization.Serializable
 @Obfuscate
 data class SeasonData(
     @ColumnInfo(name = "title") @SerialName("title") val title: String = String(),
-    @ColumnInfo(name = "value") @SerialName("name") val value: Int = 1,
+    @ColumnInfo(name = "value") @SerialName("value") val value: Int = 1,
     @ColumnInfo(name = "seriesId") var seriesId: Long = 0L
 ) : Parcelable {
     @PrimaryKey(autoGenerate = true)
