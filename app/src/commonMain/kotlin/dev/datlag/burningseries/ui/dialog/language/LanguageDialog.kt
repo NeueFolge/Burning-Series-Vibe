@@ -21,7 +21,8 @@ fun LanguageDialog(component: LanguageComponent) {
     val selectedLanguage by component.selectedLanguage.collectAsState(null)
 
     if (!languages.isNullOrEmpty() && !selectedLanguage.isNullOrEmpty()) {
-        var selectedItem by remember { mutableStateOf(languages!!.find { it.value.equals(selectedLanguage, true) }) }
+        val currentSelectedLanguage = remember { languages!!.find { it.value.equals(selectedLanguage, true) } }
+        var selectedItem by remember { mutableStateOf(currentSelectedLanguage) }
 
         AlertDialog(
             onDismissRequest = {
@@ -30,7 +31,8 @@ fun LanguageDialog(component: LanguageComponent) {
             title = {
                 Text(
                     text = "Select language",
-                    style = MaterialTheme.typography.headlineMedium
+                    style = MaterialTheme.typography.headlineMedium,
+                    maxLines = 1
                 )
             },
             text = {
@@ -63,7 +65,11 @@ fun LanguageDialog(component: LanguageComponent) {
             },
             confirmButton = {
                 TextButton(onClick = {
-                    component.onDismissClicked()
+                    if (selectedItem != null && selectedItem != currentSelectedLanguage) {
+                        component.onConfirmNewLanguage(selectedItem!!)
+                    } else {
+                        component.onDismissClicked()
+                    }
                 }, modifier = Modifier.padding(bottom = 8.dp)) {
                     Icon(
                         imageVector = Icons.Default.Check,
@@ -73,10 +79,12 @@ fun LanguageDialog(component: LanguageComponent) {
                 }
             },
             dismissButton = {
-                TextButton(onClick = {
-                    component.onDismissClicked()
-                }, modifier = Modifier.padding(bottom = 8.dp),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                TextButton(
+                    onClick = {
+                        component.onDismissClicked()
+                    },
+                    modifier = Modifier.padding(bottom = 8.dp),
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                 ) {
                     Icon(
                         imageVector = Icons.Default.Clear,
