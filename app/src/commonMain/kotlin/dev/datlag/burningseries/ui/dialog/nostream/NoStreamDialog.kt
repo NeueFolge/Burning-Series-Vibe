@@ -12,56 +12,59 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.datlag.burningseries.LocalStringRes
+import dev.datlag.burningseries.ui.custom.DialogSurface
 
 @OptIn(ExperimentalMaterialApi::class)
 @Composable
 fun NoStreamDialog(component: NoStreamComponent) {
-    AlertDialog(
-        modifier = Modifier.defaultMinSize(minWidth = 300.dp),
-        onDismissRequest = {
-            component.onDismissClicked()
-        },
-        title = {
-            Text(
-                text = LocalStringRes.current.noStreamingSourceHeader,
-                style = MaterialTheme.typography.headlineMedium,
-                maxLines = 1
-            )
-        },
-        text = {
-            Text(
-                text = LocalStringRes.current.noStreamingSourceText
-            )
-        },
-        confirmButton = {
-            TextButton(onClick = {
-                component.onConfirmActivate()
-            }, modifier = Modifier.padding(bottom = 8.dp)) {
-                Icon(
-                    imageVector = Icons.Default.Edit,
-                    contentDescription = null
-                )
+    DialogSurface {
+        AlertDialog(
+            modifier = Modifier.defaultMinSize(minWidth = 400.dp),
+            onDismissRequest = {
+                component.onDismissClicked()
+            },
+            title = {
                 Text(
-                    text = LocalStringRes.current.activate
+                    text = LocalStringRes.current.noStreamingSourceHeader,
+                    style = MaterialTheme.typography.headlineMedium,
+                    maxLines = 2
                 )
-            }
-        },
-        dismissButton = {
-            TextButton(
-                onClick = {
-                    component.onDismissClicked()
-                },
-                modifier = Modifier.padding(bottom = 8.dp),
-                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Clear,
-                    contentDescription = null
-                )
+            },
+            text = {
                 Text(
-                    text = LocalStringRes.current.close
+                    text = LocalStringRes.current.noStreamingSourceText
                 )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    component.onConfirmActivate()
+                }, modifier = Modifier.padding(bottom = 8.dp)) {
+                    Icon(
+                        imageVector = Icons.Default.Edit,
+                        contentDescription = null
+                    )
+                    Text(
+                        text = LocalStringRes.current.activate
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        component.onDismissClicked()
+                    },
+                    modifier = Modifier.padding(bottom = 8.dp),
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Clear,
+                        contentDescription = null
+                    )
+                    Text(
+                        text = LocalStringRes.current.close
+                    )
+                }
             }
-        }
-    )
+        )
+    }
 }
