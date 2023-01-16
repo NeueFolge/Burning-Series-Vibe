@@ -11,6 +11,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.datlag.burningseries.LocalStringRes
 import dev.datlag.burningseries.common.trimHref
@@ -31,12 +32,16 @@ fun SaveResultDialog(component: SaveResultComponent) {
                 Text(
                     text = if (component.success) strings.saveSuccessHeader else strings.saveErrorHeader,
                     style = MaterialTheme.typography.headlineMedium,
-                    maxLines = 2
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    softWrap = true
                 )
             },
             text = {
                 Text(
-                    text = if (component.success) strings.saveSuccess else strings.saveError
+                    text = if (component.success) strings.saveSuccess else strings.saveError,
+                    overflow = TextOverflow.Ellipsis,
+                    softWrap = true
                 )
             },
             buttons = {
@@ -59,8 +64,10 @@ fun SaveResultDialog(component: SaveResultComponent) {
                     ) {
                         Icon(
                             imageVector = Icons.Default.PlayArrow,
-                            contentDescription = LocalStringRes.current.watch
+                            contentDescription = LocalStringRes.current.watch,
+                            modifier = Modifier.size(ButtonDefaults.IconSize)
                         )
+                        Spacer(modifier = Modifier.size(ButtonDefaults.IconSpacing))
                         Text(
                             text = LocalStringRes.current.watch
                         )
@@ -76,8 +83,10 @@ fun SaveResultDialog(component: SaveResultComponent) {
                     ) {
                         Icon(
                             imageVector = Icons.Default.ArrowBack,
-                            contentDescription = LocalStringRes.current.back
+                            contentDescription = LocalStringRes.current.back,
+                            modifier = Modifier.size(ButtonDefaults.IconSize)
                         )
+                        Spacer(modifier = Modifier.size(ButtonDefaults.IconSpacing))
                         Text(
                             text = LocalStringRes.current.back
                         )
@@ -85,12 +94,14 @@ fun SaveResultDialog(component: SaveResultComponent) {
                     TextButton(
                         onClick = {
                             component.onDismissClicked()
-                        }
+                        },
                     ) {
                         Icon(
                             imageVector = Icons.Default.Edit,
-                            contentDescription = LocalStringRes.current.`continue`
+                            contentDescription = LocalStringRes.current.`continue`,
+                            modifier = Modifier.size(ButtonDefaults.IconSize)
                         )
+                        Spacer(modifier = Modifier.size(ButtonDefaults.IconSpacing))
                         Text(
                             text = LocalStringRes.current.`continue`
                         )
