@@ -20,6 +20,8 @@ import dev.datlag.burningseries.github.GitHub
 import dev.datlag.burningseries.github.createGitHub
 import dev.datlag.burningseries.network.EpisodeStateMachine
 import dev.datlag.burningseries.network.HomeStateMachine
+import dev.datlag.burningseries.network.MovieStateMachine
+import dev.datlag.burningseries.network.MovieStreamStateMachine
 import dev.datlag.burningseries.network.SaveStateMachine
 import dev.datlag.burningseries.network.SearchStateMachine
 import dev.datlag.burningseries.network.SeriesStateMachine
@@ -97,6 +99,18 @@ data object NetworkModule {
                 client = instanceOrNull<HttpClient>("STREAM_CLIENT") ?: instance(),
                 firebaseAuth = nullableFirebaseInstance()?.auth,
                 fireStore = nullableFirebaseInstance()?.store,
+                crashlytics = nullableFirebaseInstance()?.crashlytics
+            )
+        }
+        bindProvider<MovieStateMachine> {
+            MovieStateMachine(
+                client = instance(),
+                crashlytics = nullableFirebaseInstance()?.crashlytics
+            )
+        }
+        bindProvider<MovieStreamStateMachine> {
+            MovieStreamStateMachine(
+                client = instanceOrNull<HttpClient>("STREAM_CLIENT") ?: instance(),
                 crashlytics = nullableFirebaseInstance()?.crashlytics
             )
         }

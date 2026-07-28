@@ -1,0 +1,72 @@
+package dev.datlag.burningseries.network
+
+import com.freeletics.flowredux.dsl.FlowReduxStateMachine
+import dev.datlag.burningseries.firebase.FirebaseFactory
+import dev.datlag.burningseries.network.state.MovieStreamAction
+import dev.datlag.burningseries.network.state.MovieStreamState
+import dev.datlag.tooling.async.suspendCatching
+import dev.datlag.skeo.Skeo
+import io.ktor.client.HttpClient
+import kotlinx.collections.immutable.toImmutableSet
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class MovieStreamStateMachine(
+    private val client: HttpClient,
+    private val crashlytics: FirebaseFactory.Crashlytics?,
+) : FlowReduxStateMachine<MovieStreamState, MovieStreamAction>(
+    initialState = MovieStreamState.None
+) {
+
+    var currentState: MovieStreamState = MovieStreamState.None
+        private set
+
+    init {
+        spec {
+            inState<MovieStreamState> {
+                onEnterEffect { currentState = it }
+                on<MovieStreamAction.Load> { action, state ->
+                    state.override { MovieStreamState.Loading(action.movie) }
+                }
+                on<MovieStreamAction.Clear> { _, state ->
+                    state.override { MovieStreamState.None }
+                }
+            }
+            inState<MovieStreamState.Loading> {
+                onEnter { state ->
+                    val movie = state.snapshot.movie
+                    val streamUrls = suspendCatching {
+                        Streamkiste.streams(client, movie.id)
+                    }.getOrElse { emptyList() }
+
+                    if (streamUrls.isEmpty()) {
+                        return@onEnter state.override { MovieStreamState.Failure(movie, null) }
+                    }
+
+                    val directLinks = coroutineScope {
+                        streamUrls.map { url ->
+                            async { Skeo.loadVideos(client, url) }
+                        }.awaitAll()
+                    }.flatten()
+
+                    state.override {
+                        if (directLinks.isEmpty()) {
+                            MovieStreamState.Failure(movie, null)
+                        } else {
+                            MovieStreamState.Success(movie, directLinks.toImmutableSet())
+                        }
+                    }
+                }
+            }
+            inState<MovieStreamState.Failure> {
+                onEnterEffect { crashlytics?.log(it.throwable) }
+                on<MovieStreamAction.Retry> { action, state ->
+                    state.override { MovieStreamState.Loading(action.movie) }
+                }
+            }
+        }
+    }
+}

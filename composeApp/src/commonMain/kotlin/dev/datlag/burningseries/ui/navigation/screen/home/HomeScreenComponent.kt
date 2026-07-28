@@ -66,7 +66,8 @@ class HomeScreenComponent(
     override val di: DI,
     private val syncId: String?,
     private val onMedium: (SeriesData, Language?) -> Unit,
-    private val onWatch: (Series, Series.Episode, ImmutableCollection<DirectLink>) -> Unit
+    private val onWatch: (Series, Series.Episode, ImmutableCollection<DirectLink>) -> Unit,
+    private val onMovies: () -> Unit = {}
 ): HomeComponent, ComponentContext by componentContext {
 
     private val homeStateMachine by instance<HomeStateMachine>()
@@ -236,5 +237,9 @@ class HomeScreenComponent(
                 }
             }
         }
+    }
+
+    override fun movies() {
+        onMovies()
     }
 }

@@ -24,6 +24,7 @@ kotlin {
             implementation(libs.immutable)
             api(libs.flowredux)
             api(libs.skeo)
+            implementation(libs.serialization.json)
 
             api(project(":model"))
             implementation(project(":firebase"))

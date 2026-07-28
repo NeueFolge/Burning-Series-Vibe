@@ -1,0 +1,31 @@
+package dev.datlag.burningseries.network.state
+
+import dev.datlag.burningseries.model.Movie
+import kotlinx.collections.immutable.ImmutableList
+
+sealed interface MovieState {
+
+    val isLoading: Boolean
+        get() = this is Loading
+
+    data object None : MovieState
+
+    data class Loading(val query: String) : MovieState
+
+    sealed interface PostLoading : MovieState
+
+    data class Success(
+        val query: String,
+        val movies: ImmutableList<Movie>
+    ) : PostLoading
+
+    data class Failure(
+        val query: String,
+        internal val throwable: Throwable?
+    ) : PostLoading
+}
+
+sealed interface MovieAction {
+    data class Search(val query: String) : MovieAction
+    data object Retry : MovieAction
+}

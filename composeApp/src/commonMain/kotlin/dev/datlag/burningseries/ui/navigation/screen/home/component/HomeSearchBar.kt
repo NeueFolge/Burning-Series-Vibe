@@ -31,6 +31,7 @@ import androidx.compose.material.icons.rounded.Clear
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.QrCode
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
@@ -173,29 +174,40 @@ internal fun HomeSearchBar(component: HomeComponent) {
             } else {
                 val color = LocalContentColor.current.copy(alpha = 1F)
 
-                if (isDesktopOrTv) {
+                Row {
                     IconButton(
-                        onClick = {
-                            component.showQrCode()
-                        }
+                        onClick = { component.movies() }
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.QrCode,
-                            contentDescription = null,
+                            imageVector = Icons.Rounded.Movie,
+                            contentDescription = "Filme",
                             tint = color
                         )
                     }
-                } else {
-                    IconButton(
-                        onClick = {
-                            component.settings()
+                    if (isDesktopOrTv) {
+                        IconButton(
+                            onClick = {
+                                component.showQrCode()
+                            }
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.QrCode,
+                                contentDescription = null,
+                                tint = color
+                            )
                         }
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Settings,
-                            contentDescription = null,
-                            tint = color
-                        )
+                    } else {
+                        IconButton(
+                            onClick = {
+                                component.settings()
+                            }
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Settings,
+                                contentDescription = null,
+                                tint = color
+                            )
+                        }
                     }
                 }
             }

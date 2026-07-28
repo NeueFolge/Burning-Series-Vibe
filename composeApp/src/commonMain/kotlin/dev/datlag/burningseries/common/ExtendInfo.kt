@@ -14,18 +14,13 @@ import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSiz
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.maxkeppeker.sheets.core.utils.AndroidWindowSizeFix
 import dev.datlag.burningseries.model.Series
 import io.github.aakira.napier.Napier
 
@@ -34,14 +29,13 @@ import io.github.aakira.napier.Napier
 fun Series.Info.display(
     modifier: Modifier = Modifier
 ) {
-    AndroidWindowSizeFix {
-        val mapped = remember(header) { InfoMapping.from(header) }
-        val useIcon = when (calculateWindowSizeClass().widthSizeClass) {
-            WindowWidthSizeClass.Compact -> true
-            else -> false
-        }
+    val mapped = remember(header) { InfoMapping.from(header) }
+    val useIcon = when (calculateWindowSizeClass().widthSizeClass) {
+        WindowWidthSizeClass.Compact -> true
+        else -> false
+    }
 
-        Row(
+    Row(
             modifier = modifier,
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp)
@@ -65,7 +59,6 @@ fun Series.Info.display(
                 softWrap = true
             )
         }
-    }
 }
 
 private sealed interface InfoMapping {

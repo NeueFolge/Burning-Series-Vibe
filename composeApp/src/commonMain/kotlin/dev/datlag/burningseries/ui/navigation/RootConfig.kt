@@ -38,4 +38,7 @@ sealed class RootConfig {
         val series: Series,
         val episode: Series.Episode
     ) : RootConfig()
+
+    @Serializable
+    data object Movie : RootConfig()
 }

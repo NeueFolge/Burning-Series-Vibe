@@ -46,6 +46,8 @@ interface HomeComponent : K2KastComponent {
     val k2KastSeries: StateFlow<Series?>
     suspend fun watch(episode: Series.Episode, streams: ImmutableCollection<DirectLink>)
 
+    fun movies()
+
     data class GenreFilterInfo(
         val containerColor: Color,
         val labelColor: Color,

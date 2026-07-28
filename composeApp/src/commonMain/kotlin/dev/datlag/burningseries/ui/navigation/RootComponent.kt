@@ -26,6 +26,7 @@ import dev.datlag.burningseries.settings.Settings
 import dev.datlag.burningseries.ui.navigation.screen.activate.ActivateScreenComponent
 import dev.datlag.burningseries.ui.navigation.screen.home.HomeScreenComponent
 import dev.datlag.burningseries.ui.navigation.screen.medium.MediumScreenComponent
+import dev.datlag.burningseries.ui.navigation.screen.movie.MovieScreenComponent
 import dev.datlag.burningseries.ui.navigation.screen.video.VideoScreenComponent
 import dev.datlag.burningseries.ui.navigation.screen.welcome.WelcomeScreenComponent
 import dev.datlag.tooling.Platform
@@ -100,6 +101,9 @@ class RootComponent(
                 },
                 onWatch = { series, episode, streams ->
                     navigation.bringToFront(RootConfig.Video(series, episode, streams.toImmutableSet()))
+                },
+                onMovies = {
+                    navigation.bringToFront(RootConfig.Movie)
                 }
             )
             is RootConfig.Medium -> MediumScreenComponent(
@@ -129,6 +133,14 @@ class RootComponent(
                         episode = episode,
                         streams = streams.toImmutableSet()
                     ))
+                }
+            )
+            is RootConfig.Movie -> MovieScreenComponent(
+                componentContext = componentContext,
+                di = di,
+                onBack = navigation::pop,
+                onWatch = { series, episode, streams ->
+                    navigation.bringToFront(RootConfig.Video(series, episode, streams.toImmutableSet()))
                 }
             )
             is RootConfig.Activate -> ActivateScreenComponent(

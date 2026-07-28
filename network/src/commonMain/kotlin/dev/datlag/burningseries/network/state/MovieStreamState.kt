@@ -1,0 +1,32 @@
+package dev.datlag.burningseries.network.state
+
+import dev.datlag.burningseries.model.Movie
+import dev.datlag.skeo.DirectLink
+import kotlinx.collections.immutable.ImmutableCollection
+
+sealed interface MovieStreamState {
+
+    data object None : MovieStreamState
+
+    sealed interface MovieHolder : MovieStreamState {
+        val movie: Movie
+    }
+
+    data class Loading(override val movie: Movie) : MovieHolder
+
+    data class Success(
+        override val movie: Movie,
+        val streams: ImmutableCollection<DirectLink>
+    ) : MovieHolder
+
+    data class Failure(
+        override val movie: Movie,
+        internal val throwable: Throwable?
+    ) : MovieHolder
+}
+
+sealed interface MovieStreamAction {
+    data class Load(val movie: Movie) : MovieStreamAction
+    data object Clear : MovieStreamAction
+    data class Retry(val movie: Movie) : MovieStreamAction
+}
