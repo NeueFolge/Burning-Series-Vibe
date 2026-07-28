@@ -6,6 +6,7 @@ import kotlinx.coroutines.CoroutineScope
 interface Connection {
     fun receive(listener: suspend (ByteArray) -> Unit)
     suspend fun sendNow(byteArray: ByteArray, host: Host) {}
+    fun close() {}
 
     class Builder {
         fun setPort(port: Int) {}

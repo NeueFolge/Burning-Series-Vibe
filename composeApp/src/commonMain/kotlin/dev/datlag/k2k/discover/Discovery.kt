@@ -10,7 +10,7 @@ interface Discovery {
     val peers: StateFlow<Set<Host>>
     fun show(name: String, filterMatch: String = "") {}
     fun hide() {}
-    fun search(filter: Regex) {}
+    fun search(filter: Regex? = null) {}
     fun lose() {}
     fun close() {}
 
@@ -18,6 +18,9 @@ interface Discovery {
         fun setShowTimeout(ms: Long) {}
         fun setSearchTimeout(ms: Long) {}
         fun setPort(port: Int) {}
+        fun setSearchTimeoutListener(listener: () -> Unit) {}
+        fun setHostIsClient(isClient: Boolean) {}
+        fun setHostFilter(filter: Regex) {}
     }
 }
 
