@@ -137,8 +137,8 @@ data object NetworkModule {
                     tokenEndpoint = "https://github.com/login/oauth/access_token"
                 }
 
-                clientId = Sekret.githubClientId(BuildKonfig.packageName)
-                clientSecret = Sekret.githubClientSecret(BuildKonfig.packageName)
+                clientId = runCatching { Sekret.githubClientId(BuildKonfig.packageName) }.getOrNull() ?: ""
+                clientSecret = runCatching { Sekret.githubClientSecret(BuildKonfig.packageName) }.getOrNull() ?: ""
                 scope = "read:user"
             }
         }
