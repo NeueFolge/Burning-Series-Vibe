@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowBackIosNew
 import androidx.compose.material.icons.rounded.Cast
@@ -25,16 +24,12 @@ import androidx.compose.material.icons.rounded.Tv
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -42,8 +37,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -64,9 +57,6 @@ import dev.datlag.burningseries.common.isConnectedOrConnecting
 import dev.datlag.burningseries.common.rememberIsTv
 import dev.datlag.burningseries.composeapp.generated.resources.Res
 import dev.datlag.burningseries.composeapp.generated.resources.cast
-import dev.datlag.burningseries.composeapp.generated.resources.casting_not_supported
-import dev.datlag.burningseries.composeapp.generated.resources.k2kast_connection_code
-import dev.datlag.burningseries.composeapp.generated.resources.search
 import dev.datlag.burningseries.model.Series
 import dev.datlag.burningseries.other.K2Kast
 import dev.datlag.burningseries.ui.navigation.screen.medium.MediumComponent
@@ -84,7 +74,6 @@ import dev.datlag.tooling.compose.platform.colorScheme
 import dev.datlag.tooling.compose.platform.shapes
 import dev.datlag.tooling.compose.platform.typography
 import dev.datlag.tooling.decompose.lifecycle.collectAsStateWithLifecycle
-import dev.datlag.tooling.safeSubString
 import dev.datlag.tooling.setFrom
 import org.jetbrains.compose.resources.stringResource
 
@@ -183,49 +172,6 @@ internal fun Toolbar(
                         ),
                         title = stringResource(Res.string.cast)
                     ),
-                    body = OptionBody.Custom {
-                        var value by remember { mutableStateOf("") }
-
-                        LaunchedEffect(value) {
-                            K2Kast.search(value)
-                        }
-
-                        Column(
-                            modifier = Modifier.padding(horizontal = 24.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            OutlinedTextField(
-                                modifier = Modifier.fillMaxWidth(),
-                                value = value,
-                                onValueChange = {
-                                    value = it.replace("\\D*".toRegex(), "").trim().safeSubString(0, 6)
-                                },
-                                placeholder = {
-                                    Text(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        text = stringResource(Res.string.k2kast_connection_code),
-                                        textAlign = TextAlign.Center
-                                    )
-                                },
-                                shape = Platform.shapes().medium,
-                                textStyle = LocalTextStyle.current.copy(textAlign = TextAlign.Center),
-                                keyboardOptions = KeyboardOptions.Default.copy(
-                                    keyboardType = KeyboardType.Number,
-                                    imeAction = ImeAction.Search
-                                ),
-                                singleLine = true,
-                                maxLines = 1
-                            )
-
-                            if (!Kast.isSupported) {
-                                Text(
-                                    text = stringResource(Res.string.casting_not_supported),
-                                    textAlign = TextAlign.Center
-                                )
-                            }
-                        }
-                    }
                 )
 
                 when {

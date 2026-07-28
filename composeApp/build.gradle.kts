@@ -126,8 +126,8 @@ kotlin {
             implementation(libs.serialization.protobuf)
             implementation(libs.oidc)
             implementation(libs.aboutlibraries)
-            implementation("dev.datlag.sheets-compose-dialogs:option:2.0.0-SNAPSHOT")
-            implementation("dev.datlag.k2k:k2k:1.0.0-SNAPSHOT")
+            implementation("com.maxkeppeler.sheets-compose-dialogs:core:1.3.0")
+            implementation("com.maxkeppeler.sheets-compose-dialogs:option:1.3.0")
 
             implementation(project(":settings"))
             implementation(project(":network"))
