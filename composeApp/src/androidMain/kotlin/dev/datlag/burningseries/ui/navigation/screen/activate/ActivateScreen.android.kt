@@ -41,7 +41,21 @@ actual fun ActivateScreen(component: ActivateComponent) {
             Toolbar(component)
         }
     ) { padding ->
-        val state = rememberWebViewState(BSUtil.getBurningSeriesLink(component.episode.href))
+        val ssHoster = remember(component.episode) {
+            component.episode.hoster.firstOrNull { it.href.contains("staffel-") && it.href.contains("episode-") }
+        }
+        val url = remember(ssHoster) {
+            if (ssHoster != null) {
+                "${BSUtil.PROTOCOL_HTTPS}${BSUtil.HOST_SERIENSTREAM_TO}/${ssHoster.href}"
+            } else {
+                BSUtil.getBurningSeriesLink(component.episode.href)
+            }
+        }
+        val allowedHosts = remember(ssHoster) {
+            if (ssHoster != null) persistentSetOf(BSUtil.HOST_SERIENSTREAM_TO)
+            else persistentSetOf(BSUtil.HOST_BS_TO)
+        }
+        val state = rememberWebViewState(url)
         val scope = rememberCoroutineScope()
 
         WebView(
@@ -49,7 +63,7 @@ actual fun ActivateScreen(component: ActivateComponent) {
             modifier = Modifier.padding(padding).fillMaxSize(),
             captureBackPresses = true,
             client = WebViewClient(
-                allowedHosts = persistentSetOf(BSUtil.HOST_BS_TO)
+                allowedHosts = allowedHosts
             ),
             onCreated = {
                 it.settings.allowFileAccess = false

@@ -47,7 +47,7 @@ class SaveStateMachine(
 
                     val seriesResult = suspendCatching {
                         state.snapshot.episodeHref?.let { href ->
-                            BurningSeries.series(client, href)
+                            SerienStream.series(client, href) ?: BurningSeries.series(client, href)
                         }
                     }
                     val series = seriesResult.getOrNull()
