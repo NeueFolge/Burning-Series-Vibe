@@ -47,10 +47,29 @@ class EpisodeStateMachine(
             }
             inState<EpisodeState.Loading> {
                 onEnter { state ->
-                    val hosterHref = state.snapshot.episode.hoster.map { it.href }
+                    val hosterHrefs = state.snapshot.episode.hoster.map { it.href }
+                    val ssHrefs = hosterHrefs.filter { it.contains("staffel-") && it.contains("episode-") }
+
+                    if (ssHrefs.isNotEmpty()) {
+                        val streams = coroutineScope {
+                            ssHrefs.flatMap { SerienStream.streams(client, it) }
+                                .map { url -> async { Skeo.loadVideos(client, url) } }
+                                .awaitAll()
+                        }.flatten().map { stream ->
+                            stream.copy(url = stream.url.replace("&amp;", "&"))
+                        }.let(TestVideo::filter)
+
+                        return@onEnter state.override {
+                            if (streams.isEmpty()) {
+                                EpisodeState.ErrorStream(throwable = null, episode = state.snapshot.episode)
+                            } else {
+                                EpisodeState.SuccessStream(episode = state.snapshot.episode, results = streams.toImmutableSet())
+                            }
+                        }
+                    }
 
                     val firebaseResult = suspendCatching {
-                        fireStore?.streams(hosterHref)
+                        fireStore?.streams(hosterHrefs)
                     }
                     val lists = firebaseResult.getOrNull()
 
