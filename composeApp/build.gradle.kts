@@ -20,8 +20,8 @@ plugins {
 }
 
 val artifact = "dev.datlag.burningseries"
-val appVersion = "6.1.4"
-val appVersionCode = 614
+val appVersion = "6.2.0"
+val appVersionCode = 620
 
 group = artifact
 version = appVersion
