@@ -103,6 +103,36 @@ class EpisodeStateMachine(
                 onEnterEffect {
                     crashlytics?.log(it.throwable)
                 }
+                onEnter { state ->
+                    val ssHrefs = state.snapshot.episode.hoster
+                        .map { it.href }
+                        .filter { it.contains("staffel-") && it.contains("episode-") }
+
+                    if (ssHrefs.isEmpty()) return@onEnter state.noChange()
+
+                    val iframeUrls = ssHrefs.flatMap { SerienStream.streams(client, it) }
+
+                    if (iframeUrls.isEmpty()) return@onEnter state.noChange()
+
+                    val streams = coroutineScope {
+                        iframeUrls.map { url ->
+                            async { Skeo.loadVideos(client, url) }
+                        }.awaitAll()
+                    }.flatten().map { stream ->
+                        stream.copy(url = stream.url.replace("&amp;", "&"))
+                    }.let(TestVideo::filter)
+
+                    state.override {
+                        if (streams.isEmpty()) {
+                            EpisodeState.ErrorStream(throwable = null, episode = state.snapshot.episode)
+                        } else {
+                            EpisodeState.SuccessStream(
+                                episode = state.snapshot.episode,
+                                results = streams.toImmutableSet()
+                            )
+                        }
+                    }
+                }
             }
         }
     }

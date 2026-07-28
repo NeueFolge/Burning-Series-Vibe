@@ -37,7 +37,7 @@ class SeriesStateMachine(
                     }
 
                     val result = suspendCatching {
-                        BurningSeries.series(client, href)
+                        BurningSeries.series(client, href) ?: SerienStream.series(client, href)
                     }
 
                     state.override { SeriesState.fromResult(result) }

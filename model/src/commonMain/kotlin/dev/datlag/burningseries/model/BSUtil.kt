@@ -6,6 +6,12 @@ data object BSUtil {
     const val PROTOCOL_HTTPS = "https://"
 
     const val HOST_BS_TO = "bs.to"
+    const val HOST_BURNINGSERIES_AC = "burningseries.ac"
+    const val HOST_BURNINGSERIES_CX = "burningseries.cx"
+    const val HOST_SERIENSTREAM_TO = "serienstream.to"
+
+    val BURNING_SERIES_HOSTS = listOf(HOST_BS_TO, HOST_BURNINGSERIES_AC, HOST_BURNINGSERIES_CX)
+
     const val SEARCH = "andere-serien"
 
     val episodeNumberRegex = "[|({]\\s*(Ep([.]|isode)?|Folge)\\s*(\\d+)\\s*[|)}]".toRegex(RegexOption.IGNORE_CASE)

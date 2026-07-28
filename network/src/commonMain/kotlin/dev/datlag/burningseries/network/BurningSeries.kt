@@ -28,17 +28,17 @@ import kotlinx.coroutines.coroutineScope
 data object BurningSeries {
 
     private suspend fun document(client: HttpClient, url: String): Document? = suspendCatching {
-        return@suspendCatching suspendCatching {
-            Ksoup.parseGet(
-                url = BSUtil.getBurningSeriesLink(url),
-                client = client
-            )
-        }.getOrNull() ?: suspendCatching {
-            Ksoup.parseGet(
-                url = BSUtil.getBurningSeriesLink(url, true),
-                client = client
-            )
-        }.getOrNull()
+        for (http in listOf(false, true)) {
+            for (host in BSUtil.BURNING_SERIES_HOSTS) {
+                suspendCatching {
+                    Ksoup.parseGet(
+                        url = BSUtil.getBurningSeriesLink(url, http, host),
+                        client = client
+                    )
+                }.getOrNull()?.let { return@suspendCatching it }
+            }
+        }
+        null
     }.getOrNull()
 
     private suspend fun latestEpisodes(client: HttpClient, document: Document) = coroutineScope {

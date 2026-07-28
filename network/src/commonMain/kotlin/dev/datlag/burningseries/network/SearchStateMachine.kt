@@ -40,7 +40,8 @@ class SearchStateMachine(
             inState<SearchState.Loading> {
                 onEnter { state ->
                     val result = suspendCatching {
-                        BurningSeries.search(client)
+                        val bsResult = BurningSeries.search(client)
+                        if (bsResult.isEmpty()) SerienStream.search(client) else bsResult
                     }
 
                     state.override {
