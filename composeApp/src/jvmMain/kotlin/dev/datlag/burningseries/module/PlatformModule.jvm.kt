@@ -27,7 +27,9 @@ import io.github.aakira.napier.Napier
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.plugins.defaultRequest
 import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
 import io.ktor.serialization.kotlinx.json.json
 import okhttp3.Dns
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -93,6 +95,12 @@ actual object PlatformModule {
         bindSingleton<HttpClient>("STREAM_CLIENT") {
             HttpClient(OkHttp) {
                 followRedirects = true
+                defaultRequest {
+                    headers.append(
+                        HttpHeaders.UserAgent,
+                        "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Mobile Safari/537.36"
+                    )
+                }
             }
         }
         bindSingleton<DataStore<AppSettings>> {
