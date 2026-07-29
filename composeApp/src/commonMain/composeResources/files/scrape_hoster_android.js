@@ -1,4 +1,5 @@
 (function() {
+    // BurningSeries structure
     const hosterTabs = document.getElementsByClassName("hoster-tabs");
     let activeHoster = null;
     if ((hosterTabs !== null && hosterTabs !== undefined) && hosterTabs.length > 0) {
@@ -28,4 +29,22 @@
             }
         }
     }
+
+    // SerienStream structure: player is an external iframe on the episode page
+    const currentHost = window.location.host;
+    const allIframes = document.querySelectorAll("iframe[src]");
+    for (let i = 0; i < allIframes.length; i++) {
+        const src = allIframes[i].getAttribute("src");
+        if (src !== null && src !== undefined && src.trim() !== "") {
+            try {
+                const iframeUrl = new URL(src, window.location.href);
+                if (iframeUrl.host !== currentHost) {
+                    const href = window.location.pathname.replace(/^\//, "");
+                    return {href: href, url: iframeUrl.href, embed: true};
+                }
+            } catch(e) {}
+        }
+    }
+
+    return null;
 })();
