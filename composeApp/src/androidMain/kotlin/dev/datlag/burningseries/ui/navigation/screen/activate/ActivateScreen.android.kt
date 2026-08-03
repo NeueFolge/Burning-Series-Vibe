@@ -89,7 +89,8 @@ actual fun ActivateScreen(component: ActivateComponent) {
                 modifier = Modifier.fillMaxSize(),
                 captureBackPresses = true,
                 client = WebViewClient(
-                    allowedHosts = allowedHosts
+                    allowedHosts = allowedHosts,
+                    onStreamFound = component::onStreamFound
                 ),
                 onCreated = {
                     it.settings.allowFileAccess = false

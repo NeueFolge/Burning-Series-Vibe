@@ -24,6 +24,7 @@ import dev.datlag.tooling.compose.withMainContext
 import dev.datlag.tooling.decompose.ioScope
 import dev.datlag.tooling.scopeCatching
 import kotlinx.collections.immutable.ImmutableCollection
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -46,6 +47,7 @@ class ActivateScreenComponent(
     private val json by instance<Json>()
     private val savedData: MutableSet<String> = mutableSetOf()
     private val saveStateMachine by instance<SaveStateMachine>()
+    @Volatile private var streamCapturedFromPlayer = false
 
     override val saveState: StateFlow<SaveState> = saveStateMachine.state.flowOn(
         context = ioDispatcher()
@@ -107,7 +109,17 @@ class ActivateScreenComponent(
         onBack()
     }
 
+    override fun onStreamFound(url: String) {
+        if (streamCapturedFromPlayer) return
+        streamCapturedFromPlayer = true
+
+        val cleanUrl = url.replace("&amp;", "&")
+        val stream = persistentListOf(DirectLink(cleanUrl))
+        success(series = series, episode = episode, stream = stream)
+    }
+
     override fun onScraped(episodeHref: String?, data: String?) {
+        if (streamCapturedFromPlayer) return
         val trimmed = data?.trim()?.ifBlank { null } ?: return
         if (!trimmed.equals("null", true) && !trimmed.equals("undefined", true)) {
             val converted = scopeCatching {

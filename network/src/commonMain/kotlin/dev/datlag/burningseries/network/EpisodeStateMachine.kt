@@ -69,41 +69,50 @@ class EpisodeStateMachine(
             inState<EpisodeState.Loading> {
                 onEnter { state ->
                     val hosterHrefs = state.snapshot.episode.hoster.map { it.href }
-                    val ssHrefs = hosterHrefs.filter { it.contains("staffel-") && it.contains("episode-") }
 
-                    if (ssHrefs.isNotEmpty()) {
-                        val streams = coroutineScope {
-                            ssHrefs.flatMap { SerienStream.streams(client, it) }
-                                .map { url -> async { resolveStreams(url) } }
-                                .awaitAll()
-                        }.flatten().toDirectLinks().let(TestVideo::filter)
-
-                        return@onEnter state.override {
-                            if (streams.isEmpty()) {
-                                EpisodeState.ErrorStream(throwable = null, episode = state.snapshot.episode)
-                            } else {
-                                EpisodeState.SuccessStream(episode = state.snapshot.episode, results = streams.toImmutableSet())
-                            }
-                        }
-                    }
-
+                    // Always try Firebase first — it may have cached embed URLs from a prior activation.
+                    // Skipping it for SS episodes was the original bug: SS pages need JS to render the
+                    // player, so server-side scraping always returned empty and Firebase was never consulted.
                     val firebaseResult = suspendCatching {
                         fireStore?.streams(hosterHrefs)
                     }
                     val lists = firebaseResult.getOrNull()
 
-                    state.override {
-                        if (lists.isNullOrEmpty()) {
-                            EpisodeState.ErrorHoster(
-                                throwable = firebaseResult.exceptionOrNull(),
-                                episode = state.snapshot.episode
-                            )
-                        } else {
+                    if (!lists.isNullOrEmpty()) {
+                        return@onEnter state.override {
                             EpisodeState.SuccessHoster(
                                 episode = state.snapshot.episode,
                                 results = lists.toImmutableSet()
                             )
                         }
+                    }
+
+                    // Firebase had nothing — fall back to server-side SS page scraping.
+                    // This succeeds when the iframe src is in the static HTML (not JS-rendered).
+                    val ssHrefs = hosterHrefs.filter { it.contains("staffel-") && it.contains("episode-") }
+                    if (ssHrefs.isNotEmpty()) {
+                        val iframeUrls = ssHrefs.flatMap { SerienStream.streams(client, it) }
+                        if (iframeUrls.isNotEmpty()) {
+                            val streams = coroutineScope {
+                                iframeUrls.map { url -> async { resolveStreams(url) } }.awaitAll()
+                            }.flatten().toDirectLinks().let(TestVideo::filter)
+
+                            if (streams.isNotEmpty()) {
+                                return@onEnter state.override {
+                                    EpisodeState.SuccessStream(
+                                        episode = state.snapshot.episode,
+                                        results = streams.toImmutableSet()
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    state.override {
+                        EpisodeState.ErrorHoster(
+                            throwable = firebaseResult.exceptionOrNull(),
+                            episode = state.snapshot.episode
+                        )
                     }
                 }
             }
