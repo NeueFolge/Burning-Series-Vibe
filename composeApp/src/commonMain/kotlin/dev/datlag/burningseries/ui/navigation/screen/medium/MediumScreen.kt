@@ -39,6 +39,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -91,27 +92,14 @@ fun MediumScreen(component: MediumComponent, updater: SchemeTheme.Updater?) {
     val dialogState by component.dialog.subscribeAsState()
     val seriesState by component.seriesState.collectAsStateWithLifecycle()
 
-    when (val current = episodeState) {
-        is EpisodeState.SuccessStream -> {
-            component.showSponsoringOrWatch(
-                series = (seriesState as SeriesState.Success).series,
-                episode = current.episode,
-                streams = current.results
-            )
+    LaunchedEffect(episodeState, seriesState) {
+        val series = (seriesState as? SeriesState.Success)?.series ?: return@LaunchedEffect
+        when (val current = episodeState) {
+            is EpisodeState.SuccessStream -> component.showSponsoringOrWatch(series, current.episode, current.results)
+            is EpisodeState.ErrorHoster -> component.activate(series, current.episode)
+            is EpisodeState.ErrorStream -> component.activate(series, current.episode)
+            else -> {}
         }
-        is EpisodeState.ErrorHoster -> {
-            component.activate(
-                series = (seriesState as SeriesState.Success).series,
-                episode = current.episode
-            )
-        }
-        is EpisodeState.ErrorStream -> {
-            component.activate(
-                series = (seriesState as SeriesState.Success).series,
-                episode = current.episode
-            )
-        }
-        else -> { }
     }
     val loadingEpisode = remember(episodeState) {
         when (val current = episodeState) {

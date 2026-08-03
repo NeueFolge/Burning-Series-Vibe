@@ -4,6 +4,7 @@ import com.freeletics.flowredux.dsl.FlowReduxStateMachine
 import dev.datlag.burningseries.firebase.FirebaseFactory
 import dev.datlag.burningseries.network.state.SaveAction
 import dev.datlag.burningseries.network.state.SaveState
+import dev.datlag.burningseries.model.DirectLink
 import dev.datlag.skeo.Skeo
 import dev.datlag.tooling.async.suspendCatching
 import io.ktor.client.HttpClient
@@ -60,13 +61,23 @@ class SaveStateMachine(
                         }
                     }
 
-                    val streams = suspendCatching {
-                        Skeo.loadVideos(streamClient ?: client, state.snapshot.data.url)
-                    }.getOrNull().orEmpty().map { stream ->
-                        stream.copy(
-                            url = stream.url.replace("&amp;", "&")
-                        )
-                    }.let(TestVideo::filter)
+                    val hosterUrl = state.snapshot.data.url
+                    val primaryRaw = suspendCatching {
+                        Skeo.resolveStreams(hosterUrl, streamClient ?: client)
+                    }.getOrNull().orEmpty()
+                    val rawStreams = primaryRaw.ifEmpty {
+                        if (streamClient != null) {
+                            suspendCatching {
+                                Skeo.resolveStreams(hosterUrl, client)
+                            }.getOrNull().orEmpty()
+                        } else {
+                            emptySet()
+                        }
+                    }
+                    val streams = Skeo.filterNotSample(rawStreams)
+                        .map { DirectLink(it) }
+                        .map { stream -> stream.copy(url = stream.url.replace("&amp;", "&")) }
+                        .let(TestVideo::filter)
 
                     state.override {
                         if (firebaseSaved) {

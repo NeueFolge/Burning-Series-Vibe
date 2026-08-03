@@ -2,7 +2,6 @@ import com.codingfeline.buildkonfig.compiler.FieldSpec
 import com.mikepenz.aboutlibraries.plugin.DuplicateMode
 import com.mikepenz.aboutlibraries.plugin.DuplicateRule
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
-import org.jetbrains.kotlin.gradle.targets.js.dsl.ExperimentalWasmDsl
 
 plugins {
     alias(libs.plugins.aboutlibraries)
@@ -31,16 +30,14 @@ multiplatformResources {
     resourcesClassName.set("MokoRes")
 }
 
-composeCompiler {
-    enableStrongSkippingMode.set(true)
-    enableNonSkippingGroupOptimization.set(true)
-}
-
 aboutLibraries {
-    includePlatform = true
-    duplicationMode = DuplicateMode.MERGE
-    duplicationRule = DuplicateRule.GROUP
-    excludeFields = arrayOf("generated")
+    collect {
+        includePlatform.set(true)
+    }
+    library {
+        duplicationMode.set(DuplicateMode.MERGE)
+        duplicationRule.set(DuplicateRule.GROUP)
+    }
 }
 
 buildkonfig {
@@ -173,17 +170,21 @@ dependencies {
     coreLibraryDesugaring(libs.desugar)
 }
 
+configurations.all {
+    exclude(group = "com.fleeksoft.io", module = "io-android")
+}
+
 android {
     sourceSets["main"].setRoot("src/androidMain/")
     sourceSets["main"].res.srcDirs("src/androidMain/res", "src/commonMain/resources")
     sourceSets["main"].assets.srcDirs("src/androidMain/assets", "src/commonMain/assets")
-    compileSdk = 35
+    compileSdkVersion("android-37.0")
     namespace = artifact
 
     defaultConfig {
         applicationId = artifact
         minSdk = 23
-        targetSdk = 35
+        targetSdk = 37
         versionCode = appVersionCode
         versionName = appVersion
 

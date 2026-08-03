@@ -31,10 +31,11 @@
     }
 
     // SerienStream structure: player is an external iframe on the episode page
+    // Check both src and data-src (lazy-loaded iframes set src via JS)
     const currentHost = window.location.host;
-    const allIframes = document.querySelectorAll("iframe[src]");
+    const allIframes = document.querySelectorAll("iframe");
     for (let i = 0; i < allIframes.length; i++) {
-        const src = allIframes[i].getAttribute("src");
+        const src = allIframes[i].getAttribute("src") || allIframes[i].getAttribute("data-src");
         if (src !== null && src !== undefined && src.trim() !== "") {
             try {
                 const iframeUrl = new URL(src, window.location.href);

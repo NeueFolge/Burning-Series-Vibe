@@ -9,7 +9,7 @@ import dev.datlag.k2k.connect.connection
 import dev.datlag.k2k.discover.Discovery
 import dev.datlag.k2k.discover.discovery
 import dev.datlag.nanoid.NanoIdUtils
-import dev.datlag.skeo.DirectLink
+import dev.datlag.burningseries.model.DirectLink
 import dev.datlag.tooling.async.suspendCatching
 import dev.datlag.tooling.compose.ioDispatcher
 import io.github.aakira.napier.Napier

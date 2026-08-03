@@ -7,11 +7,11 @@ import coil3.memory.MemoryCache
 import coil3.network.ktor3.KtorNetworkFetcherFactory
 import coil3.request.crossfade
 import coil3.svg.SvgDecoder
-import com.apollographql.apollo3.ApolloClient
-import com.apollographql.apollo3.api.http.HttpRequest
-import com.apollographql.apollo3.api.http.HttpResponse
-import com.apollographql.apollo3.network.http.HttpInterceptor
-import com.apollographql.apollo3.network.http.HttpInterceptorChain
+import com.apollographql.apollo.ApolloClient
+import com.apollographql.apollo.api.http.HttpRequest
+import com.apollographql.apollo.api.http.HttpResponse
+import com.apollographql.apollo.network.http.HttpInterceptor
+import com.apollographql.apollo.network.http.HttpInterceptorChain
 import de.jensklingenberg.ktorfit.ktorfit
 import dev.datlag.burningseries.BuildKonfig
 import dev.datlag.burningseries.Sekret
@@ -38,7 +38,7 @@ import org.kodein.di.instance
 import org.kodein.di.instanceOrNull
 import org.publicvalue.multiplatform.oidc.ExperimentalOpenIdConnect
 import org.publicvalue.multiplatform.oidc.OpenIdConnectClient
-import org.publicvalue.multiplatform.oidc.appsupport.CodeAuthFlowFactory
+import org.publicvalue.multiplatform.oidc.flows.CodeAuthFlowFactory
 import org.publicvalue.multiplatform.oidc.flows.CodeAuthFlow
 
 data object NetworkModule {
@@ -96,7 +96,8 @@ data object NetworkModule {
         }
         bindProvider<EpisodeStateMachine> {
             EpisodeStateMachine(
-                client = instanceOrNull<HttpClient>("STREAM_CLIENT") ?: instance(),
+                client = instance(),
+                streamClient = instanceOrNull("STREAM_CLIENT"),
                 firebaseAuth = nullableFirebaseInstance()?.auth,
                 fireStore = nullableFirebaseInstance()?.store,
                 crashlytics = nullableFirebaseInstance()?.crashlytics

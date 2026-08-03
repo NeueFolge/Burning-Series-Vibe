@@ -1,12 +1,14 @@
 package dev.datlag.burningseries.firebase
 
+import com.mayakapps.kache.InMemoryKache
+import com.mayakapps.kache.KacheStrategy
 import dev.datlag.burningseries.model.HosterScraping
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.FirebaseApp
 import dev.gitlive.firebase.auth.auth
-import dev.gitlive.firebase.firestore.FirebaseFirestore
 import dev.gitlive.firebase.firestore.firestore
 import dev.gitlive.firebase.firestore.where
+import kotlin.time.Duration.Companion.hours
 
 open class CommonFirebase(
     private val app: FirebaseApp,
@@ -39,30 +41,56 @@ open class CommonFirebase(
         }
     }
 
-    data class Store(
+    class Store(
         private val app: FirebaseApp
     ) : FirebaseFactory.Store {
+
+        private val streamKache = InMemoryKache<String, String>(
+            maxSize = 5L * 1024 * 1024
+        ) {
+            strategy = KacheStrategy.LRU
+            expireAfterWriteDuration = 12.hours
+        }
+
         override suspend fun streams(hrefList: List<String>): List<String> {
-            return Firebase.firestore(app).collection("stream").where {
+            val cached = hrefList.associateWith { href ->
+                streamKache.getIfAvailable(href)?.ifBlank { null }
+            }
+            val nonCached = cached.entries.filter { it.value == null }.map { it.key }
+
+            if (nonCached.isEmpty()) {
+                return cached.values.filterNotNull().distinct()
+            }
+
+            val docs = Firebase.firestore(app).collection("stream").where {
                 all(
                     *listOfNotNull(
-                        hrefList.let { "id" inArray it }
+                        nonCached.let { "id" inArray it }
                     ).toTypedArray()
                 )
-            }.get().documents.map {
-                it.get<String>("url")
+            }.get().documents
+
+            val fetched = mutableListOf<String>()
+            for (doc in docs) {
+                val id = doc.get<String>("id")
+                val url = doc.get<String>("url").ifBlank { null } ?: continue
+                streamKache.put(id, url)
+                fetched.add(url)
             }
+
+            return (cached.values.filterNotNull() + fetched).distinct()
         }
 
         override suspend fun addStream(data: HosterScraping.FireStore): Boolean {
             val fireStore = Firebase.firestore(app)
             val document = fireStore.collection("stream").where {
                 "id" equalTo data.id
-            }.get().documents.firstOrNull()?.reference?: fireStore.collection("stream").document
+            }.get().documents.firstOrNull()?.reference ?: fireStore.collection("stream").document
 
             fireStore.runTransaction {
                 set(document, data = data, merge = true)
             }
+            streamKache.put(data.id, data.url)
             return true
         }
     }

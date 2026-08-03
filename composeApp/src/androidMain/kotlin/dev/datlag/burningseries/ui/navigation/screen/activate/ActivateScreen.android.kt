@@ -1,32 +1,39 @@
 package dev.datlag.burningseries.ui.navigation.screen.activate
 
 import android.webkit.WebView
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import com.kevinnzou.web.WebView
 import com.kevinnzou.web.rememberWebViewState
 import dev.datlag.burningseries.composeapp.generated.resources.Res
+import dev.datlag.burningseries.composeapp.generated.resources.finding_stream
 import dev.datlag.burningseries.model.BSUtil
+import dev.datlag.burningseries.network.state.SaveState
 import dev.datlag.tooling.compose.launchIO
-import dev.datlag.tooling.compose.withIOContext
 import dev.datlag.tooling.compose.withMainContext
-import io.github.aakira.napier.Napier
+import dev.datlag.tooling.decompose.lifecycle.collectAsStateWithLifecycle
 import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import org.jetbrains.compose.resources.ExperimentalResourceApi
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalResourceApi::class)
 @Composable
@@ -41,6 +48,9 @@ actual fun ActivateScreen(component: ActivateComponent) {
             Toolbar(component)
         }
     ) { padding ->
+        val saveState by component.saveState.collectAsStateWithLifecycle()
+        val isSaving = saveState is SaveState.Saving
+
         val ssHoster = remember(component.episode) {
             component.episode.hoster.firstOrNull { it.href.contains("staffel-") && it.href.contains("episode-") }
         }
@@ -58,27 +68,44 @@ actual fun ActivateScreen(component: ActivateComponent) {
         val state = rememberWebViewState(url)
         val scope = rememberCoroutineScope()
 
-        WebView(
-            state = state,
-            modifier = Modifier.padding(padding).fillMaxSize(),
-            captureBackPresses = true,
-            client = WebViewClient(
-                allowedHosts = allowedHosts
-            ),
-            onCreated = {
-                it.settings.allowFileAccess = false
-                it.settings.javaScriptEnabled = true
-                it.settings.javaScriptCanOpenWindowsAutomatically = false
-                it.settings.mediaPlaybackRequiresUserGesture = true
-
-                scope.launchIO {
-                    it.scrape(
-                        js = String(Res.readBytes("files/scrape_hoster_android.js")),
-                        onScraped = component::onScraped
+        Column(modifier = Modifier.padding(padding).fillMaxSize()) {
+            AnimatedVisibility(
+                visible = isSaving,
+                enter = expandVertically(),
+                exit = shrinkVertically()
+            ) {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                    Text(
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                        text = stringResource(Res.string.finding_stream),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
-        )
+            WebView(
+                state = state,
+                modifier = Modifier.fillMaxSize(),
+                captureBackPresses = true,
+                client = WebViewClient(
+                    allowedHosts = allowedHosts
+                ),
+                onCreated = {
+                    it.settings.allowFileAccess = false
+                    it.settings.javaScriptEnabled = true
+                    it.settings.javaScriptCanOpenWindowsAutomatically = false
+                    it.settings.mediaPlaybackRequiresUserGesture = true
+
+                    scope.launchIO {
+                        it.scrape(
+                            js = String(Res.readBytes("files/scrape_hoster_android.js")),
+                            onScraped = component::onScraped
+                        )
+                    }
+                }
+            )
+        }
     }
 }
 

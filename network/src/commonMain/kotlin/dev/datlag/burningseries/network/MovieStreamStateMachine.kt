@@ -5,6 +5,7 @@ import dev.datlag.burningseries.firebase.FirebaseFactory
 import dev.datlag.burningseries.network.state.MovieStreamAction
 import dev.datlag.burningseries.network.state.MovieStreamState
 import dev.datlag.tooling.async.suspendCatching
+import dev.datlag.burningseries.model.DirectLink
 import dev.datlag.skeo.Skeo
 import io.ktor.client.HttpClient
 import kotlinx.collections.immutable.toImmutableSet
@@ -48,7 +49,7 @@ class MovieStreamStateMachine(
 
                     val directLinks = coroutineScope {
                         streamUrls.map { url ->
-                            async { Skeo.loadVideos(client, url) }
+                            async { Skeo.resolveStreams(url, client).map { DirectLink(it) } }
                         }.awaitAll()
                     }.flatten()
 

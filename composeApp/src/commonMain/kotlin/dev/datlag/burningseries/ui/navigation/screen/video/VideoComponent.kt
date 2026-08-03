@@ -4,7 +4,7 @@ import dev.datlag.burningseries.database.Episode
 import dev.datlag.burningseries.model.Series
 import dev.datlag.burningseries.network.state.EpisodeState
 import dev.datlag.burningseries.ui.navigation.Component
-import dev.datlag.skeo.DirectLink
+import dev.datlag.burningseries.model.DirectLink
 import kotlinx.collections.immutable.ImmutableCollection
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow

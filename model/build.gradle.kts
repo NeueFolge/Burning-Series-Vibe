@@ -22,7 +22,7 @@ kotlin {
     macosX64()
     macosArm64()
 
-    js(IR) {
+    js {
         browser()
         nodejs()
         binaries.executable()
@@ -45,9 +45,13 @@ kotlin {
 }
 
 android {
-    compileSdk = 35
+    compileSdkVersion("android-37.0")
     namespace = "dev.datlag.burningseries.model"
-    sourceSets["main"].aidl.srcDirs("src/androidMain/aidl")
+    sourceSets {
+        getByName("main") {
+            aidl.srcDirs("src/androidMain/aidl")
+        }
+    }
 
     defaultConfig {
         minSdk = 23

@@ -48,6 +48,7 @@
     <string name="episodes">Folgen</string>
     <string name="series">Serien</string>
     <string name="loading">Laden</string>
+    <string name="finding_stream">Stream wird gesucht…</string>
     <string name="oh_noo">Oh nein</string>
     <string name="error_try_again">Ein Fehler ist aufgetreten, versuch es später nochmal</string>
     <string name="sync_settings">Einstellungen synchronisieren</string>

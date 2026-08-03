@@ -61,7 +61,7 @@ fun LanguageSelection(
         }
 
         ExposedDropdownMenu(
-            modifier = Modifier.exposedDropdownSize(matchTextFieldWidth = false),
+            modifier = Modifier.exposedDropdownSize(false),
             expanded = exposed,
             onDismissRequest = { exposed = false }
         ) {

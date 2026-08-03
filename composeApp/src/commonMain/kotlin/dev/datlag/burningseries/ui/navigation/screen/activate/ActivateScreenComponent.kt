@@ -18,7 +18,7 @@ import dev.datlag.burningseries.ui.navigation.DialogComponent
 import dev.datlag.burningseries.ui.navigation.screen.activate.dialog.error.ErrorDialogComponent
 import dev.datlag.burningseries.ui.navigation.screen.activate.dialog.success.SuccessDialog
 import dev.datlag.burningseries.ui.navigation.screen.activate.dialog.success.SuccessDialogComponent
-import dev.datlag.skeo.DirectLink
+import dev.datlag.burningseries.model.DirectLink
 import dev.datlag.tooling.compose.ioDispatcher
 import dev.datlag.tooling.compose.withMainContext
 import dev.datlag.tooling.decompose.ioScope

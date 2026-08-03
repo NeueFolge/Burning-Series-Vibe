@@ -22,7 +22,7 @@ import dev.datlag.kast.Device
 import dev.datlag.kast.DeviceType
 import dev.datlag.kast.Kast
 import dev.datlag.kast.UnselectReason
-import dev.datlag.skeo.DirectLink
+import dev.datlag.burningseries.model.DirectLink
 import kotlinx.collections.immutable.ImmutableCollection
 import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.coroutines.flow.Flow

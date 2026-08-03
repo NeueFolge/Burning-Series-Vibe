@@ -2,7 +2,7 @@ package dev.datlag.burningseries.ui.navigation.screen.activate.dialog.error
 
 import androidx.compose.runtime.Composable
 import com.arkivanov.decompose.ComponentContext
-import dev.datlag.skeo.DirectLink
+import dev.datlag.burningseries.model.DirectLink
 import kotlinx.collections.immutable.ImmutableCollection
 import org.kodein.di.DI
 

@@ -1,7 +1,7 @@
 package dev.datlag.burningseries.database
 
 import app.cash.sqldelight.ColumnAdapter
-import kotlinx.datetime.Clock
+import kotlin.time.Clock
 import kotlinx.datetime.Instant
 
 object InstantAdapter : ColumnAdapter<Instant, Long> {

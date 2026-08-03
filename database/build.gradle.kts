@@ -47,7 +47,7 @@ sqldelight {
 }
 
 android {
-    compileSdk = 35
+    compileSdkVersion("android-37.0")
     namespace = "dev.datlag.burningseries.database"
 
     defaultConfig {

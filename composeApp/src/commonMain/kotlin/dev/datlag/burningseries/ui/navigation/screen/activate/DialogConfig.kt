@@ -1,7 +1,7 @@
 package dev.datlag.burningseries.ui.navigation.screen.activate
 
 import dev.datlag.burningseries.model.Series
-import dev.datlag.skeo.DirectLink
+import dev.datlag.burningseries.model.DirectLink
 import kotlinx.collections.immutable.ImmutableCollection
 import kotlinx.serialization.Serializable
 

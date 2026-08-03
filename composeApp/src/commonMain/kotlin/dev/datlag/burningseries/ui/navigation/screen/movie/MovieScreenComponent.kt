@@ -10,7 +10,7 @@ import dev.datlag.burningseries.network.state.MovieAction
 import dev.datlag.burningseries.network.state.MovieState
 import dev.datlag.burningseries.network.state.MovieStreamAction
 import dev.datlag.burningseries.network.state.MovieStreamState
-import dev.datlag.skeo.DirectLink
+import dev.datlag.burningseries.model.DirectLink
 import dev.datlag.tooling.compose.ioDispatcher
 import dev.datlag.tooling.compose.withMainContext
 import dev.datlag.tooling.decompose.ioScope

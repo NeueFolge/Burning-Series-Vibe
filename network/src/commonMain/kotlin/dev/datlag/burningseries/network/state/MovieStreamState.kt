@@ -1,7 +1,7 @@
 package dev.datlag.burningseries.network.state
 
 import dev.datlag.burningseries.model.Movie
-import dev.datlag.skeo.DirectLink
+import dev.datlag.burningseries.model.DirectLink
 import kotlinx.collections.immutable.ImmutableCollection
 
 sealed interface MovieStreamState {

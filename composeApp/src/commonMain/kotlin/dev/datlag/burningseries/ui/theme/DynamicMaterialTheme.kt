@@ -28,8 +28,7 @@ fun DynamicMaterialTheme(
             isDark = LocalDarkMode.current,
             isAmoled = false,
             style = PaletteStyle.TonalSpot,
-            contrastLevel = Contrast.Default.value,
-            isExtendedFidelity = false
+            contrastLevel = Contrast.Default.value
         )
     } else {
         Platform.colorScheme()

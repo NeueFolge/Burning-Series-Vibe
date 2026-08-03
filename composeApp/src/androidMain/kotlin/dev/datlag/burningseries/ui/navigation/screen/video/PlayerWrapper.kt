@@ -67,7 +67,7 @@ import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.isActive
-import kotlinx.datetime.Clock
+import kotlin.time.Clock
 import kotlin.math.max
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.minutes

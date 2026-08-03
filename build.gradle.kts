@@ -5,6 +5,14 @@ import org.jetbrains.kotlin.gradle.targets.js.yarn.yarn
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import java.nio.file.Files
 
+buildscript {
+    configurations.configureEach {
+        resolutionStrategy {
+            force("org.jetbrains:annotations:23.0.0")
+        }
+    }
+}
+
 plugins {
     alias(libs.plugins.aboutlibraries) apply false
     alias(libs.plugins.android) apply false

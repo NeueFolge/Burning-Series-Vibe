@@ -1,6 +1,6 @@
 package dev.datlag.burningseries.network
 
-import dev.datlag.skeo.DirectLink
+import dev.datlag.burningseries.model.DirectLink
 import io.ktor.http.parseUrl
 import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.toImmutableSet

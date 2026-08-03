@@ -4,6 +4,7 @@ import com.freeletics.flowredux.dsl.FlowReduxStateMachine
 import dev.datlag.burningseries.firebase.FirebaseFactory
 import dev.datlag.burningseries.network.state.EpisodeAction
 import dev.datlag.burningseries.network.state.EpisodeState
+import dev.datlag.burningseries.model.DirectLink
 import dev.datlag.skeo.Skeo
 import dev.datlag.tooling.async.suspendCatching
 import io.ktor.client.HttpClient
@@ -16,12 +17,32 @@ import kotlinx.coroutines.coroutineScope
 @OptIn(ExperimentalCoroutinesApi::class)
 class EpisodeStateMachine(
     private val client: HttpClient,
+    private val streamClient: HttpClient?,
     private val firebaseAuth: FirebaseFactory.Auth?,
     private val fireStore: FirebaseFactory.Store?,
     private val crashlytics: FirebaseFactory.Crashlytics?
 ) : FlowReduxStateMachine<EpisodeState, EpisodeAction>(
     initialState = EpisodeState.None
 ) {
+
+    private suspend fun resolveStreams(url: String): Set<String> {
+        val primary = suspendCatching {
+            Skeo.resolveStreams(url, streamClient ?: client)
+        }.getOrNull().orEmpty()
+        return primary.ifEmpty {
+            if (streamClient != null) {
+                suspendCatching { Skeo.resolveStreams(url, client) }.getOrNull().orEmpty()
+            } else {
+                emptySet()
+            }
+        }
+    }
+
+    private fun Collection<String>.toDirectLinks(): List<DirectLink> {
+        return Skeo.filterNotSample(this)
+            .map { DirectLink(it) }
+            .map { it.copy(url = it.url.replace("&amp;", "&")) }
+    }
 
     init {
         spec {
@@ -53,11 +74,9 @@ class EpisodeStateMachine(
                     if (ssHrefs.isNotEmpty()) {
                         val streams = coroutineScope {
                             ssHrefs.flatMap { SerienStream.streams(client, it) }
-                                .map { url -> async { Skeo.loadVideos(client, url) } }
+                                .map { url -> async { resolveStreams(url) } }
                                 .awaitAll()
-                        }.flatten().map { stream ->
-                            stream.copy(url = stream.url.replace("&amp;", "&"))
-                        }.let(TestVideo::filter)
+                        }.flatten().toDirectLinks().let(TestVideo::filter)
 
                         return@onEnter state.override {
                             if (streams.isEmpty()) {
@@ -90,18 +109,11 @@ class EpisodeStateMachine(
             }
             inState<EpisodeState.SuccessHoster> {
                 onEnter { state ->
-                    val urls = state.snapshot.results
                     val streams = coroutineScope {
-                        urls.map {
-                            async {
-                                Skeo.loadVideos(client, it)
-                            }
+                        state.snapshot.results.map { hosterUrl ->
+                            async { resolveStreams(hosterUrl) }
                         }.awaitAll()
-                    }.flatten().map { stream ->
-                        stream.copy(
-                            url = stream.url.replace("&amp;", "&")
-                        )
-                    }.let(TestVideo::filter)
+                    }.flatten().toDirectLinks().let(TestVideo::filter)
 
                     state.override {
                         if (streams.isEmpty()) {
@@ -135,11 +147,9 @@ class EpisodeStateMachine(
 
                     val streams = coroutineScope {
                         iframeUrls.map { url ->
-                            async { Skeo.loadVideos(client, url) }
+                            async { resolveStreams(url) }
                         }.awaitAll()
-                    }.flatten().map { stream ->
-                        stream.copy(url = stream.url.replace("&amp;", "&"))
-                    }.let(TestVideo::filter)
+                    }.flatten().toDirectLinks().let(TestVideo::filter)
 
                     state.override {
                         if (streams.isEmpty()) {

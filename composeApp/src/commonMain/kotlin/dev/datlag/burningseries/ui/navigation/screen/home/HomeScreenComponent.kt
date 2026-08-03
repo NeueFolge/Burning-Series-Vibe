@@ -40,7 +40,7 @@ import dev.datlag.burningseries.ui.navigation.screen.home.dialog.qrcode.QrCodeDi
 import dev.datlag.burningseries.ui.navigation.screen.home.dialog.release.ReleaseDialogComponent
 import dev.datlag.burningseries.ui.navigation.screen.home.dialog.settings.SettingsDialogComponent
 import dev.datlag.burningseries.ui.navigation.screen.home.dialog.sync.SyncDialogComponent
-import dev.datlag.skeo.DirectLink
+import dev.datlag.burningseries.model.DirectLink
 import dev.datlag.tooling.compose.ioDispatcher
 import dev.datlag.tooling.compose.withIOContext
 import dev.datlag.tooling.compose.withMainContext

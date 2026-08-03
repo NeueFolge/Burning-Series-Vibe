@@ -13,15 +13,12 @@ kotlin {
     iosArm64()
     iosSimulatorArm64()
 
-    macosX64()
-    macosArm64()
-
     linuxX64()
     linuxArm64()
 
     mingwX64()
 
-    js(IR) {
+    js {
         nodejs()
         browser()
         binaries.executable()
@@ -35,7 +32,7 @@ kotlin {
             implementation(project(":model"))
         }
 
-        val firebaseMain by creating {
+        val firebaseMain = create("firebaseMain") {
             dependsOn(commonMain.get())
 
             androidMain.orNull?.dependsOn(this)
@@ -46,31 +43,29 @@ kotlin {
             dependencies {
                 implementation(libs.firebase.auth)
                 implementation(libs.firebase.store)
+                implementation(libs.kache)
             }
         }
 
         androidMain.dependencies {
-            // implementation(libs.firebase.android)
-            // implementation(libs.firebase.android.analytics)
-            // implementation(libs.firebase.android.auth)
-            // implementation(libs.firebase.android.crashlytics)
-
             implementation(libs.firebase.crashlytics)
         }
         jvmMain.dependencies {
             implementation(libs.firebase.java)
         }
 
-        val iosMain by getting {
-            dependencies {
-                implementation(libs.firebase.crashlytics)
-            }
+        iosMain.dependencies {
+            implementation(libs.firebase.crashlytics)
         }
     }
 }
 
+dependencies {
+    add("androidMainImplementation", platform(libs.firebase.bom))
+}
+
 android {
-    compileSdk = 35
+    compileSdkVersion("android-37.0")
     namespace = "dev.datlag.burningseries.firebase"
 
     defaultConfig {
