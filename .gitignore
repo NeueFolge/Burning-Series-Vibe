@@ -2,6 +2,9 @@ TODO*
 composeApp/sekret.properties
 composeApp/sekret/src
 
+.vscode
+.claude
+
 *.so
 *.dll
 *.dylib
