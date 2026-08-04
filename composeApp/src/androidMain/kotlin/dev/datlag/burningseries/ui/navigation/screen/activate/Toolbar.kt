@@ -54,7 +54,9 @@ internal fun Toolbar(component: ActivateComponent) {
 
             LaunchedEffect(saveState) {
                 when (val current = saveState) {
-                    is SaveState.Success -> component.success(current.series, current.episode, current.stream)
+                    is SaveState.Success -> if (current.stream.isNotEmpty()) {
+                        component.success(current.series, current.episode, current.stream)
+                    }
                     is SaveState.Error -> component.error(current.series, current.episode, current.stream)
                     else -> {}
                 }

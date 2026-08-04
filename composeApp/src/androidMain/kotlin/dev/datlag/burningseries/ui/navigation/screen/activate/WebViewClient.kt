@@ -12,14 +12,6 @@ class WebViewClient(
     private val onStreamFound: ((String) -> Unit)? = null
 ) : AccompanistWebViewClient() {
 
-    override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
-        return if (request?.url?.host != null) {
-            !allowedHosts.contains(request.url.host)
-        } else {
-            super.shouldOverrideUrlLoading(view, request)
-        }
-    }
-
     override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? {
         val onFound = onStreamFound
         if (onFound != null) {

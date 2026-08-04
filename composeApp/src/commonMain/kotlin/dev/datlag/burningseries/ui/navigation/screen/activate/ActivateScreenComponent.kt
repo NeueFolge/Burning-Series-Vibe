@@ -111,7 +111,6 @@ class ActivateScreenComponent(
 
     override fun onStreamFound(url: String) {
         if (streamCapturedFromPlayer) return
-        streamCapturedFromPlayer = true
 
         val cleanUrl = url.replace("&amp;", "&")
         val stream = persistentListOf(DirectLink(cleanUrl))
@@ -143,6 +142,8 @@ class ActivateScreenComponent(
         episode: Series.Episode?,
         stream: ImmutableCollection<DirectLink>
     ) {
+        if (streamCapturedFromPlayer) return
+        streamCapturedFromPlayer = true
         launchIO {
             saveStateMachine.dispatchIgnoreCollect(SaveAction.Clear)
             withMainContext {
