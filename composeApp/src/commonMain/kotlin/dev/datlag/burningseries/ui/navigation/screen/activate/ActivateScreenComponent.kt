@@ -109,11 +109,11 @@ class ActivateScreenComponent(
         onBack()
     }
 
-    override fun onStreamFound(url: String) {
+    override fun onStreamFound(url: String, headers: Map<String, String>) {
         if (streamCapturedFromPlayer) return
 
         val cleanUrl = url.replace("&amp;", "&")
-        val stream = persistentListOf(DirectLink(cleanUrl))
+        val stream = persistentListOf(DirectLink(cleanUrl, headers))
         success(series = series, episode = episode, stream = stream)
     }
 

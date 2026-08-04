@@ -18,7 +18,7 @@ interface ActivateComponent : Component {
 
     fun back()
     fun onScraped(episodeHref: String?, data: String?)
-    fun onStreamFound(url: String)
+    fun onStreamFound(url: String, headers: Map<String, String> = emptyMap())
     fun success(
         series: Series?,
         episode: Series.Episode?,

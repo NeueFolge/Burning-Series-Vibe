@@ -150,7 +150,7 @@ class RootComponent(
                 episode = rootConfig.episode,
                 onBack = navigation::pop,
                 onWatch = { series, episode, stream ->
-                    navigation.bringToFront(RootConfig.Video(series, episode, stream.toImmutableSet()))
+                    navigation.replaceCurrent(RootConfig.Video(series, episode, stream.toImmutableSet()))
                 }
             )
         }
