@@ -12,14 +12,6 @@ class WebViewClient(
     private val onStreamFound: ((String) -> Unit)? = null
 ) : AccompanistWebViewClient() {
 
-    override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
-        val host = request?.url?.host ?: return super.shouldOverrideUrlLoading(view, request)
-        // Only block main-frame navigation away from allowed hosts.
-        // Sub-frame (iframe) navigations to hoster pages must be allowed so the
-        // hoster player renders inside the WebView — returning false lets them proceed.
-        return if (request.isForMainFrame) !allowedHosts.contains(host) else false
-    }
-
     override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? {
         val onFound = onStreamFound
         if (onFound != null) {
@@ -27,12 +19,17 @@ class WebViewClient(
             val host = request?.url?.host
             // Capture video stream URLs from external (non-SS/BS) hosts.
             // shouldInterceptRequest fires for ALL sub-resources including iframe content,
-            // so the embedded hoster player's HLS/MP4 requests are caught here.
+            // so the embedded hoster player's HLS/MP4/CDN requests are caught here.
             if (url != null && host != null && !allowedHosts.contains(host)) {
+                // Range header = browser requesting a byte range of a file → almost always video.
+                // Catches Doodstream-style CDN URLs (/dl/hash?md5=…) that carry no file extension.
+                val isRangeRequest = request.requestHeaders?.get("Range")?.startsWith("bytes=") == true
                 when {
                     ".m3u8" in url -> onFound(url)
                     url.endsWith(".mp4") || ".mp4?" in url -> onFound(url)
                     url.endsWith(".ts") || ".ts?" in url -> onFound(url)
+                    ".mpd" in url -> onFound(url)
+                    isRangeRequest -> onFound(url)
                 }
             }
         }
