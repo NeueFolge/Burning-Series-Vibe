@@ -292,3 +292,13 @@ fun BurningSeries.seriesFullHref(data: SeriesData): String? {
 fun BurningSeries.countWatchedEpisodes(): Int {
     return this.burningSeriesQueries.countWatchedEpisode().executeAsOneOrNull()?.toInt() ?: 0
 }
+
+fun BurningSeries.saveActivatedHoster(hosterHref: String, embedUrl: String) {
+    this.burningSeriesQueries.upsertActivatedHoster(hosterHref, embedUrl, Clock.System.now())
+}
+
+fun BurningSeries.activatedHosterUrls(hosterHrefs: List<String>): List<String> {
+    return hosterHrefs.mapNotNull { href ->
+        this.burningSeriesQueries.selectActivatedHosterByHref(href).executeAsOneOrNull()
+    }
+}

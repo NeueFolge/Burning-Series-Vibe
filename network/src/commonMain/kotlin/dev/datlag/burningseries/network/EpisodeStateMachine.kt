@@ -62,6 +62,11 @@ class EpisodeStateMachine(
                         state.override { EpisodeState.Loading(action.episode) }
                     }
                 }
+                on<EpisodeAction.LoadFromHosterUrls> { action, state ->
+                    state.override {
+                        EpisodeState.SuccessHoster(action.episode, action.hosterUrls)
+                    }
+                }
                 on<EpisodeAction.Clear> { _, state ->
                     state.override { EpisodeState.None }
                 }

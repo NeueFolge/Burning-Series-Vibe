@@ -124,3 +124,15 @@ SELECT * FROM Episode WHERE href = :href OR href LIKE :href;
 
 countWatchedEpisode:
 SELECT COUNT(DISTINCT href) FROM Episode WHERE watching = 1 OR finished = 1;
+
+CREATE TABLE IF NOT EXISTS ActivatedHoster(
+    hosterHref TEXT NOT NULL PRIMARY KEY,
+    embedUrl TEXT NOT NULL,
+    activatedAt INTEGER AS Instant NOT NULL DEFAULT 0
+);
+
+upsertActivatedHoster:
+INSERT OR REPLACE INTO ActivatedHoster(hosterHref, embedUrl, activatedAt) VALUES (?, ?, ?);
+
+selectActivatedHosterByHref:
+SELECT embedUrl FROM ActivatedHoster WHERE hosterHref = :href OR hosterHref LIKE :href;

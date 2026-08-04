@@ -65,6 +65,8 @@ interface MediumComponent : Component {
     fun unwatched(series: Series, combinedEpisode: CombinedEpisode) = unwatched(series, combinedEpisode.default)
     fun activate(series: Series, episode: Series.Episode)
     fun activate(series: Series, episode: CombinedEpisode) = activate(series, episode.default)
+    fun tryLocalCacheOrActivate(series: Series, episode: Series.Episode)
+    fun tryLocalCacheOrActivate(series: Series, episode: CombinedEpisode) = tryLocalCacheOrActivate(series, episode.default)
     fun setFavorite(series: Series)
     fun unsetFavorite(series: Series)
     fun showSponsoringOrWatch(

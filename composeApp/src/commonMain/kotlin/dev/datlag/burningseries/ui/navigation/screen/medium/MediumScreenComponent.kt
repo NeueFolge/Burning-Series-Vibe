@@ -16,6 +16,7 @@ import dev.chrisbanes.haze.HazeState
 import dev.datlag.burningseries.LocalHaze
 import dev.datlag.burningseries.database.BurningSeries
 import dev.datlag.burningseries.database.CombinedEpisode
+import dev.datlag.burningseries.database.common.activatedHosterUrls
 import dev.datlag.burningseries.database.common.combinedEpisodesForSeries
 import dev.datlag.burningseries.database.common.episodeForSeries
 import dev.datlag.burningseries.database.common.episodeRefreshingData
@@ -279,6 +280,20 @@ class MediumScreenComponent(
             episodeStateMachine.dispatchIgnoreCollect(EpisodeAction.Clear)
             withMainContext {
                 dialogNavigation.activate(DialogConfig.Activate(series, episode))
+            }
+        }
+    }
+
+    override fun tryLocalCacheOrActivate(series: Series, episode: Series.Episode) {
+        launchIO {
+            val hosterHrefs = episode.hoster.map { it.href }
+            val localUrls = database.activatedHosterUrls(hosterHrefs)
+            if (localUrls.isNotEmpty()) {
+                episodeStateMachine.dispatchIgnoreCollect(
+                    EpisodeAction.LoadFromHosterUrls(episode, localUrls.toImmutableSet())
+                )
+            } else {
+                activate(series, episode)
             }
         }
     }

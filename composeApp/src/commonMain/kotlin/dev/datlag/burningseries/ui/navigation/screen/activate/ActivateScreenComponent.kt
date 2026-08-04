@@ -8,6 +8,8 @@ import com.arkivanov.decompose.router.slot.activate
 import com.arkivanov.decompose.router.slot.childSlot
 import com.arkivanov.decompose.router.slot.dismiss
 import com.arkivanov.decompose.value.Value
+import dev.datlag.burningseries.database.BurningSeries
+import dev.datlag.burningseries.database.common.saveActivatedHoster
 import dev.datlag.burningseries.model.HosterScraping
 import dev.datlag.burningseries.model.Series
 import dev.datlag.burningseries.network.SaveStateMachine
@@ -45,6 +47,7 @@ class ActivateScreenComponent(
 ) : ActivateComponent, ComponentContext by componentContext {
 
     private val json by instance<Json>()
+    private val database by instance<BurningSeries>()
     private val savedData: MutableSet<String> = mutableSetOf()
     private val saveStateMachine by instance<SaveStateMachine>()
     @Volatile private var streamCapturedFromPlayer = false
@@ -127,6 +130,7 @@ class ActivateScreenComponent(
 
             if (converted != null) {
                 if (!savedData.contains(converted.href)) {
+                    database.saveActivatedHoster(converted.href, converted.url)
                     launchIO {
                         saveStateMachine.dispatchIgnoreCollect(SaveAction.Save(episodeHref, converted))
                     }

@@ -7,6 +7,7 @@ import org.kodein.di.bindSingleton
 import org.kodein.di.instance
 import dev.datlag.burningseries.database.DriverFactory
 import dev.datlag.burningseries.database.BurningSeries
+import dev.datlag.burningseries.database.ActivatedHoster
 import dev.datlag.burningseries.database.Episode
 import dev.datlag.burningseries.database.InstantAdapter
 import dev.datlag.burningseries.database.IntAdapter
@@ -46,6 +47,9 @@ data object DatabaseModule {
                 EpisodeAdapter = Episode.Adapter(
                     numberAdapter = IntAdapter,
                     updatedAtAdapter = InstantAdapter
+                ),
+                ActivatedHosterAdapter = ActivatedHoster.Adapter(
+                    activatedAtAdapter = InstantAdapter
                 )
             )
         }

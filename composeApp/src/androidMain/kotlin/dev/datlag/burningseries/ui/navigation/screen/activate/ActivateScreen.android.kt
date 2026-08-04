@@ -2,6 +2,7 @@ package dev.datlag.burningseries.ui.navigation.screen.activate
 
 import android.webkit.WebView
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Column
@@ -50,6 +51,18 @@ actual fun ActivateScreen(component: ActivateComponent) {
     ) { padding ->
         val saveState by component.saveState.collectAsStateWithLifecycle()
         val isSaving = saveState is SaveState.Saving
+
+        LaunchedEffect(saveState) {
+            when (val s = saveState) {
+                is SaveState.Success -> if (s.stream.isNotEmpty()) {
+                    component.success(s.series, s.episode, s.stream)
+                }
+                is SaveState.Error -> if (s.stream.isNotEmpty()) {
+                    component.error(s.series, s.episode, s.stream)
+                }
+                else -> {}
+            }
+        }
 
         val ssHoster = remember(component.episode) {
             component.episode.hoster.firstOrNull { it.href.contains("staffel-") && it.href.contains("episode-") }
