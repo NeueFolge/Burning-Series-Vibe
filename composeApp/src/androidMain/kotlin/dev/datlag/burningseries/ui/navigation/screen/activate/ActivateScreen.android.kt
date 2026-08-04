@@ -97,6 +97,7 @@ actual fun ActivateScreen(component: ActivateComponent) {
                     it.settings.javaScriptEnabled = true
                     it.settings.javaScriptCanOpenWindowsAutomatically = false
                     it.settings.mediaPlaybackRequiresUserGesture = true
+                    it.settings.domStorageEnabled = true
                     // Match the Chrome UA used by STREAM_CLIENT so hoster bot-detection
                     // (VOE/Cloudflare) doesn't fingerprint the WebView marker and block the page.
                     it.settings.userAgentString = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Mobile Safari/537.36"

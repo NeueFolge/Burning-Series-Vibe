@@ -144,11 +144,8 @@ class ActivateScreenComponent(
     ) {
         if (streamCapturedFromPlayer) return
         streamCapturedFromPlayer = true
-        launchIO {
-            saveStateMachine.dispatchIgnoreCollect(SaveAction.Clear)
-            withMainContext {
-                dialogNavigation.activate(DialogConfig.Success(series, episode, stream))
-            }
+        launchMain {
+            dialogNavigation.activate(DialogConfig.Success(series, episode, stream))
         }
     }
 
