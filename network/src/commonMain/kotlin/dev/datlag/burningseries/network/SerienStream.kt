@@ -146,6 +146,24 @@ data object SerienStream {
 
     internal suspend fun streams(client: HttpClient, episodeHref: String): List<String> {
         val doc = document(client, "/$episodeHref") ?: return emptyList()
+
+        // The provider list is in static HTML under hosterSiteVideo — no JS needed.
+        // Each <li data-lang-key> has a watchEpisode link pointing to /redirect/<id>.
+        val hosterItems = doc.selectFirst("div.hosterSiteVideo")?.select("li[data-lang-key]")?.ifEmpty { null }
+            ?: doc.select("li[data-lang-key]").ifEmpty { null }
+
+        if (hosterItems != null) {
+            return hosterItems.mapNotNull { li ->
+                val link = li.selectFirst("a.watchEpisode")?.attr("href")?.ifBlank { null }
+                    ?: li.selectFirst("a")?.attr("href")?.ifBlank { null }
+                    ?: li.attr("data-link-target").ifBlank { null }
+                    ?: li.attr("data-link-id").ifBlank { null }?.let { "/redirect/$it" }
+                    ?: return@mapNotNull null
+                if (link.startsWith("http")) link else url(link)
+            }.distinct()
+        }
+
+        // Fallback: some older pages still have a static iframe src.
         return doc.select("iframe[src]").mapNotNull { iframe ->
             val src = iframe.attr("src").ifBlank { null } ?: return@mapNotNull null
             if (src.startsWith("/")) url(src) else src

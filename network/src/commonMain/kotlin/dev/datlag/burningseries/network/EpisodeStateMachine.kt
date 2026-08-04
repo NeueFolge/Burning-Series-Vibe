@@ -91,10 +91,10 @@ class EpisodeStateMachine(
                     // This succeeds when the iframe src is in the static HTML (not JS-rendered).
                     val ssHrefs = hosterHrefs.filter { it.contains("staffel-") && it.contains("episode-") }
                     if (ssHrefs.isNotEmpty()) {
-                        val iframeUrls = ssHrefs.flatMap { SerienStream.streams(client, it) }
-                        if (iframeUrls.isNotEmpty()) {
+                        val redirectUrls = ssHrefs.flatMap { SerienStream.streams(client, it) }
+                        if (redirectUrls.isNotEmpty()) {
                             val streams = coroutineScope {
-                                iframeUrls.map { url -> async { resolveStreams(url) } }.awaitAll()
+                                redirectUrls.map { url -> async { resolveStreams(url) } }.awaitAll()
                             }.flatten().toDirectLinks().let(TestVideo::filter)
 
                             if (streams.isNotEmpty()) {
@@ -150,12 +150,12 @@ class EpisodeStateMachine(
 
                     if (ssHrefs.isEmpty()) return@onEnter state.noChange()
 
-                    val iframeUrls = ssHrefs.flatMap { SerienStream.streams(client, it) }
+                    val redirectUrls = ssHrefs.flatMap { SerienStream.streams(client, it) }
 
-                    if (iframeUrls.isEmpty()) return@onEnter state.noChange()
+                    if (redirectUrls.isEmpty()) return@onEnter state.noChange()
 
                     val streams = coroutineScope {
-                        iframeUrls.map { url ->
+                        redirectUrls.map { url ->
                             async { resolveStreams(url) }
                         }.awaitAll()
                     }.flatten().toDirectLinks().let(TestVideo::filter)
