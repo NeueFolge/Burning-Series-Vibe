@@ -17,6 +17,7 @@ import dev.datlag.burningseries.ui.navigation.Component
 import dev.datlag.burningseries.ui.navigation.DialogComponent
 import dev.datlag.burningseries.ui.navigation.K2KastComponent
 import dev.datlag.burningseries.model.DirectLink
+import dev.datlag.burningseries.model.TmdbMovie
 import kotlinx.collections.immutable.ImmutableCollection
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
@@ -49,6 +50,7 @@ interface HomeComponent : K2KastComponent {
     suspend fun watch(episode: Series.Episode, streams: ImmutableCollection<DirectLink>)
 
     fun movies()
+    fun movieDetail(movie: TmdbMovie)
     fun retryMovieHome()
 
     data class GenreFilterInfo(

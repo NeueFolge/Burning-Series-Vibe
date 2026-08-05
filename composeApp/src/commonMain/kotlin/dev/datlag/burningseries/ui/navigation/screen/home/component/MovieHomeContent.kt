@@ -103,7 +103,7 @@ internal fun MovieHomeContent(
                                     HomeCard(
                                         movie = it,
                                         modifier = Modifier.width(200.dp).height(280.dp),
-                                        onClick = { _ -> component.movies() }
+                                        onClick = { movie -> component.movieDetail(movie) }
                                     )
                                 }
                             }
@@ -145,7 +145,7 @@ internal fun MovieHomeContent(
                                     HomeCard(
                                         movie = it,
                                         modifier = Modifier.width(200.dp).height(280.dp),
-                                        onClick = { _ -> component.movies() }
+                                        onClick = { movie -> component.movieDetail(movie) }
                                     )
                                 }
                             }
@@ -187,7 +187,7 @@ internal fun MovieHomeContent(
                                     HomeCard(
                                         movie = it,
                                         modifier = Modifier.width(200.dp).height(280.dp),
-                                        onClick = { _ -> component.movies() }
+                                        onClick = { movie -> component.movieDetail(movie) }
                                     )
                                 }
                             }

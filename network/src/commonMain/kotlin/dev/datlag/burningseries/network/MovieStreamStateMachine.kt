@@ -32,8 +32,28 @@ class MovieStreamStateMachine(
                 on<MovieStreamAction.Load> { action, state ->
                     state.override { MovieStreamState.Loading(action.movie) }
                 }
+                on<MovieStreamAction.LoadByTitle> { action, state ->
+                    state.override { MovieStreamState.SearchingByTitle(action.title) }
+                }
                 on<MovieStreamAction.Clear> { _, state ->
                     state.override { MovieStreamState.None }
+                }
+            }
+            inState<MovieStreamState.SearchingByTitle> {
+                onEnter { state ->
+                    val title = state.snapshot.title
+                    val movies = suspendCatching {
+                        Streamkiste.search(client, title)
+                    }.getOrElse { emptyList() }
+
+                    val firstMovie = movies.firstOrNull()
+                    state.override {
+                        if (firstMovie == null) {
+                            MovieStreamState.Failure(null, null)
+                        } else {
+                            MovieStreamState.Loading(firstMovie)
+                        }
+                    }
                 }
             }
             inState<MovieStreamState.Loading> {
@@ -47,11 +67,13 @@ class MovieStreamStateMachine(
                         return@onEnter state.override { MovieStreamState.Failure(movie, null) }
                     }
 
-                    val directLinks = coroutineScope {
-                        streamUrls.map { url ->
-                            async { Skeo.resolveStreams(url, client).map { DirectLink(it) } }
-                        }.awaitAll()
-                    }.flatten()
+                    val directLinks = suspendCatching {
+                        coroutineScope {
+                            streamUrls.map { url ->
+                                async { Skeo.resolveStreams(url, client).map { DirectLink(it) } }
+                            }.awaitAll()
+                        }.flatten()
+                    }.getOrElse { emptyList() }
 
                     state.override {
                         if (directLinks.isEmpty()) {
@@ -63,7 +85,7 @@ class MovieStreamStateMachine(
                 }
             }
             inState<MovieStreamState.Failure> {
-                onEnterEffect { crashlytics?.log(it.throwable) }
+                onEnterEffect { it.throwable?.let { t -> crashlytics?.log(t) } }
                 on<MovieStreamAction.Retry> { action, state ->
                     state.override { MovieStreamState.Loading(action.movie) }
                 }

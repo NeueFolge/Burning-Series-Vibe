@@ -44,6 +44,7 @@ import dev.datlag.burningseries.ui.navigation.screen.home.dialog.release.Release
 import dev.datlag.burningseries.ui.navigation.screen.home.dialog.settings.SettingsDialogComponent
 import dev.datlag.burningseries.ui.navigation.screen.home.dialog.sync.SyncDialogComponent
 import dev.datlag.burningseries.model.DirectLink
+import dev.datlag.burningseries.model.TmdbMovie
 import dev.datlag.tooling.compose.ioDispatcher
 import dev.datlag.tooling.compose.withIOContext
 import dev.datlag.tooling.compose.withMainContext
@@ -70,7 +71,8 @@ class HomeScreenComponent(
     private val syncId: String?,
     private val onMedium: (SeriesData, Language?) -> Unit,
     private val onWatch: (Series, Series.Episode, ImmutableCollection<DirectLink>) -> Unit,
-    private val onMovies: () -> Unit = {}
+    private val onMovies: () -> Unit = {},
+    private val onMovieDetail: (TmdbMovie) -> Unit = {}
 ): HomeComponent, ComponentContext by componentContext {
 
     private val homeStateMachine by instance<HomeStateMachine>()
@@ -253,6 +255,10 @@ class HomeScreenComponent(
 
     override fun movies() {
         onMovies()
+    }
+
+    override fun movieDetail(movie: TmdbMovie) {
+        onMovieDetail(movie)
     }
 
     override fun retryMovieHome() {

@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -29,7 +28,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,20 +36,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.datlag.burningseries.network.state.MovieState
-import dev.datlag.burningseries.network.state.MovieStreamState
 import dev.datlag.tooling.decompose.lifecycle.collectAsStateWithLifecycle
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MovieScreen(component: MovieComponent) {
     val movieState by component.movieState.collectAsStateWithLifecycle()
-    val movieStreamState by component.movieStreamState.collectAsStateWithLifecycle()
-
-    LaunchedEffect(movieStreamState) {
-        if (movieStreamState is MovieStreamState.Success) {
-            component.watchMovie(movieStreamState as MovieStreamState.Success)
-        }
-    }
 
     var query by remember { mutableStateOf("") }
 
@@ -114,7 +104,6 @@ fun MovieScreen(component: MovieComponent) {
                             Icon(
                                 imageVector = Icons.Rounded.Movie,
                                 contentDescription = null,
-                                modifier = Modifier.size(64.dp),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
@@ -150,7 +139,7 @@ fun MovieScreen(component: MovieComponent) {
                                             { Text(it.toString()) }
                                         },
                                         modifier = Modifier.clickable {
-                                            component.selectMovie(movie)
+                                            component.movieDetail(movie)
                                         }
                                     )
                                     HorizontalDivider()
@@ -172,48 +161,6 @@ fun MovieScreen(component: MovieComponent) {
                                     imageVector = Icons.Rounded.Refresh,
                                     contentDescription = "Wiederholen"
                                 )
-                            }
-                        }
-                    }
-                }
-
-                if (movieStreamState is MovieStreamState.Loading) {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator()
-                    }
-                }
-
-                if (movieStreamState is MovieStreamState.Failure) {
-                    val failureState = movieStreamState as MovieStreamState.Failure
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Text("Stream konnte nicht geladen werden")
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                IconButton(
-                                    onClick = { component.retryStream(failureState.movie) }
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Refresh,
-                                        contentDescription = "Wiederholen"
-                                    )
-                                }
-                                IconButton(
-                                    onClick = { component.clearStream() }
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.ArrowBack,
-                                        contentDescription = "Zurück"
-                                    )
-                                }
                             }
                         }
                     }

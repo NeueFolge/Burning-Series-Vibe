@@ -38,6 +38,7 @@ import dev.datlag.burningseries.composeapp.generated.resources.favorites
 import dev.datlag.burningseries.composeapp.generated.resources.series
 import dev.datlag.burningseries.github.model.UserAndRelease
 import dev.datlag.burningseries.network.state.HomeState
+import dev.datlag.burningseries.network.state.TmdbMovieHomeState
 import dev.datlag.burningseries.settings.model.Language
 import dev.datlag.burningseries.ui.custom.ErrorContent
 import dev.datlag.burningseries.ui.navigation.screen.component.HomeCard
@@ -62,6 +63,7 @@ internal fun CompactScreen(
 ) {
     val language by component.language.collectAsStateWithLifecycle(null)
     val favorites by component.favorites.collectAsStateWithLifecycle()
+    val movieHomeState by component.movieHome.collectAsStateWithLifecycle()
     val headerPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 4.dp)
     val linksSupported by Platform.linksSupported.collectAsStateWithLifecycle()
     val isDesktopOrTv = Platform.isDesktop || Platform.rememberIsTv()
@@ -74,6 +76,135 @@ internal fun CompactScreen(
         if (!linksSupported && !isDesktopOrTv) {
             LinkSupportSection(headerPadding)
         }
+
+        // TMDB movie discovery sections
+        val movieSuccess = movieHomeState as? TmdbMovieHomeState.Success
+        if (movieSuccess != null) {
+            if (movieSuccess.trending.isNotEmpty()) {
+                item {
+                    Text(
+                        modifier = Modifier.padding(headerPadding),
+                        text = "Trending",
+                        style = Platform.typography().headlineMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+                item {
+                    val rowState = rememberLazyListState()
+                    Column(
+                        modifier = Modifier.fillParentMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        LazyRow(
+                            state = rowState,
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                            contentPadding = PaddingValues(horizontal = 16.dp)
+                        ) {
+                            items(items = movieSuccess.trending, key = { it.id }) {
+                                HomeCard(
+                                    movie = it,
+                                    modifier = Modifier.width(200.dp).height(280.dp),
+                                    onClick = { movie -> component.movieDetail(movie) }
+                                )
+                            }
+                        }
+                        HorizontalScrollbar(
+                            adapter = rememberScrollbarAdapter(rowState),
+                            modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth(),
+                            style = localScrollbarStyle().copy(
+                                unhoverColor = Platform.colorScheme().secondary,
+                                hoverColor = Platform.colorScheme().primary
+                            )
+                        )
+                    }
+                }
+            }
+            if (movieSuccess.topRated.isNotEmpty()) {
+                item {
+                    Text(
+                        modifier = Modifier.padding(headerPadding),
+                        text = "Allzeit-Favoriten",
+                        style = Platform.typography().headlineMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+                item {
+                    val rowState = rememberLazyListState()
+                    Column(
+                        modifier = Modifier.fillParentMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        LazyRow(
+                            state = rowState,
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                            contentPadding = PaddingValues(horizontal = 16.dp)
+                        ) {
+                            items(items = movieSuccess.topRated, key = { it.id }) {
+                                HomeCard(
+                                    movie = it,
+                                    modifier = Modifier.width(200.dp).height(280.dp),
+                                    onClick = { movie -> component.movieDetail(movie) }
+                                )
+                            }
+                        }
+                        HorizontalScrollbar(
+                            adapter = rememberScrollbarAdapter(rowState),
+                            modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth(),
+                            style = localScrollbarStyle().copy(
+                                unhoverColor = Platform.colorScheme().secondary,
+                                hoverColor = Platform.colorScheme().primary
+                            )
+                        )
+                    }
+                }
+            }
+            if (movieSuccess.popular.isNotEmpty()) {
+                item {
+                    Text(
+                        modifier = Modifier.padding(headerPadding),
+                        text = "Empfehlungen",
+                        style = Platform.typography().headlineMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+                item {
+                    val rowState = rememberLazyListState()
+                    Column(
+                        modifier = Modifier.fillParentMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        LazyRow(
+                            state = rowState,
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                            contentPadding = PaddingValues(horizontal = 16.dp)
+                        ) {
+                            items(items = movieSuccess.popular, key = { it.id }) {
+                                HomeCard(
+                                    movie = it,
+                                    modifier = Modifier.width(200.dp).height(280.dp),
+                                    onClick = { movie -> component.movieDetail(movie) }
+                                )
+                            }
+                        }
+                        HorizontalScrollbar(
+                            adapter = rememberScrollbarAdapter(rowState),
+                            modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth(),
+                            style = localScrollbarStyle().copy(
+                                unhoverColor = Platform.colorScheme().secondary,
+                                hoverColor = Platform.colorScheme().primary
+                            )
+                        )
+                    }
+                }
+            }
+        }
+
         if (favorites.isNotEmpty()) {
             item {
                 Text(

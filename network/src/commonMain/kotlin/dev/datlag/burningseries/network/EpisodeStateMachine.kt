@@ -96,11 +96,15 @@ class EpisodeStateMachine(
                     // This succeeds when the iframe src is in the static HTML (not JS-rendered).
                     val ssHrefs = hosterHrefs.filter { it.contains("staffel-") && it.contains("episode-") }
                     if (ssHrefs.isNotEmpty()) {
-                        val redirectUrls = ssHrefs.flatMap { SerienStream.streams(client, it) }
+                        val redirectUrls = suspendCatching {
+                            ssHrefs.flatMap { SerienStream.streams(client, it) }
+                        }.getOrElse { emptyList() }
                         if (redirectUrls.isNotEmpty()) {
-                            val streams = coroutineScope {
-                                redirectUrls.map { url -> async { resolveStreams(url) } }.awaitAll()
-                            }.flatten().toDirectLinks().let(TestVideo::filter)
+                            val streams = suspendCatching {
+                                coroutineScope {
+                                    redirectUrls.map { url -> async { resolveStreams(url) } }.awaitAll()
+                                }.flatten().toDirectLinks().let(TestVideo::filter)
+                            }.getOrElse { emptyList() }
 
                             if (streams.isNotEmpty()) {
                                 return@onEnter state.override {
@@ -155,15 +159,19 @@ class EpisodeStateMachine(
 
                     if (ssHrefs.isEmpty()) return@onEnter state.noChange()
 
-                    val redirectUrls = ssHrefs.flatMap { SerienStream.streams(client, it) }
+                    val redirectUrls = suspendCatching {
+                        ssHrefs.flatMap { SerienStream.streams(client, it) }
+                    }.getOrElse { emptyList() }
 
                     if (redirectUrls.isEmpty()) return@onEnter state.noChange()
 
-                    val streams = coroutineScope {
-                        redirectUrls.map { url ->
-                            async { resolveStreams(url) }
-                        }.awaitAll()
-                    }.flatten().toDirectLinks().let(TestVideo::filter)
+                    val streams = suspendCatching {
+                        coroutineScope {
+                            redirectUrls.map { url ->
+                                async { resolveStreams(url) }
+                            }.awaitAll()
+                        }.flatten().toDirectLinks().let(TestVideo::filter)
+                    }.getOrElse { emptyList() }
 
                     state.override {
                         if (streams.isEmpty()) {

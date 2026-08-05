@@ -12,6 +12,8 @@ sealed interface MovieStreamState {
         val movie: Movie
     }
 
+    data class SearchingByTitle(val title: String) : MovieStreamState
+
     data class Loading(override val movie: Movie) : MovieHolder
 
     data class Success(
@@ -20,13 +22,14 @@ sealed interface MovieStreamState {
     ) : MovieHolder
 
     data class Failure(
-        override val movie: Movie,
+        val movie: Movie?,
         internal val throwable: Throwable?
-    ) : MovieHolder
+    ) : MovieStreamState
 }
 
 sealed interface MovieStreamAction {
     data class Load(val movie: Movie) : MovieStreamAction
+    data class LoadByTitle(val title: String) : MovieStreamAction
     data object Clear : MovieStreamAction
     data class Retry(val movie: Movie) : MovieStreamAction
 }

@@ -214,22 +214,16 @@ fun MediumScreen(component: MediumComponent, updater: SchemeTheme.Updater?) {
                     modifier = Modifier.fillParentMaxWidth(),
                     onClick = component::episode,
                     onMarkWatched = { c ->
-                        component.watched(
-                            series = (seriesState as SeriesState.Success).series,
-                            combinedEpisode = c
-                        )
+                        val s = (seriesState as? SeriesState.Success)?.series ?: return@EpisodeItem
+                        component.watched(series = s, combinedEpisode = c)
                     },
                     onMarkUnwatched = { c ->
-                        component.unwatched(
-                            series = (seriesState as SeriesState.Success).series,
-                            combinedEpisode = c
-                        )
+                        val s = (seriesState as? SeriesState.Success)?.series ?: return@EpisodeItem
+                        component.unwatched(series = s, combinedEpisode = c)
                     },
                     onActivate = { c ->
-                        component.activate(
-                            series = (seriesState as SeriesState.Success).series,
-                            episode = c
-                        )
+                        val s = (seriesState as? SeriesState.Success)?.series ?: return@EpisodeItem
+                        component.activate(series = s, episode = c)
                     }
                 )
             }

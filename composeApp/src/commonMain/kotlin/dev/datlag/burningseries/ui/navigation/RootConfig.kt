@@ -1,8 +1,10 @@
 package dev.datlag.burningseries.ui.navigation
 
+import dev.datlag.burningseries.model.Movie as StreamkisteMovie
 import dev.datlag.burningseries.model.SearchItem
 import dev.datlag.burningseries.model.Series
 import dev.datlag.burningseries.model.SeriesData
+import dev.datlag.burningseries.model.TmdbMovie
 import dev.datlag.burningseries.model.serializer.SerializableImmutableList
 import dev.datlag.burningseries.model.serializer.SerializableImmutableSet
 import dev.datlag.burningseries.settings.model.Language
@@ -41,4 +43,10 @@ sealed class RootConfig {
 
     @Serializable
     data object Movie : RootConfig()
+
+    @Serializable
+    data class MovieDetail(
+        val tmdbMovie: TmdbMovie? = null,
+        val streamkisteMovie: StreamkisteMovie? = null
+    ) : RootConfig()
 }
