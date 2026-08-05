@@ -9,6 +9,7 @@ import dev.datlag.burningseries.database.DriverFactory
 import dev.datlag.burningseries.database.BurningSeries
 import dev.datlag.burningseries.database.ActivatedHoster
 import dev.datlag.burningseries.database.Episode
+import dev.datlag.burningseries.database.FavoriteMovie
 import dev.datlag.burningseries.database.InstantAdapter
 import dev.datlag.burningseries.database.IntAdapter
 import dev.datlag.burningseries.database.Series
@@ -50,6 +51,9 @@ data object DatabaseModule {
                 ),
                 ActivatedHosterAdapter = ActivatedHoster.Adapter(
                     activatedAtAdapter = InstantAdapter
+                ),
+                FavoriteMovieAdapter = FavoriteMovie.Adapter(
+                    idAdapter = IntAdapter
                 )
             )
         }

@@ -29,6 +29,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.haze
 import dev.datlag.burningseries.LocalHaze
+import dev.datlag.burningseries.composeapp.generated.resources.Res
+import dev.datlag.burningseries.composeapp.generated.resources.favorites
 import dev.datlag.burningseries.network.state.TmdbMovieHomeState
 import dev.datlag.burningseries.ui.custom.HorizontalScrollbar
 import dev.datlag.burningseries.ui.custom.localScrollbarStyle
@@ -37,6 +39,9 @@ import dev.datlag.burningseries.ui.navigation.screen.component.HomeCard
 import dev.datlag.burningseries.ui.navigation.screen.home.HomeComponent
 import dev.datlag.tooling.compose.platform.colorScheme
 import dev.datlag.tooling.compose.platform.typography
+import dev.datlag.tooling.decompose.lifecycle.collectAsStateWithLifecycle
+import kotlinx.collections.immutable.toImmutableList
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun MovieHomeContent(
@@ -45,6 +50,7 @@ internal fun MovieHomeContent(
     component: HomeComponent
 ) {
     val headerPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 4.dp)
+    val movieFavorites = component.movieFavorites.collectAsStateWithLifecycle().value
 
     when (state) {
         is TmdbMovieHomeState.Loading -> {
@@ -77,6 +83,48 @@ internal fun MovieHomeContent(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 contentPadding = padding
             ) {
+                if (movieFavorites.isNotEmpty()) {
+                    item {
+                        Text(
+                            modifier = Modifier.padding(headerPadding),
+                            text = stringResource(Res.string.favorites),
+                            style = dev.datlag.tooling.Platform.typography().headlineMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                    item {
+                        val rowState = rememberLazyListState()
+                        Column(
+                            modifier = Modifier.fillParentMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            LazyRow(
+                                state = rowState,
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                                contentPadding = PaddingValues(horizontal = 16.dp)
+                            ) {
+                                items(items = movieFavorites.toImmutableList(), key = { it.id }) {
+                                    HomeCard(
+                                        movie = it,
+                                        modifier = Modifier.width(200.dp).height(280.dp),
+                                        onClick = { movie -> component.movieDetail(movie) }
+                                    )
+                                }
+                            }
+                            HorizontalScrollbar(
+                                adapter = rememberScrollbarAdapter(rowState),
+                                modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth(),
+                                style = localScrollbarStyle().copy(
+                                    unhoverColor = dev.datlag.tooling.Platform.colorScheme().secondary,
+                                    hoverColor = dev.datlag.tooling.Platform.colorScheme().primary
+                                )
+                            )
+                        }
+                    }
+                }
+
                 if (state.trending.isNotEmpty()) {
                     item {
                         Text(

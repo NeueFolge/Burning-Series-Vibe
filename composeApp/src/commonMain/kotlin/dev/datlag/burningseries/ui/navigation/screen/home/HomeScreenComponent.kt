@@ -15,6 +15,8 @@ import dev.chrisbanes.haze.HazeState
 import dev.datlag.burningseries.LocalHaze
 import dev.datlag.burningseries.database.BurningSeries
 import dev.datlag.burningseries.database.ExtendedSeries
+import dev.datlag.burningseries.database.common.favoriteMovies
+import dev.datlag.burningseries.database.common.favoriteMoviesOneShot
 import dev.datlag.burningseries.database.common.favoritesSeries
 import dev.datlag.burningseries.database.common.favoritesSeriesOneShot
 import dev.datlag.burningseries.database.common.seriesFullHref
@@ -64,6 +66,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.filterIsInstance
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.updateAndGet
 import org.kodein.di.DI
@@ -107,6 +111,13 @@ class HomeScreenComponent(
         scope = ioScope(),
         started = SharingStarted.WhileSubscribed(),
         initialValue = database.favoritesSeriesOneShot()
+    )
+    override val movieFavorites: StateFlow<ImmutableCollection<TmdbMovie>> = database.favoriteMovies(
+        ioDispatcher()
+    ).stateIn(
+        scope = ioScope(),
+        started = SharingStarted.WhileSubscribed(),
+        initialValue = database.favoriteMoviesOneShot()
     )
 
     private val settings by instance<Settings.PlatformAppSettings>()
@@ -288,15 +299,16 @@ class HomeScreenComponent(
     override fun seriesDetailByTmdb(tmdb: TmdbMovie) {
         val tmdbTitle = tmdb.displayTitle.trim().lowercase()
         if (tmdbTitle.isBlank()) return
-        val state = searchStateMachine.currentState
-        if (state is SearchState.Success) {
+        launchIO {
+            // Search auto-loads on startup; wait for it to finish before title-matching.
+            val state = search.filterIsInstance<SearchState.Success>().first()
             val match = state.allItems.find { item ->
                 item.allTitles.any { t ->
                     val tLower = t.lowercase().trim()
                     tLower == tmdbTitle || tLower.contains(tmdbTitle) || tmdbTitle.contains(tLower)
                 }
             }
-            if (match != null) onMedium(match, null)
+            if (match != null) withMainContext { onMedium(match, null) }
         }
     }
 

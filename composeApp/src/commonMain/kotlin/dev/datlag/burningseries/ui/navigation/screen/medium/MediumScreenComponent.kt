@@ -223,6 +223,10 @@ class MediumScreenComponent(
         }
 
         seriesStateMachine.href(hrefWithLanguage)
+        // Reset stale episode state from a previous MediumScreen session — the state machine is a
+        // singleton and its last state would otherwise trigger unintended activation/watch calls
+        // the moment this screen's seriesState first becomes Success.
+        launchIO { episodeStateMachine.dispatchIgnoreCollect(EpisodeAction.Clear) }
     }
 
     @Composable

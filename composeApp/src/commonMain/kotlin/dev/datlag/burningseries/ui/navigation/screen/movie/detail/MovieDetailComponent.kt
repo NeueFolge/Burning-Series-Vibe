@@ -14,8 +14,10 @@ interface MovieDetailComponent : Component {
     val displayRating: Double?
     val displayGenres: List<String>
     val movieStreamState: StateFlow<MovieStreamState>
+    val isFavorite: StateFlow<Boolean>
 
     fun play()
     fun clearStream()
     fun back()
+    fun toggleFavorite()
 }

@@ -12,7 +12,9 @@ import dev.datlag.burningseries.database.ExtendedSeries
 import dev.datlag.burningseries.model.Series
 import dev.datlag.burningseries.model.BSUtil
 import dev.datlag.burningseries.model.SeriesData
+import dev.datlag.burningseries.model.TmdbMovie
 import kotlinx.collections.immutable.ImmutableCollection
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableSet
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -302,4 +304,52 @@ fun BurningSeries.activatedHosterUrls(hosterHrefs: List<String>): List<String> {
     return hosterHrefs.mapNotNull { href ->
         this.burningSeriesQueries.selectActivatedHosterByHref(href).executeAsOneOrNull()
     }
+}
+
+private fun dev.datlag.burningseries.database.FavoriteMovie.toTmdbMovie() = TmdbMovie(
+    id = id,
+    title = title,
+    name = name,
+    posterPath = posterPath,
+    backdropPath = backdropPath,
+    releaseDate = releaseDate,
+    firstAirDate = firstAirDate,
+    voteAverage = voteAverage
+)
+
+fun BurningSeries.isFavoriteMovie(id: Int, context: CoroutineContext): Flow<Boolean> {
+    return this.burningSeriesQueries.isFavoriteMovieById(id).asFlow().mapToOneOrDefault(false, context)
+}
+
+fun BurningSeries.isFavoriteMovieOneShot(id: Int): Boolean {
+    return this.burningSeriesQueries.isFavoriteMovieById(id).executeAsOneOrNull() ?: false
+}
+
+fun BurningSeries.setMovieFavorite(movie: TmdbMovie) {
+    this.burningSeriesQueries.upsertFavoriteMovie(
+        id = movie.id,
+        title = movie.title,
+        name = movie.name,
+        posterPath = movie.posterPath,
+        backdropPath = movie.backdropPath,
+        releaseDate = movie.releaseDate,
+        firstAirDate = movie.firstAirDate,
+        voteAverage = movie.voteAverage,
+        favoriteSince = Clock.System.now().epochSeconds
+    )
+}
+
+fun BurningSeries.unsetMovieFavorite(movie: TmdbMovie) {
+    this.burningSeriesQueries.deleteFavoriteMovie(movie.id)
+}
+
+fun BurningSeries.favoriteMovies(context: CoroutineContext): Flow<ImmutableCollection<TmdbMovie>> {
+    return this.burningSeriesQueries.selectFavoriteMoviesSorted().asFlow().mapToList(context).map { list ->
+        list.map { it.toTmdbMovie() }.toImmutableList()
+    }
+}
+
+fun BurningSeries.favoriteMoviesOneShot(): ImmutableCollection<TmdbMovie> {
+    return this.burningSeriesQueries.selectFavoriteMoviesSorted().executeAsList()
+        .map { it.toTmdbMovie() }.toImmutableList()
 }

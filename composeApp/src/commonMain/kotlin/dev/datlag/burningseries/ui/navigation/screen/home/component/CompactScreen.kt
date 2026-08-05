@@ -77,6 +77,55 @@ internal fun CompactScreen(
             LinkSupportSection(headerPadding)
         }
 
+        if (favorites.isNotEmpty()) {
+            item {
+                Text(
+                    modifier = Modifier.padding(headerPadding),
+                    text = stringResource(Res.string.favorites),
+                    style = Platform.typography().headlineMedium,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+            item {
+                val rowState = rememberLazyListState()
+
+                Column(
+                    modifier = Modifier.fillParentMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    LazyRow(
+                        state = rowState,
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        contentPadding = PaddingValues(horizontal = 16.dp)
+                    ) {
+                        items(
+                            items = favorites.toImmutableList(),
+                            key = { it.href }
+                        ) {
+                            HomeCard(
+                                series = it,
+                                modifier = Modifier
+                                    .width(200.dp)
+                                    .height(280.dp),
+                                onClick = component::details
+                            )
+                        }
+                    }
+
+                    HorizontalScrollbar(
+                        adapter = rememberScrollbarAdapter(rowState),
+                        modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth(),
+                        style = localScrollbarStyle().copy(
+                            unhoverColor = Platform.colorScheme().secondary,
+                            hoverColor = Platform.colorScheme().primary
+                        )
+                    )
+                }
+            }
+        }
+
         val seriesSuccess = seriesHomeState as? TmdbMovieHomeState.Success
         if (seriesSuccess != null) {
             if (seriesSuccess.trending.isNotEmpty()) {
@@ -204,54 +253,6 @@ internal fun CompactScreen(
             }
         }
 
-        if (favorites.isNotEmpty()) {
-            item {
-                Text(
-                    modifier = Modifier.padding(headerPadding),
-                    text = stringResource(Res.string.favorites),
-                    style = Platform.typography().headlineMedium,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-            item {
-                val rowState = rememberLazyListState()
-
-                Column(
-                    modifier = Modifier.fillParentMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    LazyRow(
-                        state = rowState,
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        contentPadding = PaddingValues(horizontal = 16.dp)
-                    ) {
-                        items(
-                            items = favorites.toImmutableList(),
-                            key = { it.href }
-                        ) {
-                            HomeCard(
-                                series = it,
-                                modifier = Modifier
-                                    .width(200.dp)
-                                    .height(280.dp),
-                                onClick = component::details
-                            )
-                        }
-                    }
-
-                    HorizontalScrollbar(
-                        adapter = rememberScrollbarAdapter(rowState),
-                        modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth(),
-                        style = localScrollbarStyle().copy(
-                            unhoverColor = Platform.colorScheme().secondary,
-                            hoverColor = Platform.colorScheme().primary
-                        )
-                    )
-                }
-            }
-        }
         item {
             Text(
                 modifier = Modifier.padding(headerPadding),

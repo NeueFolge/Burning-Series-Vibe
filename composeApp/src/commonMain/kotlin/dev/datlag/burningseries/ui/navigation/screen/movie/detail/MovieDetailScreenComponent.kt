@@ -4,6 +4,12 @@ import androidx.compose.runtime.Composable
 import com.arkivanov.decompose.ComponentContext
 import dev.datlag.burningseries.BuildKonfig
 import dev.datlag.burningseries.Sekret
+import dev.datlag.burningseries.database.BurningSeries
+import dev.datlag.burningseries.database.common.favoriteMoviesOneShot
+import dev.datlag.burningseries.database.common.isFavoriteMovie
+import dev.datlag.burningseries.database.common.isFavoriteMovieOneShot
+import dev.datlag.burningseries.database.common.setMovieFavorite
+import dev.datlag.burningseries.database.common.unsetMovieFavorite
 import dev.datlag.burningseries.model.Movie
 import dev.datlag.burningseries.model.Series
 import dev.datlag.burningseries.model.TmdbMovie
@@ -50,6 +56,7 @@ class MovieDetailScreenComponent(
     private val _enrichedTmdb = MutableStateFlow<TmdbMovie?>(tmdbMovie)
     val enrichedTmdb: StateFlow<TmdbMovie?> = _enrichedTmdb.asStateFlow()
 
+    private val database by instance<BurningSeries>()
     private val httpClient by instance<HttpClient>()
     private val movieStreamStateMachine by instance<MovieStreamStateMachine>()
     override val movieStreamState: StateFlow<MovieStreamState> = movieStreamStateMachine.state.flowOn(
@@ -59,6 +66,21 @@ class MovieDetailScreenComponent(
         started = SharingStarted.WhileSubscribed(),
         initialValue = movieStreamStateMachine.currentState
     )
+
+    private val effectiveTmdbId: Int? = tmdbMovie?.id ?: run {
+        val title = streamkisteMovie?.title ?: return@run null
+        favoriteMoviesOneShot().firstOrNull { it.displayTitle.equals(title, ignoreCase = true) }?.id
+    }
+
+    override val isFavorite: StateFlow<Boolean> = effectiveTmdbId?.let { id ->
+        database.isFavoriteMovie(id, ioDispatcher()).stateIn(
+            scope = ioScope(),
+            started = SharingStarted.WhileSubscribed(),
+            initialValue = database.isFavoriteMovieOneShot(id)
+        )
+    } ?: MutableStateFlow(false)
+
+    private fun favoriteMoviesOneShot() = database.favoriteMoviesOneShot()
 
     init {
         if (tmdbMovie == null && streamkisteMovie != null) {
@@ -103,6 +125,17 @@ class MovieDetailScreenComponent(
 
     override fun back() {
         onBack()
+    }
+
+    override fun toggleFavorite() {
+        val movie = _enrichedTmdb.value ?: tmdbMovie ?: return
+        launchIO {
+            if (database.isFavoriteMovieOneShot(movie.id)) {
+                database.unsetMovieFavorite(movie)
+            } else {
+                database.setMovieFavorite(movie)
+            }
+        }
     }
 
     fun watchMovie(success: MovieStreamState.Success) {

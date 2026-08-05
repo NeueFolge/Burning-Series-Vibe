@@ -1,0 +1,11 @@
+CREATE TABLE IF NOT EXISTS FavoriteMovie(
+    id INTEGER NOT NULL PRIMARY KEY,
+    title TEXT NOT NULL,
+    name TEXT NOT NULL DEFAULT '',
+    posterPath TEXT DEFAULT NULL,
+    backdropPath TEXT DEFAULT NULL,
+    releaseDate TEXT NOT NULL DEFAULT '',
+    firstAirDate TEXT NOT NULL DEFAULT '',
+    voteAverage REAL NOT NULL DEFAULT 0.0,
+    favoriteSince INTEGER NOT NULL DEFAULT 0
+);

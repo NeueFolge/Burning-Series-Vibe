@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowBackIosNew
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.Button
@@ -52,6 +54,7 @@ import dev.datlag.tooling.decompose.lifecycle.collectAsStateWithLifecycle
 fun MovieDetailScreen(component: MovieDetailScreenComponent) {
     val movieStreamState by component.movieStreamState.collectAsStateWithLifecycle()
     val enrichedTmdb by component.enrichedTmdb.collectAsStateWithLifecycle()
+    val isFavorite by component.isFavorite.collectAsStateWithLifecycle()
 
     LaunchedEffect(movieStreamState) {
         if (movieStreamState is MovieStreamState.Success) {
@@ -78,6 +81,15 @@ fun MovieDetailScreen(component: MovieDetailScreenComponent) {
                         Icon(
                             imageVector = Icons.Rounded.ArrowBackIosNew,
                             contentDescription = "Zurück"
+                        )
+                    }
+                },
+                actions = {
+                    IconButton(onClick = component::toggleFavorite) {
+                        Icon(
+                            imageVector = if (isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                            contentDescription = if (isFavorite) "Aus Favoriten entfernen" else "Zu Favoriten hinzufügen",
+                            tint = if (isFavorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                         )
                     }
                 }

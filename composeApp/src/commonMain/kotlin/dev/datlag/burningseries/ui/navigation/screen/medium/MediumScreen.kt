@@ -92,7 +92,7 @@ fun MediumScreen(component: MediumComponent, updater: SchemeTheme.Updater?) {
     val dialogState by component.dialog.subscribeAsState()
     val seriesState by component.seriesState.collectAsStateWithLifecycle()
 
-    LaunchedEffect(episodeState, seriesState) {
+    LaunchedEffect(episodeState) {
         val series = (seriesState as? SeriesState.Success)?.series ?: return@LaunchedEffect
         when (val current = episodeState) {
             is EpisodeState.SuccessStream -> component.showSponsoringOrWatch(series, current.episode, current.results)
