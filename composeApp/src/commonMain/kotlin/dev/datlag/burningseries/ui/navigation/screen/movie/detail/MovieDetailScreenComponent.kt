@@ -2,20 +2,27 @@ package dev.datlag.burningseries.ui.navigation.screen.movie.detail
 
 import androidx.compose.runtime.Composable
 import com.arkivanov.decompose.ComponentContext
+import dev.datlag.burningseries.BuildKonfig
+import dev.datlag.burningseries.Sekret
 import dev.datlag.burningseries.model.Movie
 import dev.datlag.burningseries.model.Series
 import dev.datlag.burningseries.model.TmdbMovie
 import dev.datlag.burningseries.network.MovieStreamStateMachine
+import dev.datlag.burningseries.network.TMDB
 import dev.datlag.burningseries.network.state.MovieStreamAction
 import dev.datlag.burningseries.network.state.MovieStreamState
 import dev.datlag.burningseries.model.DirectLink
+import dev.datlag.tooling.async.suspendCatching
 import dev.datlag.tooling.compose.ioDispatcher
 import dev.datlag.tooling.compose.withMainContext
 import dev.datlag.tooling.decompose.ioScope
+import io.ktor.client.HttpClient
 import kotlinx.collections.immutable.ImmutableCollection
 import kotlinx.collections.immutable.persistentSetOf
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import org.kodein.di.DI
@@ -34,8 +41,16 @@ class MovieDetailScreenComponent(
     override val displayYear: Int? = tmdbMovie?.displayDate?.take(4)?.toIntOrNull() ?: streamkisteMovie?.year
     override val displayOverview: String? = tmdbMovie?.overview?.ifBlank { null }
     override val displayPosterUrl: String? = tmdbMovie?.posterUrl
+    override val displayBackdropUrl: String? = tmdbMovie?.backdropUrl
     override val displayRating: Double? = tmdbMovie?.voteAverage?.takeIf { it > 0.0 }
+    override val displayGenres: List<String> = tmdbMovie?.genreIds
+        ?.mapNotNull { genreName(it) }
+        ?: emptyList()
 
+    private val _enrichedTmdb = MutableStateFlow<TmdbMovie?>(tmdbMovie)
+    val enrichedTmdb: StateFlow<TmdbMovie?> = _enrichedTmdb.asStateFlow()
+
+    private val httpClient by instance<HttpClient>()
     private val movieStreamStateMachine by instance<MovieStreamStateMachine>()
     override val movieStreamState: StateFlow<MovieStreamState> = movieStreamStateMachine.state.flowOn(
         context = ioDispatcher()
@@ -44,6 +59,21 @@ class MovieDetailScreenComponent(
         started = SharingStarted.WhileSubscribed(),
         initialValue = movieStreamStateMachine.currentState
     )
+
+    init {
+        if (tmdbMovie == null && streamkisteMovie != null) {
+            val title = streamkisteMovie.title
+            if (!title.isNullOrBlank()) {
+                launchIO {
+                    val apiKey = runCatching { Sekret.tmdbApiKey(BuildKonfig.packageName) }.getOrNull() ?: ""
+                    val found = suspendCatching {
+                        TMDB.searchMovies(httpClient, apiKey, title).firstOrNull()
+                    }.getOrNull()
+                    if (found != null) _enrichedTmdb.value = found
+                }
+            }
+        }
+    }
 
     @Composable
     override fun render() {
@@ -96,5 +126,39 @@ class MovieDetailScreenComponent(
                 onWatch(fakeSeries, fakeEpisode, success.streams)
             }
         }
+    }
+
+    companion object {
+        private val GENRE_NAMES = mapOf(
+            28 to "Action",
+            12 to "Abenteuer",
+            16 to "Animation",
+            35 to "Komödie",
+            80 to "Krimi",
+            99 to "Dokumentarfilm",
+            18 to "Drama",
+            10751 to "Familie",
+            14 to "Fantasy",
+            36 to "Geschichte",
+            27 to "Horror",
+            10402 to "Musik",
+            9648 to "Mystery",
+            10749 to "Romanze",
+            878 to "Science Fiction",
+            10770 to "TV-Film",
+            53 to "Thriller",
+            10752 to "Kriegsfilm",
+            37 to "Western",
+            10759 to "Action & Abenteuer",
+            10762 to "Kinder",
+            10763 to "Nachrichten",
+            10764 to "Reality",
+            10765 to "Sci-Fi & Fantasy",
+            10766 to "Seifenoper",
+            10767 to "Talkshow",
+            10768 to "Krieg & Politik"
+        )
+
+        fun genreName(id: Int): String? = GENRE_NAMES[id]
     }
 }

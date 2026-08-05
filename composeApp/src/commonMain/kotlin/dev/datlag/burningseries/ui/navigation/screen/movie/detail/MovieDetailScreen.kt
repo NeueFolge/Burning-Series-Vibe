@@ -3,6 +3,8 @@ package dev.datlag.burningseries.ui.navigation.screen.movie.detail
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -26,6 +28,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -44,16 +47,27 @@ import dev.datlag.tooling.compose.platform.shapes
 import dev.datlag.tooling.compose.platform.typography
 import dev.datlag.tooling.decompose.lifecycle.collectAsStateWithLifecycle
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun MovieDetailScreen(component: MovieDetailScreenComponent) {
     val movieStreamState by component.movieStreamState.collectAsStateWithLifecycle()
+    val enrichedTmdb by component.enrichedTmdb.collectAsStateWithLifecycle()
 
     LaunchedEffect(movieStreamState) {
         if (movieStreamState is MovieStreamState.Success) {
             component.watchMovie(movieStreamState as MovieStreamState.Success)
         }
     }
+
+    val effectivePosterUrl = enrichedTmdb?.posterUrl ?: component.displayPosterUrl
+    val effectiveBackdropUrl = enrichedTmdb?.backdropUrl ?: component.displayBackdropUrl
+    val effectiveOverview = enrichedTmdb?.overview?.ifBlank { null } ?: component.displayOverview
+    val effectiveRating = enrichedTmdb?.voteAverage?.takeIf { it > 0.0 } ?: component.displayRating
+    val effectiveYear = enrichedTmdb?.displayDate?.take(4)?.toIntOrNull() ?: component.displayYear
+    val effectiveGenres = enrichedTmdb?.genreIds
+        ?.mapNotNull { MovieDetailScreenComponent.genreName(it) }
+        ?.takeIf { it.isNotEmpty() }
+        ?: component.displayGenres
 
     Scaffold(
         topBar = {
@@ -73,27 +87,39 @@ fun MovieDetailScreen(component: MovieDetailScreenComponent) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(
-                top = padding.calculateTopPadding() + 16.dp,
+                top = padding.calculateTopPadding(),
                 bottom = padding.calculateBottomPadding() + 16.dp,
-                start = 16.dp,
-                end = 16.dp
             ),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            effectiveBackdropUrl?.let { backdropUrl ->
+                item {
+                    AsyncImage(
+                        model = backdropUrl,
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxWidth().height(220.dp)
+                    )
+                }
+            }
+
             item {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                        .then(if (effectiveBackdropUrl == null) Modifier.padding(top = 16.dp) else Modifier),
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                     verticalAlignment = Alignment.Top
                 ) {
-                    component.displayPosterUrl?.let { posterUrl ->
+                    effectivePosterUrl?.let { posterUrl ->
                         AsyncImage(
                             model = posterUrl,
                             contentDescription = component.displayTitle,
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
-                                .width(140.dp)
-                                .height(210.dp)
+                                .width(120.dp)
+                                .height(180.dp)
                                 .clip(Platform.shapes().medium)
                         )
                     }
@@ -108,7 +134,7 @@ fun MovieDetailScreen(component: MovieDetailScreenComponent) {
                             fontWeight = FontWeight.Bold
                         )
 
-                        component.displayYear?.let { year ->
+                        effectiveYear?.let { year ->
                             Text(
                                 text = year.toString(),
                                 style = Platform.typography().bodyMedium,
@@ -116,7 +142,7 @@ fun MovieDetailScreen(component: MovieDetailScreenComponent) {
                             )
                         }
 
-                        component.displayRating?.let { rating ->
+                        effectiveRating?.let { rating ->
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(4.dp)
@@ -138,18 +164,42 @@ fun MovieDetailScreen(component: MovieDetailScreenComponent) {
                 }
             }
 
-            item {
-                PlaySection(
-                    streamState = movieStreamState,
-                    onPlay = component::play,
-                    onClear = component::clearStream
-                )
+            if (effectiveGenres.isNotEmpty()) {
+                item {
+                    FlowRow(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        effectiveGenres.forEach { genre ->
+                            SuggestionChip(
+                                onClick = {},
+                                label = { Text(genre, style = Platform.typography().labelSmall) }
+                            )
+                        }
+                    }
+                }
             }
 
-            component.displayOverview?.let { overview ->
+            item {
+                Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+                    PlaySection(
+                        streamState = movieStreamState,
+                        onPlay = component::play,
+                        onClear = component::clearStream
+                    )
+                }
+            }
+
+            effectiveOverview?.let { overview ->
                 item {
                     Text(
                         text = overview,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp),
                         style = Platform.typography().bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

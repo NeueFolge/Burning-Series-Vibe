@@ -10,7 +10,9 @@ interface MovieDetailComponent : Component {
     val displayYear: Int?
     val displayOverview: String?
     val displayPosterUrl: String?
+    val displayBackdropUrl: String?
     val displayRating: Double?
+    val displayGenres: List<String>
     val movieStreamState: StateFlow<MovieStreamState>
 
     fun play()

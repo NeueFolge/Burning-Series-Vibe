@@ -285,6 +285,21 @@ class HomeScreenComponent(
         onMovieDetail(movie)
     }
 
+    override fun seriesDetailByTmdb(tmdb: TmdbMovie) {
+        val tmdbTitle = tmdb.displayTitle.trim().lowercase()
+        if (tmdbTitle.isBlank()) return
+        val state = searchStateMachine.currentState
+        if (state is SearchState.Success) {
+            val match = state.allItems.find { item ->
+                item.allTitles.any { t ->
+                    val tLower = t.lowercase().trim()
+                    tLower == tmdbTitle || tLower.contains(tmdbTitle) || tmdbTitle.contains(tLower)
+                }
+            }
+            if (match != null) onMedium(match, null)
+        }
+    }
+
     override fun movieDetailByStreamkiste(movie: Movie) {
         onStreamkisteMovieDetail(movie)
     }

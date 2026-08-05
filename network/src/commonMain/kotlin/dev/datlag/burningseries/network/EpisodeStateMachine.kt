@@ -49,7 +49,7 @@ class EpisodeStateMachine(
             inState<EpisodeState> {
                 onEnterEffect {
                     if (firebaseAuth?.isSignedIn != true) {
-                        firebaseAuth?.signInAnonymously()
+                        suspendCatching { firebaseAuth?.signInAnonymously() }
                     }
                 }
                 on<EpisodeAction.Load> { action, state ->

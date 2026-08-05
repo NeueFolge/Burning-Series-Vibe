@@ -55,6 +55,7 @@ interface HomeComponent : K2KastComponent {
 
     fun movies()
     fun movieDetail(movie: TmdbMovie)
+    fun seriesDetailByTmdb(tmdb: TmdbMovie)
     fun movieDetailByStreamkiste(movie: Movie)
     fun retryMovieHome()
     fun retrySeriesHome()

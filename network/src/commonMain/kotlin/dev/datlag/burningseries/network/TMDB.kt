@@ -8,7 +8,7 @@ import io.ktor.client.request.parameter
 import io.ktor.client.statement.bodyAsText
 import kotlinx.serialization.json.Json
 
-internal data object TMDB {
+data object TMDB {
 
     private const val BASE_URL = "https://api.themoviedb.org/3"
 
@@ -43,4 +43,13 @@ internal data object TMDB {
 
     suspend fun popularSeries(client: HttpClient, apiKey: String): List<TmdbMovie> =
         page(client, apiKey, "/tv/popular")
+
+    suspend fun searchMovies(client: HttpClient, apiKey: String, query: String): List<TmdbMovie> {
+        val text = client.get("$BASE_URL/search/movie") {
+            parameter("api_key", apiKey)
+            parameter("language", "de-DE")
+            parameter("query", query)
+        }.bodyAsText()
+        return json.decodeFromString<TmdbPage>(text).results
+    }
 }
