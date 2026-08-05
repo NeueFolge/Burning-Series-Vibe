@@ -8,8 +8,6 @@ import dev.datlag.tooling.async.suspendCatching
 import io.ktor.client.HttpClient
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TmdbMovieHomeStateMachine(
@@ -24,23 +22,18 @@ class TmdbMovieHomeStateMachine(
         spec {
             inState<TmdbMovieHomeState.Loading> {
                 onEnter { state ->
-                    val result = suspendCatching {
-                        coroutineScope {
-                            val trending = async { TMDB.trending(client, apiKey) }
-                            val topRated = async { TMDB.topRated(client, apiKey) }
-                            val popular = async { TMDB.popular(client, apiKey) }
-                            Triple(trending.await(), topRated.await(), popular.await())
-                        }
-                    }
+                    val trending = suspendCatching { TMDB.trending(client, apiKey) }.getOrNull().orEmpty()
+                    val topRated = suspendCatching { TMDB.topRated(client, apiKey) }.getOrNull().orEmpty()
+                    val popular = suspendCatching { TMDB.popular(client, apiKey) }.getOrNull().orEmpty()
+
                     state.override {
-                        val data = result.getOrNull()
-                        if (data == null) {
-                            TmdbMovieHomeState.Failure(result.exceptionOrNull())
+                        if (trending.isEmpty() && topRated.isEmpty() && popular.isEmpty()) {
+                            TmdbMovieHomeState.Failure(null)
                         } else {
                             TmdbMovieHomeState.Success(
-                                trending = data.first.toImmutableList(),
-                                topRated = data.second.toImmutableList(),
-                                popular = data.third.toImmutableList()
+                                trending = trending.toImmutableList(),
+                                topRated = topRated.toImmutableList(),
+                                popular = popular.toImmutableList()
                             )
                         }
                     }

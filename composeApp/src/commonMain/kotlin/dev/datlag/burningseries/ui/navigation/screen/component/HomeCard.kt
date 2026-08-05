@@ -127,7 +127,7 @@ fun HomeCard(
                 AsyncImage(
                     model = movie.posterUrl ?: movie.backdropUrl,
                     modifier = Modifier.fillMaxSize(),
-                    contentDescription = movie.title,
+                    contentDescription = movie.displayTitle,
                     contentScale = ContentScale.Crop,
                     onSuccess = { state -> updater?.update(state.painter) }
                 )
@@ -142,16 +142,16 @@ fun HomeCard(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     PlatformText(
-                        text = movie.title,
+                        text = movie.displayTitle,
                         style = Platform.typography().titleLarge,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.fillMaxWidth(),
                         color = colorState.onPrimary
                     )
-                    if (movie.releaseDate.isNotBlank()) {
+                    if (movie.displayDate.isNotBlank()) {
                         PlatformText(
-                            text = movie.releaseDate.take(4),
+                            text = movie.displayDate.take(4),
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.fillMaxWidth(),
                             color = colorState.onPrimary,

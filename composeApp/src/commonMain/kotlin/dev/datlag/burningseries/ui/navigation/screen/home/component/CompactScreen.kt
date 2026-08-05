@@ -63,7 +63,7 @@ internal fun CompactScreen(
 ) {
     val language by component.language.collectAsStateWithLifecycle(null)
     val favorites by component.favorites.collectAsStateWithLifecycle()
-    val movieHomeState by component.movieHome.collectAsStateWithLifecycle()
+    val seriesHomeState by component.seriesHome.collectAsStateWithLifecycle()
     val headerPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 4.dp)
     val linksSupported by Platform.linksSupported.collectAsStateWithLifecycle()
     val isDesktopOrTv = Platform.isDesktop || Platform.rememberIsTv()
@@ -77,10 +77,10 @@ internal fun CompactScreen(
             LinkSupportSection(headerPadding)
         }
 
-        // TMDB movie discovery sections
-        val movieSuccess = movieHomeState as? TmdbMovieHomeState.Success
-        if (movieSuccess != null) {
-            if (movieSuccess.trending.isNotEmpty()) {
+        // TMDB series discovery sections
+        val seriesSuccess = seriesHomeState as? TmdbMovieHomeState.Success
+        if (seriesSuccess != null) {
+            if (seriesSuccess.trending.isNotEmpty()) {
                 item {
                     Text(
                         modifier = Modifier.padding(headerPadding),
@@ -102,11 +102,11 @@ internal fun CompactScreen(
                             horizontalArrangement = Arrangement.spacedBy(16.dp),
                             contentPadding = PaddingValues(horizontal = 16.dp)
                         ) {
-                            items(items = movieSuccess.trending, key = { it.id }) {
+                            items(items = seriesSuccess.trending, key = { it.id }) {
                                 HomeCard(
                                     movie = it,
                                     modifier = Modifier.width(200.dp).height(280.dp),
-                                    onClick = { movie -> component.movieDetail(movie) }
+                                    onClick = { series -> component.movieDetail(series) }
                                 )
                             }
                         }
@@ -121,7 +121,7 @@ internal fun CompactScreen(
                     }
                 }
             }
-            if (movieSuccess.topRated.isNotEmpty()) {
+            if (seriesSuccess.topRated.isNotEmpty()) {
                 item {
                     Text(
                         modifier = Modifier.padding(headerPadding),
@@ -143,11 +143,11 @@ internal fun CompactScreen(
                             horizontalArrangement = Arrangement.spacedBy(16.dp),
                             contentPadding = PaddingValues(horizontal = 16.dp)
                         ) {
-                            items(items = movieSuccess.topRated, key = { it.id }) {
+                            items(items = seriesSuccess.topRated, key = { it.id }) {
                                 HomeCard(
                                     movie = it,
                                     modifier = Modifier.width(200.dp).height(280.dp),
-                                    onClick = { movie -> component.movieDetail(movie) }
+                                    onClick = { series -> component.movieDetail(series) }
                                 )
                             }
                         }
@@ -162,7 +162,7 @@ internal fun CompactScreen(
                     }
                 }
             }
-            if (movieSuccess.popular.isNotEmpty()) {
+            if (seriesSuccess.popular.isNotEmpty()) {
                 item {
                     Text(
                         modifier = Modifier.padding(headerPadding),
@@ -184,11 +184,11 @@ internal fun CompactScreen(
                             horizontalArrangement = Arrangement.spacedBy(16.dp),
                             contentPadding = PaddingValues(horizontal = 16.dp)
                         ) {
-                            items(items = movieSuccess.popular, key = { it.id }) {
+                            items(items = seriesSuccess.popular, key = { it.id }) {
                                 HomeCard(
                                     movie = it,
                                     modifier = Modifier.width(200.dp).height(280.dp),
-                                    onClick = { movie -> component.movieDetail(movie) }
+                                    onClick = { series -> component.movieDetail(series) }
                                 )
                             }
                         }

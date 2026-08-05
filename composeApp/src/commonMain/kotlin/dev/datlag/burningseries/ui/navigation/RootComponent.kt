@@ -17,6 +17,7 @@ import com.arkivanov.decompose.router.stack.replaceAll
 import com.arkivanov.decompose.router.stack.replaceCurrent
 import com.arkivanov.essenty.lifecycle.doOnDestroy
 import dev.datlag.burningseries.model.BSUtil
+import dev.datlag.burningseries.model.Movie
 import dev.datlag.burningseries.model.SeriesData
 import dev.datlag.burningseries.network.BurningSeries
 import dev.datlag.burningseries.network.common.dispatchIgnoreCollect
@@ -108,6 +109,9 @@ class RootComponent(
                 },
                 onMovieDetail = { tmdbMovie ->
                     navigation.bringToFront(RootConfig.MovieDetail(tmdbMovie = tmdbMovie))
+                },
+                onStreamkisteMovieDetail = { movie ->
+                    navigation.bringToFront(RootConfig.MovieDetail(streamkisteMovie = movie))
                 }
             )
             is RootConfig.Medium -> MediumScreenComponent(

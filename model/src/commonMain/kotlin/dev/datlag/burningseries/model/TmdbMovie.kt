@@ -8,10 +8,12 @@ import kotlinx.serialization.Transient
 data class TmdbMovie(
     @SerialName("id") val id: Int,
     @SerialName("title") val title: String = "",
+    @SerialName("name") val name: String = "",
     @SerialName("poster_path") val posterPath: String? = null,
     @SerialName("backdrop_path") val backdropPath: String? = null,
     @SerialName("overview") val overview: String = "",
     @SerialName("release_date") val releaseDate: String = "",
+    @SerialName("first_air_date") val firstAirDate: String = "",
     @SerialName("vote_average") val voteAverage: Double = 0.0,
     @SerialName("genre_ids") val genreIds: List<Int> = emptyList()
 ) {
@@ -20,6 +22,12 @@ data class TmdbMovie(
 
     @Transient
     val backdropUrl: String? = backdropPath?.let { "https://image.tmdb.org/t/p/w1280$it" }
+
+    @Transient
+    val displayTitle: String = title.ifBlank { name }
+
+    @Transient
+    val displayDate: String = releaseDate.ifBlank { firstAirDate }
 }
 
 @Serializable

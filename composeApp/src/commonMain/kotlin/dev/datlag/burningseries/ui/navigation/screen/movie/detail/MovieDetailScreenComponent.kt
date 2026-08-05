@@ -30,8 +30,8 @@ class MovieDetailScreenComponent(
     private val onWatch: (Series, Series.Episode, ImmutableCollection<DirectLink>) -> Unit,
 ) : MovieDetailComponent, ComponentContext by componentContext {
 
-    override val displayTitle: String = tmdbMovie?.title ?: streamkisteMovie?.title ?: ""
-    override val displayYear: Int? = tmdbMovie?.releaseDate?.take(4)?.toIntOrNull() ?: streamkisteMovie?.year
+    override val displayTitle: String = tmdbMovie?.displayTitle?.ifBlank { null } ?: streamkisteMovie?.title ?: ""
+    override val displayYear: Int? = tmdbMovie?.displayDate?.take(4)?.toIntOrNull() ?: streamkisteMovie?.year
     override val displayOverview: String? = tmdbMovie?.overview?.ifBlank { null }
     override val displayPosterUrl: String? = tmdbMovie?.posterUrl
     override val displayRating: Double? = tmdbMovie?.voteAverage?.takeIf { it > 0.0 }

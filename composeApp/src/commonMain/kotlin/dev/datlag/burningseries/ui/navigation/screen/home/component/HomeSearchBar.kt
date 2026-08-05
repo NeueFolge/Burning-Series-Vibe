@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -31,12 +32,12 @@ import androidx.compose.material.icons.rounded.Clear
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.QrCode
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DockedSearchBar
+import androidx.compose.material3.ListItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -67,6 +68,7 @@ import dev.datlag.burningseries.common.merge
 import dev.datlag.burningseries.common.rememberIsTv
 import dev.datlag.burningseries.composeapp.generated.resources.Res
 import dev.datlag.burningseries.composeapp.generated.resources.search
+import dev.datlag.burningseries.network.state.MovieState
 import dev.datlag.burningseries.network.state.SearchState
 import dev.datlag.burningseries.other.AniFlow
 import dev.datlag.burningseries.ui.navigation.screen.home.HomeComponent
@@ -90,11 +92,13 @@ import kotlinx.collections.immutable.toImmutableSet
     ExperimentalLayoutApi::class
 )
 @Composable
-internal fun HomeSearchBar(component: HomeComponent) {
-    var query by remember { mutableStateOf("") }
+internal fun HomeSearchBar(component: HomeComponent, selectedTab: Int) {
+    val isMovieTab = selectedTab == 1
+    var query by remember(selectedTab) { mutableStateOf("") }
     val searchState by component.search.collectAsStateWithLifecycle()
+    val movieSearchState by component.movieSearchState.collectAsStateWithLifecycle()
     val windowInsets = SearchBarDefaults.windowInsets.asPaddingValues().merge(16.dp)
-    var isActive by remember(searchState) { mutableStateOf(searchState.hasQueryItems) }
+    var isActive by remember(selectedTab) { mutableStateOf(if (isMovieTab) false else searchState.hasQueryItems) }
     val isDesktopOrTv = Platform.isDesktop || Platform.rememberIsTv()
     val filterSearch = remember { mutableStateListOf<String>() }
 
@@ -105,12 +109,16 @@ internal fun HomeSearchBar(component: HomeComponent) {
         query = query,
         onQueryChange = {
             query = it
-            component.search(query, filterSearch)
+            if (isMovieTab) {
+                if (it.isNotBlank()) component.searchMovies(it)
+            } else {
+                component.search(query, filterSearch)
+            }
         },
         active = isActive,
-        enabled = searchState.isSuccess,
+        enabled = if (isMovieTab) true else searchState.isSuccess,
         onActiveChange = {
-            if (it) {
+            if (it && !isMovieTab) {
                 if (searchState.isError) {
                     component.retryLoadingSearch()
                 }
@@ -119,7 +127,11 @@ internal fun HomeSearchBar(component: HomeComponent) {
         },
         onSearch = {
             query = it
-            component.search(it, filterSearch)
+            if (isMovieTab) {
+                if (it.isNotBlank()) component.searchMovies(it)
+            } else {
+                component.search(it, filterSearch)
+            }
         },
         leadingIcon = {
             if (isActive) {
@@ -136,21 +148,25 @@ internal fun HomeSearchBar(component: HomeComponent) {
             } else {
                 AniFlowIconButton(
                     onClick = {
-                        component.search(query, filterSearch)
+                        if (!isMovieTab) component.search(query, filterSearch)
                     }
                 )
             }
         },
         placeholder = {
-            val res = when {
-                searchState.isLoading -> Res.string.loading
-                searchState.isSuccess -> Res.string.search
-                else -> Res.string.error
+            val text = if (isMovieTab) {
+                "Filme suchen"
+            } else {
+                stringResource(when {
+                    searchState.isLoading -> Res.string.loading
+                    searchState.isSuccess -> Res.string.search
+                    else -> Res.string.error
+                })
             }
 
             Text(
                 modifier = Modifier.fillMaxWidth(),
-                text = stringResource(res),
+                text = text,
                 textAlign = TextAlign.Center
             )
         },
@@ -162,7 +178,11 @@ internal fun HomeSearchBar(component: HomeComponent) {
                             isActive = false
                         } else {
                             query = ""
-                            component.search(null, filterSearch)
+                            if (isMovieTab) {
+                                // leave movieSearchState as-is; no clear action needed
+                            } else {
+                                component.search(null, filterSearch)
+                            }
                         }
                     }
                 ) {
@@ -175,15 +195,6 @@ internal fun HomeSearchBar(component: HomeComponent) {
                 val color = LocalContentColor.current.copy(alpha = 1F)
 
                 Row {
-                    IconButton(
-                        onClick = { component.movies() }
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Movie,
-                            contentDescription = "Filme",
-                            tint = color
-                        )
-                    }
                     if (isDesktopOrTv) {
                         IconButton(
                             onClick = {
@@ -215,61 +226,100 @@ internal fun HomeSearchBar(component: HomeComponent) {
         content = {
             val language by component.language.collectAsStateWithLifecycle(null)
 
-            (searchState as? SearchState.Success)?.let { current ->
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    verticalArrangement = Arrangement.spacedBy(1.dp)
-                ) {
-                    item {
-                        LazyRow(
-                            modifier = Modifier.fillParentMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
-                            contentPadding = PaddingValues(
-                                horizontal = 8.dp,
-                                vertical = 4.dp
-                            )
+            if (isMovieTab) {
+                when (val ms = movieSearchState) {
+                    is MovieState.Loading -> {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
                         ) {
-                            items(current.queriedGenres.toList()) {
-                                var isSelected by remember { mutableStateOf(filterSearch.contains(it)) }
-
-                                PlatformFilterChip(
-                                    selected = isSelected,
-                                    onClick = {
-                                        isSelected = !isSelected
-
-                                        if (isSelected) {
-                                            filterSearch.add(it)
-                                        } else {
-                                            filterSearch.remove(it)
-                                        }
-
-                                        component.search(query, filterSearch)
-                                    },
-                                    leadingIcon = if (isSelected) {
-                                        {
-                                            PlatformIcon(
-                                                imageVector = Icons.Rounded.Check,
-                                                contentDescription = null
-                                            )
-                                        }
-                                    } else null,
-                                    content = {
-                                        PlatformText(text = it)
+                            CircularProgressIndicator()
+                        }
+                    }
+                    is MovieState.Success -> {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            verticalArrangement = Arrangement.spacedBy(1.dp)
+                        ) {
+                            items(ms.movies, key = { it.id }) { movie ->
+                                ListItem(
+                                    headlineContent = { Text(movie.title ?: "") },
+                                    supportingContent = movie.year?.let { yr -> { Text(yr.toString()) } },
+                                    modifier = Modifier.fillParentMaxWidth().clickable {
+                                        isActive = false
+                                        component.movieDetailByStreamkiste(movie)
                                     }
                                 )
                             }
                         }
                     }
-                    items(current.queriedItems.toImmutableList(), key = { it.href }) {
-                        SearchResult(
-                            item = it,
-                            filterGenres = filterSearch.toImmutableSet(),
-                            modifier = Modifier.fillParentMaxWidth(),
-                            onClick = { data ->
-                                component.details(data, language)
+                    is MovieState.Failure -> {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(stringResource(Res.string.error))
+                        }
+                    }
+                    else -> {}
+                }
+            } else {
+                (searchState as? SearchState.Success)?.let { current ->
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.spacedBy(1.dp)
+                    ) {
+                        item {
+                            LazyRow(
+                                modifier = Modifier.fillParentMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+                                contentPadding = PaddingValues(
+                                    horizontal = 8.dp,
+                                    vertical = 4.dp
+                                )
+                            ) {
+                                items(current.queriedGenres.toList()) {
+                                    var isSelected by remember { mutableStateOf(filterSearch.contains(it)) }
+
+                                    PlatformFilterChip(
+                                        selected = isSelected,
+                                        onClick = {
+                                            isSelected = !isSelected
+
+                                            if (isSelected) {
+                                                filterSearch.add(it)
+                                            } else {
+                                                filterSearch.remove(it)
+                                            }
+
+                                            component.search(query, filterSearch)
+                                        },
+                                        leadingIcon = if (isSelected) {
+                                            {
+                                                PlatformIcon(
+                                                    imageVector = Icons.Rounded.Check,
+                                                    contentDescription = null
+                                                )
+                                            }
+                                        } else null,
+                                        content = {
+                                            PlatformText(text = it)
+                                        }
+                                    )
+                                }
                             }
-                        )
+                        }
+                        items(current.queriedItems.toImmutableList(), key = { it.href }) {
+                            SearchResult(
+                                item = it,
+                                filterGenres = filterSearch.toImmutableSet(),
+                                modifier = Modifier.fillParentMaxWidth(),
+                                onClick = { data ->
+                                    component.details(data, language)
+                                }
+                            )
+                        }
                     }
                 }
             }

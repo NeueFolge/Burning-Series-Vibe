@@ -25,10 +25,15 @@ import dev.datlag.burningseries.model.SeriesData
 import dev.datlag.burningseries.network.EpisodeStateMachine
 import dev.datlag.burningseries.network.HomeStateMachine
 import dev.datlag.burningseries.network.SearchStateMachine
+import dev.datlag.burningseries.network.MovieStateMachine
 import dev.datlag.burningseries.network.TmdbMovieHomeStateMachine
+import dev.datlag.burningseries.network.TmdbSeriesHomeStateMachine
+import dev.datlag.burningseries.model.Movie
 import dev.datlag.burningseries.network.common.dispatchIgnoreCollect
 import dev.datlag.burningseries.network.state.EpisodeAction
 import dev.datlag.burningseries.network.state.HomeState
+import dev.datlag.burningseries.network.state.MovieAction
+import dev.datlag.burningseries.network.state.MovieState
 import dev.datlag.burningseries.network.state.SearchAction
 import dev.datlag.burningseries.network.state.SearchState
 import dev.datlag.burningseries.network.state.TmdbMovieHomeAction
@@ -72,7 +77,8 @@ class HomeScreenComponent(
     private val onMedium: (SeriesData, Language?) -> Unit,
     private val onWatch: (Series, Series.Episode, ImmutableCollection<DirectLink>) -> Unit,
     private val onMovies: () -> Unit = {},
-    private val onMovieDetail: (TmdbMovie) -> Unit = {}
+    private val onMovieDetail: (TmdbMovie) -> Unit = {},
+    private val onStreamkisteMovieDetail: (Movie) -> Unit = {}
 ): HomeComponent, ComponentContext by componentContext {
 
     private val homeStateMachine by instance<HomeStateMachine>()
@@ -161,6 +167,24 @@ class HomeScreenComponent(
         scope = ioScope(),
         started = SharingStarted.WhileSubscribed(),
         initialValue = TmdbMovieHomeState.Loading
+    )
+
+    private val tmdbSeriesStateMachine by instance<TmdbSeriesHomeStateMachine>()
+    override val seriesHome: StateFlow<TmdbMovieHomeState> = tmdbSeriesStateMachine.state.flowOn(
+        context = ioDispatcher()
+    ).stateIn(
+        scope = ioScope(),
+        started = SharingStarted.WhileSubscribed(),
+        initialValue = TmdbMovieHomeState.Loading
+    )
+
+    private val movieStateMachine by instance<MovieStateMachine>()
+    override val movieSearchState: StateFlow<MovieState> = movieStateMachine.state.flowOn(
+        context = ioDispatcher()
+    ).stateIn(
+        scope = ioScope(),
+        started = SharingStarted.WhileSubscribed(),
+        initialValue = MovieState.None
     )
 
     private val httpClient by instance<HttpClient>()
@@ -261,9 +285,25 @@ class HomeScreenComponent(
         onMovieDetail(movie)
     }
 
+    override fun movieDetailByStreamkiste(movie: Movie) {
+        onStreamkisteMovieDetail(movie)
+    }
+
     override fun retryMovieHome() {
         launchIO {
             tmdbStateMachine.dispatchIgnoreCollect(TmdbMovieHomeAction.Retry)
+        }
+    }
+
+    override fun retrySeriesHome() {
+        launchIO {
+            tmdbSeriesStateMachine.dispatchIgnoreCollect(TmdbMovieHomeAction.Retry)
+        }
+    }
+
+    override fun searchMovies(query: String) {
+        launchIO {
+            movieStateMachine.dispatchIgnoreCollect(MovieAction.Search(query))
         }
     }
 }

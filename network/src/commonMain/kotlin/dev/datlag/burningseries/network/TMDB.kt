@@ -34,4 +34,13 @@ internal data object TMDB {
 
     suspend fun popular(client: HttpClient, apiKey: String): List<TmdbMovie> =
         page(client, apiKey, "/movie/popular")
+
+    suspend fun trendingSeries(client: HttpClient, apiKey: String): List<TmdbMovie> =
+        page(client, apiKey, "/trending/tv/week")
+
+    suspend fun topRatedSeries(client: HttpClient, apiKey: String): List<TmdbMovie> =
+        page(client, apiKey, "/tv/top_rated")
+
+    suspend fun popularSeries(client: HttpClient, apiKey: String): List<TmdbMovie> =
+        page(client, apiKey, "/tv/popular")
 }

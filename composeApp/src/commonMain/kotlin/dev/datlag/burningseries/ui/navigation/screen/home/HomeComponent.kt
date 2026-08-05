@@ -8,8 +8,10 @@ import dev.datlag.burningseries.database.ExtendedSeries
 import dev.datlag.burningseries.github.model.UserAndRelease
 import dev.datlag.burningseries.model.Series
 import dev.datlag.burningseries.model.SeriesData
+import dev.datlag.burningseries.model.Movie
 import dev.datlag.burningseries.network.state.EpisodeState
 import dev.datlag.burningseries.network.state.HomeState
+import dev.datlag.burningseries.network.state.MovieState
 import dev.datlag.burningseries.network.state.SearchState
 import dev.datlag.burningseries.network.state.TmdbMovieHomeState
 import dev.datlag.burningseries.settings.model.Language
@@ -29,6 +31,8 @@ interface HomeComponent : K2KastComponent {
     val favorites: StateFlow<ImmutableCollection<ExtendedSeries>>
     val language: Flow<Language?>
     val movieHome: StateFlow<TmdbMovieHomeState>
+    val seriesHome: StateFlow<TmdbMovieHomeState>
+    val movieSearchState: StateFlow<MovieState>
 
     val release: Flow<UserAndRelease.Release?>
     val displayRelease: StateFlow<Boolean>
@@ -51,7 +55,10 @@ interface HomeComponent : K2KastComponent {
 
     fun movies()
     fun movieDetail(movie: TmdbMovie)
+    fun movieDetailByStreamkiste(movie: Movie)
     fun retryMovieHome()
+    fun retrySeriesHome()
+    fun searchMovies(query: String)
 
     data class GenreFilterInfo(
         val containerColor: Color,

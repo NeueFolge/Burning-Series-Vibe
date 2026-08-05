@@ -127,11 +127,13 @@ class EpisodeStateMachine(
             }
             inState<EpisodeState.SuccessHoster> {
                 onEnter { state ->
-                    val streams = coroutineScope {
-                        state.snapshot.results.map { hosterUrl ->
-                            async { resolveStreams(hosterUrl) }
-                        }.awaitAll()
-                    }.flatten().toDirectLinks().let(TestVideo::filter)
+                    val streams = suspendCatching {
+                        coroutineScope {
+                            state.snapshot.results.map { hosterUrl ->
+                                async { resolveStreams(hosterUrl) }
+                            }.awaitAll()
+                        }.flatten().toDirectLinks().let(TestVideo::filter)
+                    }.getOrElse { emptyList() }
 
                     state.override {
                         if (streams.isEmpty()) {

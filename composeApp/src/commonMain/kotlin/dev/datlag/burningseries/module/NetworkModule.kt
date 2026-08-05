@@ -26,6 +26,7 @@ import dev.datlag.burningseries.network.SaveStateMachine
 import dev.datlag.burningseries.network.SearchStateMachine
 import dev.datlag.burningseries.network.SeriesStateMachine
 import dev.datlag.burningseries.network.TmdbMovieHomeStateMachine
+import dev.datlag.burningseries.network.TmdbSeriesHomeStateMachine
 import dev.datlag.burningseries.other.SyncHelper
 import dev.datlag.burningseries.other.UserHelper
 import dev.datlag.tooling.compose.ioDispatcher
@@ -118,6 +119,13 @@ data object NetworkModule {
         }
         bindProvider<TmdbMovieHomeStateMachine> {
             TmdbMovieHomeStateMachine(
+                client = instance(),
+                apiKey = runCatching { Sekret.tmdbApiKey(BuildKonfig.packageName) }.getOrNull() ?: "",
+                crashlytics = nullableFirebaseInstance()?.crashlytics
+            )
+        }
+        bindProvider<TmdbSeriesHomeStateMachine> {
+            TmdbSeriesHomeStateMachine(
                 client = instance(),
                 apiKey = runCatching { Sekret.tmdbApiKey(BuildKonfig.packageName) }.getOrNull() ?: "",
                 crashlytics = nullableFirebaseInstance()?.crashlytics

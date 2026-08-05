@@ -39,12 +39,13 @@ fun HomeScreen(component: HomeComponent) {
         if (!defaultView && Platform.rememberIsTv()) {
             TvScreen(component)
         } else {
+            var selectedTab by remember { mutableIntStateOf(0) }
+
             Scaffold(
                 topBar = {
-                    HomeSearchBar(component)
+                    HomeSearchBar(component, selectedTab)
                 },
             ) { padding ->
-                var selectedTab by remember { mutableIntStateOf(0) }
 
                 Column(
                     modifier = Modifier
