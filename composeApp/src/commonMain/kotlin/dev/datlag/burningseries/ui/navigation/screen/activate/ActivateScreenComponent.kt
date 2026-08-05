@@ -121,7 +121,6 @@ class ActivateScreenComponent(
     }
 
     override fun onScraped(episodeHref: String?, data: String?) {
-        if (streamCapturedFromPlayer) return
         val trimmed = data?.trim()?.ifBlank { null } ?: return
         if (!trimmed.equals("null", true) && !trimmed.equals("undefined", true)) {
             val converted = scopeCatching {
@@ -132,7 +131,9 @@ class ActivateScreenComponent(
                 if (!savedData.contains(converted.href)) {
                     launchIO {
                         database.saveActivatedHoster(converted.href, converted.url)
-                        saveStateMachine.dispatchIgnoreCollect(SaveAction.Save(episodeHref, converted))
+                        if (!streamCapturedFromPlayer) {
+                            saveStateMachine.dispatchIgnoreCollect(SaveAction.Save(episodeHref, converted))
+                        }
                     }
                 }
 

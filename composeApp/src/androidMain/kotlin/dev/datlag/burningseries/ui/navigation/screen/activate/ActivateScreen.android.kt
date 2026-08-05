@@ -129,7 +129,7 @@ actual fun ActivateScreen(component: ActivateComponent) {
 
 private suspend fun WebView.scrape(js: String?, onScraped: (String?, String?) -> Unit) {
     while (currentCoroutineContext().isActive && !js.isNullOrBlank()) {
-        delay(3000)
+        delay(1000)
         withMainContext {
             val episodeHref = BSUtil.matchingUrl(
                 this@scrape.url,
