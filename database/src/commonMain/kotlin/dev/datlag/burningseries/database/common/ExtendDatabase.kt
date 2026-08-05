@@ -10,6 +10,7 @@ import dev.datlag.burningseries.database.CombinedEpisode
 import dev.datlag.burningseries.database.Episode
 import dev.datlag.burningseries.database.ExtendedSeries
 import dev.datlag.burningseries.model.Series
+import dev.datlag.burningseries.model.BSUtil
 import dev.datlag.burningseries.model.SeriesData
 import kotlinx.collections.immutable.ImmutableCollection
 import kotlinx.collections.immutable.toImmutableSet
@@ -294,7 +295,7 @@ fun BurningSeries.countWatchedEpisodes(): Int {
 }
 
 fun BurningSeries.saveActivatedHoster(hosterHref: String, embedUrl: String) {
-    this.burningSeriesQueries.upsertActivatedHoster(hosterHref, embedUrl, Clock.System.now())
+    this.burningSeriesQueries.upsertActivatedHoster(BSUtil.normalizeHref(hosterHref), embedUrl, Clock.System.now())
 }
 
 fun BurningSeries.activatedHosterUrls(hosterHrefs: List<String>): List<String> {
