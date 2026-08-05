@@ -1,0 +1,37 @@
+package dev.datlag.burningseries.network
+
+import dev.datlag.burningseries.model.TmdbMovie
+import dev.datlag.burningseries.model.TmdbPage
+import io.ktor.client.HttpClient
+import io.ktor.client.request.get
+import io.ktor.client.request.parameter
+import io.ktor.client.statement.bodyAsText
+import kotlinx.serialization.json.Json
+
+internal data object TMDB {
+
+    private const val BASE_URL = "https://api.themoviedb.org/3"
+
+    private val json = Json {
+        ignoreUnknownKeys = true
+        isLenient = true
+        coerceInputValues = true
+    }
+
+    private suspend fun page(client: HttpClient, apiKey: String, path: String): List<TmdbMovie> {
+        val text = client.get("$BASE_URL$path") {
+            parameter("api_key", apiKey)
+            parameter("language", "de-DE")
+        }.bodyAsText()
+        return json.decodeFromString<TmdbPage>(text).results
+    }
+
+    suspend fun trending(client: HttpClient, apiKey: String): List<TmdbMovie> =
+        page(client, apiKey, "/trending/movie/week")
+
+    suspend fun topRated(client: HttpClient, apiKey: String): List<TmdbMovie> =
+        page(client, apiKey, "/movie/top_rated")
+
+    suspend fun popular(client: HttpClient, apiKey: String): List<TmdbMovie> =
+        page(client, apiKey, "/movie/popular")
+}

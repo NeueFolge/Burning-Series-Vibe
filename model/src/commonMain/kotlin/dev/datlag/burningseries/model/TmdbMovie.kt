@@ -1,0 +1,30 @@
+package dev.datlag.burningseries.model
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
+
+@Serializable
+data class TmdbMovie(
+    @SerialName("id") val id: Int,
+    @SerialName("title") val title: String = "",
+    @SerialName("poster_path") val posterPath: String? = null,
+    @SerialName("backdrop_path") val backdropPath: String? = null,
+    @SerialName("overview") val overview: String = "",
+    @SerialName("release_date") val releaseDate: String = "",
+    @SerialName("vote_average") val voteAverage: Double = 0.0,
+    @SerialName("genre_ids") val genreIds: List<Int> = emptyList()
+) {
+    @Transient
+    val posterUrl: String? = posterPath?.let { "https://image.tmdb.org/t/p/w500$it" }
+
+    @Transient
+    val backdropUrl: String? = backdropPath?.let { "https://image.tmdb.org/t/p/w1280$it" }
+}
+
+@Serializable
+data class TmdbPage(
+    @SerialName("results") val results: List<TmdbMovie> = emptyList(),
+    @SerialName("page") val page: Int = 1,
+    @SerialName("total_pages") val totalPages: Int = 1
+)

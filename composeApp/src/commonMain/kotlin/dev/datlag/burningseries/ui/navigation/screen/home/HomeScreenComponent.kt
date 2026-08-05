@@ -25,11 +25,14 @@ import dev.datlag.burningseries.model.SeriesData
 import dev.datlag.burningseries.network.EpisodeStateMachine
 import dev.datlag.burningseries.network.HomeStateMachine
 import dev.datlag.burningseries.network.SearchStateMachine
+import dev.datlag.burningseries.network.TmdbMovieHomeStateMachine
 import dev.datlag.burningseries.network.common.dispatchIgnoreCollect
 import dev.datlag.burningseries.network.state.EpisodeAction
 import dev.datlag.burningseries.network.state.HomeState
 import dev.datlag.burningseries.network.state.SearchAction
 import dev.datlag.burningseries.network.state.SearchState
+import dev.datlag.burningseries.network.state.TmdbMovieHomeAction
+import dev.datlag.burningseries.network.state.TmdbMovieHomeState
 import dev.datlag.burningseries.other.K2Kast
 import dev.datlag.burningseries.other.UserHelper
 import dev.datlag.burningseries.settings.Settings
@@ -149,6 +152,15 @@ class HomeScreenComponent(
         }
     }
 
+    private val tmdbStateMachine by instance<TmdbMovieHomeStateMachine>()
+    override val movieHome: StateFlow<TmdbMovieHomeState> = tmdbStateMachine.state.flowOn(
+        context = ioDispatcher()
+    ).stateIn(
+        scope = ioScope(),
+        started = SharingStarted.WhileSubscribed(),
+        initialValue = TmdbMovieHomeState.Loading
+    )
+
     private val httpClient by instance<HttpClient>()
     private val episodeStateMachine by instance<EpisodeStateMachine>()
     override val k2KastState = episodeStateMachine.state
@@ -241,5 +253,11 @@ class HomeScreenComponent(
 
     override fun movies() {
         onMovies()
+    }
+
+    override fun retryMovieHome() {
+        launchIO {
+            tmdbStateMachine.dispatchIgnoreCollect(TmdbMovieHomeAction.Retry)
+        }
     }
 }

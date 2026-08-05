@@ -39,10 +39,12 @@ fun Element.href(): String? {
 }
 
 fun Element.src(): String? {
-    return this.attr("src").ifBlank { null } ?: run {
-        val sources = this.select("source")
-        sources.firstOrNull()?.src()
-    }
+    return this.absUrl("src").ifBlank { null }
+        ?: this.attr("src").ifBlank { null }
+        ?: run {
+            val sources = this.select("source")
+            sources.firstOrNull()?.src()
+        }
 }
 
 fun Element.firstClass(noDotKey: String) : Element? {

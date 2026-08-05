@@ -25,6 +25,7 @@ import dev.datlag.burningseries.network.MovieStreamStateMachine
 import dev.datlag.burningseries.network.SaveStateMachine
 import dev.datlag.burningseries.network.SearchStateMachine
 import dev.datlag.burningseries.network.SeriesStateMachine
+import dev.datlag.burningseries.network.TmdbMovieHomeStateMachine
 import dev.datlag.burningseries.other.SyncHelper
 import dev.datlag.burningseries.other.UserHelper
 import dev.datlag.tooling.compose.ioDispatcher
@@ -112,6 +113,13 @@ data object NetworkModule {
         bindProvider<MovieStreamStateMachine> {
             MovieStreamStateMachine(
                 client = instanceOrNull<HttpClient>("STREAM_CLIENT") ?: instance(),
+                crashlytics = nullableFirebaseInstance()?.crashlytics
+            )
+        }
+        bindProvider<TmdbMovieHomeStateMachine> {
+            TmdbMovieHomeStateMachine(
+                client = instance(),
+                apiKey = runCatching { Sekret.tmdbApiKey(BuildKonfig.packageName) }.getOrNull() ?: "",
                 crashlytics = nullableFirebaseInstance()?.crashlytics
             )
         }

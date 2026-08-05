@@ -25,6 +25,7 @@ import dev.datlag.burningseries.database.ExtendedSeries
 import dev.datlag.burningseries.database.Series
 import dev.datlag.burningseries.model.Home
 import dev.datlag.burningseries.model.SeriesData
+import dev.datlag.burningseries.model.TmdbMovie
 import dev.datlag.burningseries.ui.theme.SchemeTheme
 import dev.datlag.burningseries.ui.theme.rememberSchemeThemeDominantColorState
 import dev.datlag.tooling.Platform
@@ -97,6 +98,64 @@ fun HomeCard(
                             modifier = Modifier.fillMaxWidth(),
                             color = colorState.onPrimary,
                             maxLines = 2
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun HomeCard(
+    movie: TmdbMovie,
+    modifier: Modifier = Modifier,
+    onClick: (TmdbMovie) -> Unit
+) {
+    SchemeTheme(key = movie) { updater ->
+        PlatformCard(
+            modifier = modifier,
+            onClick = { onClick(movie) }
+        ) {
+            Box(modifier = Modifier.fillMaxSize()) {
+                val colorState = rememberSchemeThemeDominantColorState(
+                    key = movie.posterUrl,
+                    applyMinContrast = true,
+                    minContrastBackgroundColor = Platform.colorScheme().surfaceVariant,
+                )
+
+                AsyncImage(
+                    model = movie.posterUrl ?: movie.backdropUrl,
+                    modifier = Modifier.fillMaxSize(),
+                    contentDescription = movie.title,
+                    contentScale = ContentScale.Crop,
+                    onSuccess = { state -> updater?.update(state.painter) }
+                )
+
+                Column(
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .fillMaxWidth()
+                        .bottomShadowBrush(colorState.primary)
+                        .padding(16.dp)
+                        .padding(top = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    PlatformText(
+                        text = movie.title,
+                        style = Platform.typography().titleLarge,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.fillMaxWidth(),
+                        color = colorState.onPrimary
+                    )
+                    if (movie.releaseDate.isNotBlank()) {
+                        PlatformText(
+                            text = movie.releaseDate.take(4),
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.fillMaxWidth(),
+                            color = colorState.onPrimary,
+                            maxLines = 1
                         )
                     }
                 }
