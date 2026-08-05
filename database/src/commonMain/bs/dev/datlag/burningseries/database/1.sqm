@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS ActivatedHoster(
+    hosterHref TEXT NOT NULL PRIMARY KEY,
+    embedUrl TEXT NOT NULL,
+    activatedAt INTEGER NOT NULL DEFAULT 0
+);

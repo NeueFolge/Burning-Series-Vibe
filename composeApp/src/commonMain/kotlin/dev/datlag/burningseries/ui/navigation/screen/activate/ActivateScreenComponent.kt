@@ -130,8 +130,8 @@ class ActivateScreenComponent(
 
             if (converted != null) {
                 if (!savedData.contains(converted.href)) {
-                    database.saveActivatedHoster(converted.href, converted.url)
                     launchIO {
+                        database.saveActivatedHoster(converted.href, converted.url)
                         saveStateMachine.dispatchIgnoreCollect(SaveAction.Save(episodeHref, converted))
                     }
                 }
