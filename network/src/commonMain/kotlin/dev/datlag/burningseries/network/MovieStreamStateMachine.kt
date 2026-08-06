@@ -36,6 +36,9 @@ class MovieStreamStateMachine(
                 on<MovieStreamAction.LoadByTitle> { action, state ->
                     state.override { MovieStreamState.SearchingByTitle(action.title) }
                 }
+                on<MovieStreamAction.LoadFromSource> { action, state ->
+                    state.override { MovieStreamState.SearchingByTitleFromSource(action.title, action.source) }
+                }
                 on<MovieStreamAction.Clear> { _, state ->
                     state.override { MovieStreamState.None }
                 }
@@ -61,6 +64,24 @@ class MovieStreamStateMachine(
                         } else {
                             MovieStreamState.Loading(firstMovie)
                         }
+                    }
+                }
+            }
+            inState<MovieStreamState.SearchingByTitleFromSource> {
+                onEnter { state ->
+                    val title = state.snapshot.title
+                    val source = state.snapshot.source
+                    val scraper = ALL_MOVIE_SCRAPERS.find { it.source == source }
+                    if (scraper == null) {
+                        return@onEnter state.override { MovieStreamState.Failure(null, null) }
+                    }
+                    val movies = suspendCatching {
+                        scraper.search(client, title)
+                    }.getOrElse { emptyList() }
+                    val firstMovie = movies.firstOrNull()
+                    state.override {
+                        if (firstMovie == null) MovieStreamState.Failure(null, null)
+                        else MovieStreamState.Loading(firstMovie)
                     }
                 }
             }

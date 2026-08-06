@@ -44,6 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import dev.datlag.burningseries.model.DirectLink
+import dev.datlag.burningseries.network.MovieSources
 import dev.datlag.burningseries.network.state.MovieStreamState
 import dev.datlag.burningseries.settings.model.Language
 import kotlinx.collections.immutable.ImmutableCollection
@@ -60,6 +61,7 @@ fun MovieDetailScreen(component: MovieDetailScreenComponent) {
     val enrichedTmdb by component.enrichedTmdb.collectAsStateWithLifecycle()
     val isFavorite by component.isFavorite.collectAsStateWithLifecycle()
     val selectedLanguage by component.selectedLanguage.collectAsStateWithLifecycle()
+    val selectedSource by component.selectedSource.collectAsStateWithLifecycle()
     val isUnavailableInLanguage by component.isUnavailableInLanguage.collectAsStateWithLifecycle()
 
     val effectivePosterUrl = enrichedTmdb?.posterUrl ?: component.displayPosterUrl
@@ -221,6 +223,23 @@ fun MovieDetailScreen(component: MovieDetailScreenComponent) {
                 }
             }
 
+            item {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    component.availableSources.forEach { src ->
+                        FilterChip(
+                            selected = selectedSource == src,
+                            onClick = { component.selectSource(src) },
+                            label = { Text(MovieSources.displayName(src)) }
+                        )
+                    }
+                }
+            }
+
             if (isUnavailableInLanguage) {
                 item {
                     Text(
@@ -289,14 +308,20 @@ private fun PlaySection(
                     Text("Abspielen")
                 }
             }
-            is MovieStreamState.SearchingByTitle, is MovieStreamState.Loading -> {
+            is MovieStreamState.SearchingByTitle,
+            is MovieStreamState.SearchingByTitleFromSource,
+            is MovieStreamState.Loading -> {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     CircularProgressIndicator()
                     Text(
-                        text = if (streamState is MovieStreamState.SearchingByTitle) "Suche Stream..." else "Lade Stream...",
+                        text = when (streamState) {
+                            is MovieStreamState.SearchingByTitle,
+                            is MovieStreamState.SearchingByTitleFromSource -> "Suche Stream..."
+                            else -> "Lade Stream..."
+                        },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

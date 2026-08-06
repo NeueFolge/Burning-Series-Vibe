@@ -18,6 +18,7 @@ import dev.datlag.burningseries.network.TMDB
 import dev.datlag.burningseries.network.state.MovieStreamAction
 import dev.datlag.burningseries.network.state.MovieStreamState
 import dev.datlag.burningseries.model.DirectLink
+import dev.datlag.burningseries.network.MovieSources
 import dev.datlag.burningseries.settings.Settings
 import dev.datlag.burningseries.settings.model.Language
 import dev.datlag.tooling.async.suspendCatching
@@ -29,6 +30,7 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableCollection
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentSetOf
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -69,6 +71,11 @@ class MovieDetailScreenComponent(
         Language.German.Default,
         Language.English
     )
+
+    override val availableSources: ImmutableList<String> = MovieSources.ALL.toImmutableList()
+
+    private val _selectedSource = MutableStateFlow(streamkisteMovie?.source ?: MovieSources.STREAMKISTE)
+    override val selectedSource: StateFlow<String> = _selectedSource.asStateFlow()
 
     private val _selectedLanguage = MutableStateFlow<Language?>(null)
     override val selectedLanguage: StateFlow<Language?> = _selectedLanguage.asStateFlow()
@@ -127,17 +134,22 @@ class MovieDetailScreenComponent(
 
     override fun play() {
         launchIO {
-            when {
-                streamkisteMovie != null -> {
-                    movieStreamStateMachine.dispatch(MovieStreamAction.Load(streamkisteMovie))
-                }
-                tmdbMovie != null -> {
-                    val localizedTitle = _enrichedTmdb.value?.displayTitle?.ifBlank { null }
-                        ?: tmdbMovie.displayTitle
-                    movieStreamStateMachine.dispatch(MovieStreamAction.LoadByTitle(localizedTitle))
-                }
+            val src = _selectedSource.value
+            val title = streamkisteMovie?.title?.ifBlank { null }
+                ?: _enrichedTmdb.value?.displayTitle?.ifBlank { null }
+                ?: tmdbMovie?.displayTitle?.ifBlank { null }
+                ?: displayTitle
+            if (src == streamkisteMovie?.source && streamkisteMovie != null) {
+                movieStreamStateMachine.dispatch(MovieStreamAction.Load(streamkisteMovie))
+            } else {
+                movieStreamStateMachine.dispatch(MovieStreamAction.LoadFromSource(title, src))
             }
         }
+    }
+
+    override fun selectSource(source: String) {
+        _selectedSource.value = source
+        launchIO { movieStreamStateMachine.dispatch(MovieStreamAction.Clear) }
     }
 
     override fun clearStream() {
