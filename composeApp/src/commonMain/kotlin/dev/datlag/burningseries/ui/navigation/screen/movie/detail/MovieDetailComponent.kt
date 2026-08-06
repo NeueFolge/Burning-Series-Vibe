@@ -20,8 +20,8 @@ interface MovieDetailComponent : Component {
     val selectedLanguage: StateFlow<Language?>
     val availableLanguages: ImmutableList<Language>
     val isUnavailableInLanguage: StateFlow<Boolean>
-    val availableSources: ImmutableList<String>
-    val selectedSource: StateFlow<String>
+    val availableSources: StateFlow<ImmutableList<String>>
+    val selectedSource: StateFlow<String?>
 
     fun play()
     fun clearStream()

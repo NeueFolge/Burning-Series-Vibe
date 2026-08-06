@@ -23,7 +23,7 @@ internal data object Filmpalast : MovieScraper {
 
         val doc = Ksoup.parse(html = text, baseUri = url)
         return doc.select("article.liste").mapNotNull { article ->
-            val titleAnchor = article.selectFirst("h2.h2-start > a") ?: return@mapNotNull null
+            val titleAnchor = article.selectFirst("h2 > a") ?: return@mapNotNull null
             val title = titleAnchor.text().ifBlank { null } ?: return@mapNotNull null
             val href = article.selectFirst("a[href]")?.absUrl("href")?.ifBlank { null }
                 ?: return@mapNotNull null
@@ -40,11 +40,10 @@ internal data object Filmpalast : MovieScraper {
         }.getOrNull() ?: return emptyList()
 
         val doc = Ksoup.parse(html = text, baseUri = movieId)
-        return doc.select("a.button.rb.iconPlay[data-player-url]")
+        val dataPlayerUrls = doc.select("a.button.rb.iconPlay[data-player-url]")
             .mapNotNull { it.attr("data-player-url").ifBlank { null } }
-            .ifEmpty {
-                doc.select("a.button.rb.iconPlay[href]")
-                    .mapNotNull { it.absUrl("href").ifBlank { null } }
-            }
+        val hrefUrls = doc.select("a.button.rb.iconPlay[href]:not([href='#'])")
+            .mapNotNull { it.absUrl("href").takeIf { u -> u.isNotBlank() && !u.endsWith("#") } }
+        return (dataPlayerUrls + hrefUrls).distinct()
     }
 }

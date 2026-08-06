@@ -28,8 +28,7 @@ internal data object Kinoger : MovieScraper {
         }.getOrNull() ?: return emptyList()
 
         val doc = Ksoup.parse(html = text, baseUri = BASE_URL)
-        return doc.select("div.general_box").mapNotNull { box ->
-            val anchor = box.selectFirst("div.titlecontrol div.title a") ?: return@mapNotNull null
+        return doc.select("div.titlecontrol div.title a[href*='/stream/']").mapNotNull { anchor ->
             val title = anchor.text().ifBlank { null } ?: return@mapNotNull null
             val href = anchor.absUrl("href").ifBlank { anchor.attr("href").ifBlank { null } }
                 ?: return@mapNotNull null

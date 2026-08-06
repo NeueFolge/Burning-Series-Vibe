@@ -62,6 +62,7 @@ fun MovieDetailScreen(component: MovieDetailScreenComponent) {
     val isFavorite by component.isFavorite.collectAsStateWithLifecycle()
     val selectedLanguage by component.selectedLanguage.collectAsStateWithLifecycle()
     val selectedSource by component.selectedSource.collectAsStateWithLifecycle()
+    val availableSources by component.availableSources.collectAsStateWithLifecycle()
     val isUnavailableInLanguage by component.isUnavailableInLanguage.collectAsStateWithLifecycle()
 
     val effectivePosterUrl = enrichedTmdb?.posterUrl ?: component.displayPosterUrl
@@ -224,13 +225,14 @@ fun MovieDetailScreen(component: MovieDetailScreenComponent) {
             }
 
             item {
-                Row(
+                FlowRow(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    component.availableSources.forEach { src ->
+                    availableSources.forEach { src ->
                         FilterChip(
                             selected = selectedSource == src,
                             onClick = { component.selectSource(src) },

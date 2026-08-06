@@ -7,6 +7,8 @@ object MovieSources {
     const val YESMOVIES = "yesmovies"
 
     val ALL: List<String> = listOf(STREAMKISTE, KINOGER, FILMPALAST, YESMOVIES)
+    val GERMAN: List<String> = listOf(STREAMKISTE, KINOGER, FILMPALAST)
+    val ENGLISH: List<String> = listOf(YESMOVIES)
 
     fun displayName(source: String): String = when (source) {
         STREAMKISTE -> "Streamkiste"

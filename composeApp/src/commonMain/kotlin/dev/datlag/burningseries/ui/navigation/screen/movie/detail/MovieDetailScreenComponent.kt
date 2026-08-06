@@ -35,6 +35,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
@@ -72,13 +73,23 @@ class MovieDetailScreenComponent(
         Language.English
     )
 
-    override val availableSources: ImmutableList<String> = MovieSources.ALL.toImmutableList()
-
-    private val _selectedSource = MutableStateFlow(streamkisteMovie?.source ?: MovieSources.STREAMKISTE)
-    override val selectedSource: StateFlow<String> = _selectedSource.asStateFlow()
+    private val _selectedSource = MutableStateFlow<String?>(streamkisteMovie?.source)
+    override val selectedSource: StateFlow<String?> = _selectedSource.asStateFlow()
 
     private val _selectedLanguage = MutableStateFlow<Language?>(null)
     override val selectedLanguage: StateFlow<Language?> = _selectedLanguage.asStateFlow()
+
+    override val availableSources: StateFlow<ImmutableList<String>> = _selectedLanguage
+        .combine(_selectedSource) { lang, src ->
+            val sources = if (lang is Language.English) MovieSources.ENGLISH else MovieSources.GERMAN
+            if (src != null && src !in sources) _selectedSource.value = null
+            sources.toImmutableList()
+        }
+        .stateIn(
+            scope = ioScope(),
+            started = SharingStarted.WhileSubscribed(),
+            initialValue = MovieSources.GERMAN.toImmutableList()
+        )
 
     private val _isUnavailableInLanguage = MutableStateFlow(false)
     override val isUnavailableInLanguage: StateFlow<Boolean> = _isUnavailableInLanguage.asStateFlow()
@@ -139,26 +150,35 @@ class MovieDetailScreenComponent(
                 ?: _enrichedTmdb.value?.displayTitle?.ifBlank { null }
                 ?: tmdbMovie?.displayTitle?.ifBlank { null }
                 ?: displayTitle
-            if (src == streamkisteMovie?.source && streamkisteMovie != null) {
+            if ((src == null || src == streamkisteMovie?.source) && streamkisteMovie != null) {
                 movieStreamStateMachine.dispatch(MovieStreamAction.Load(streamkisteMovie))
-            } else {
+            } else if (src != null) {
                 movieStreamStateMachine.dispatch(MovieStreamAction.LoadFromSource(title, src))
+            } else {
+                movieStreamStateMachine.dispatch(MovieStreamAction.LoadByTitle(title))
             }
         }
     }
 
     override fun selectSource(source: String) {
-        _selectedSource.value = source
+        _selectedSource.value = if (_selectedSource.value == source) null else source
         launchIO { movieStreamStateMachine.dispatch(MovieStreamAction.Clear) }
     }
 
     override fun clearStream() {
+        _selectedSource.value = null
+        _selectedLanguage.value = null
         launchIO {
             movieStreamStateMachine.dispatch(MovieStreamAction.Clear)
         }
     }
 
     override fun selectLanguage(language: Language) {
+        if (_selectedLanguage.value == language) {
+            _selectedLanguage.value = null
+            _isUnavailableInLanguage.value = false
+            return
+        }
         _selectedLanguage.value = language
         if (language is Language.German) {
             _isUnavailableInLanguage.value = false
