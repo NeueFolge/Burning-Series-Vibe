@@ -8,6 +8,7 @@ import dev.datlag.tooling.async.suspendCatching
 import dev.datlag.burningseries.model.DirectLink
 import dev.datlag.skeo.Skeo
 import io.ktor.client.HttpClient
+import io.ktor.http.Url as KtorUrl
 import kotlinx.collections.immutable.toImmutableSet
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
@@ -43,7 +44,14 @@ class MovieStreamStateMachine(
                 onEnter { state ->
                     val title = state.snapshot.title
                     val movies = suspendCatching {
-                        Streamkiste.search(client, title)
+                        coroutineScope {
+                            ALL_MOVIE_SCRAPERS.map { scraper ->
+                                async {
+                                    suspendCatching { scraper.search(client, title) }
+                                        .getOrElse { emptyList() }
+                                }
+                            }.awaitAll()
+                        }.flatten()
                     }.getOrElse { emptyList() }
 
                     val firstMovie = movies.firstOrNull()
@@ -59,8 +67,9 @@ class MovieStreamStateMachine(
             inState<MovieStreamState.Loading> {
                 onEnter { state ->
                     val movie = state.snapshot.movie
+                    val scraper = ALL_MOVIE_SCRAPERS.find { it.source == movie.source } ?: Streamkiste
                     val streamUrls = suspendCatching {
-                        Streamkiste.streams(client, movie.id)
+                        scraper.streams(client, movie.id)
                     }.getOrElse { emptyList() }
 
                     if (streamUrls.isEmpty()) {
@@ -70,7 +79,10 @@ class MovieStreamStateMachine(
                     val directLinks = suspendCatching {
                         coroutineScope {
                             streamUrls.map { url ->
-                                async { Skeo.resolveStreams(url, client).map { DirectLink(it) } }
+                                async {
+                                    val host = try { KtorUrl(url).host.removePrefix("www.") } catch (e: Exception) { null }
+                                    Skeo.resolveStreams(url, client).map { DirectLink(it, provider = host) }
+                                }
                             }.awaitAll()
                         }.flatten()
                     }.getOrElse { emptyList() }

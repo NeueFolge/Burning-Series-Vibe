@@ -8,6 +8,9 @@ import dev.datlag.tooling.async.suspendCatching
 import io.ktor.client.HttpClient
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MovieStateMachine(
@@ -31,15 +34,22 @@ class MovieStateMachine(
             inState<MovieState.Loading> {
                 onEnter { state ->
                     val query = state.snapshot.query
-                    val result = suspendCatching {
-                        Streamkiste.search(client, query)
-                    }
+                    val movies = suspendCatching {
+                        coroutineScope {
+                            ALL_MOVIE_SCRAPERS.map { scraper ->
+                                async {
+                                    suspendCatching { scraper.search(client, query) }
+                                        .getOrElse { emptyList() }
+                                }
+                            }.awaitAll()
+                        }.flatten()
+                    }.getOrElse { emptyList() }
+
                     state.override {
-                        val movies = result.getOrNull()?.toImmutableList()
-                        if (movies == null) {
-                            MovieState.Failure(query, result.exceptionOrNull())
+                        if (movies.isEmpty()) {
+                            MovieState.Failure(query, null)
                         } else {
-                            MovieState.Success(query, movies)
+                            MovieState.Success(query, movies.toImmutableList())
                         }
                     }
                 }

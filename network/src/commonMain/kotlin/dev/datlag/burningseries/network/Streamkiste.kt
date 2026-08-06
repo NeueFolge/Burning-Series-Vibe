@@ -9,8 +9,9 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-internal data object Streamkiste {
+internal data object Streamkiste : MovieScraper {
 
+    override val source = "streamkiste"
     private const val BASE_URL = "https://streamkiste.sx"
 
     private val json = Json {
@@ -19,7 +20,7 @@ internal data object Streamkiste {
         coerceInputValues = true
     }
 
-    suspend fun search(client: HttpClient, query: String): List<Movie> {
+    override suspend fun search(client: HttpClient, query: String): List<Movie> {
         val text = client.get("$BASE_URL/data/browse") {
             parameter("lang", "all")
             parameter("keyword", query)
@@ -28,7 +29,7 @@ internal data object Streamkiste {
         return json.decodeFromString<BrowseResponse>(text).movies
     }
 
-    suspend fun streams(client: HttpClient, movieId: String): List<String> {
+    override suspend fun streams(client: HttpClient, movieId: String): List<String> {
         val text = client.get("$BASE_URL/data/watch") {
             parameter("_id", movieId)
         }.bodyAsText()

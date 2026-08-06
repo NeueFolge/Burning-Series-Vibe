@@ -182,25 +182,25 @@ class MovieDetailScreenComponent(
         }
     }
 
-    fun watchMovie(success: MovieStreamState.Success) {
-        val movie = success.movie
+    fun watchMovie(streams: ImmutableCollection<DirectLink>) {
+        val movie = streamkisteMovie
         val fakeSeries = Series(
-            title = movie.title ?: displayTitle,
+            title = movie?.title ?: displayTitle,
             description = "",
-            href = "movie/${movie.id}",
+            href = "movie/${movie?.id ?: displayTitle}",
             seasonTitle = "1",
             selectedLanguage = null
         )
         val fakeEpisode = Series.Episode(
             number = "1",
-            fullTitle = movie.title ?: displayTitle,
-            href = "movie/${movie.id}/1",
+            fullTitle = movie?.title ?: displayTitle,
+            href = "movie/${movie?.id ?: displayTitle}/1",
             hoster = persistentSetOf()
         )
         launchIO {
             movieStreamStateMachine.dispatch(MovieStreamAction.Clear)
             withMainContext {
-                onWatch(fakeSeries, fakeEpisode, success.streams)
+                onWatch(fakeSeries, fakeEpisode, streams)
             }
         }
     }

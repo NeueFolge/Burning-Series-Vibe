@@ -130,13 +130,18 @@ fun MovieScreen(component: MovieComponent) {
                                 modifier = Modifier.fillMaxSize(),
                                 contentPadding = PaddingValues(bottom = 16.dp)
                             ) {
-                                items(state.movies, key = { it.id }) { movie ->
+                                items(state.movies, key = { "${it.source}_${it.id}" }) { movie ->
                                     ListItem(
                                         headlineContent = {
                                             Text(movie.title ?: movie.id)
                                         },
-                                        supportingContent = movie.year?.let {
-                                            { Text(it.toString()) }
+                                        supportingContent = {
+                                            Text(
+                                                text = listOfNotNull(
+                                                    movie.year?.toString(),
+                                                    movie.source
+                                                ).joinToString(" · ")
+                                            )
                                         },
                                         modifier = Modifier.clickable {
                                             component.movieDetail(movie)

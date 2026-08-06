@@ -35,7 +35,6 @@ import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,8 +43,11 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import dev.datlag.burningseries.model.DirectLink
 import dev.datlag.burningseries.network.state.MovieStreamState
 import dev.datlag.burningseries.settings.model.Language
+import kotlinx.collections.immutable.ImmutableCollection
+import kotlinx.collections.immutable.toImmutableList
 import dev.datlag.tooling.Platform
 import dev.datlag.tooling.compose.platform.shapes
 import dev.datlag.tooling.compose.platform.typography
@@ -59,12 +61,6 @@ fun MovieDetailScreen(component: MovieDetailScreenComponent) {
     val isFavorite by component.isFavorite.collectAsStateWithLifecycle()
     val selectedLanguage by component.selectedLanguage.collectAsStateWithLifecycle()
     val isUnavailableInLanguage by component.isUnavailableInLanguage.collectAsStateWithLifecycle()
-
-    LaunchedEffect(movieStreamState) {
-        if (movieStreamState is MovieStreamState.Success) {
-            component.watchMovie(movieStreamState as MovieStreamState.Success)
-        }
-    }
 
     val effectivePosterUrl = enrichedTmdb?.posterUrl ?: component.displayPosterUrl
     val effectiveBackdropUrl = enrichedTmdb?.backdropUrl ?: component.displayBackdropUrl
@@ -244,7 +240,8 @@ fun MovieDetailScreen(component: MovieDetailScreenComponent) {
                         streamState = movieStreamState,
                         selectedLanguage = selectedLanguage,
                         onPlay = component::play,
-                        onClear = component::clearStream
+                        onClear = component::clearStream,
+                        onWatch = component::watchMovie
                     )
                 }
             }
@@ -270,7 +267,8 @@ private fun PlaySection(
     streamState: MovieStreamState,
     selectedLanguage: Language?,
     onPlay: () -> Unit,
-    onClear: () -> Unit
+    onClear: () -> Unit,
+    onWatch: (ImmutableCollection<DirectLink>) -> Unit
 ) {
     Box(
         modifier = Modifier.fillMaxWidth(),
@@ -305,7 +303,29 @@ private fun PlaySection(
                 }
             }
             is MovieStreamState.Success -> {
-                CircularProgressIndicator()
+                val streamsByProvider = streamState.streams
+                    .groupBy { it.provider ?: "Unbekannt" }
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = "Anbieter wählen:",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    streamsByProvider.forEach { (providerName, streams) ->
+                        Button(
+                            onClick = { onWatch(streams.toImmutableList()) },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(providerName)
+                        }
+                    }
+                    FilledTonalButton(onClick = onClear, modifier = Modifier.fillMaxWidth()) {
+                        Text("Abbrechen")
+                    }
+                }
             }
             is MovieStreamState.Failure -> {
                 Column(
