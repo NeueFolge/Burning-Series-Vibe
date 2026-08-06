@@ -19,6 +19,7 @@ interface MovieDetailComponent : Component {
     val isFavorite: StateFlow<Boolean>
     val selectedLanguage: StateFlow<Language?>
     val availableLanguages: ImmutableList<Language>
+    val isUnavailableInLanguage: StateFlow<Boolean>
 
     fun play()
     fun clearStream()

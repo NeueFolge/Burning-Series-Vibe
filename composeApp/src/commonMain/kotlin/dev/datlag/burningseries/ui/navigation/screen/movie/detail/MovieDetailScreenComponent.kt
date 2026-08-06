@@ -72,6 +72,9 @@ class MovieDetailScreenComponent(
 
     private val _selectedLanguage = MutableStateFlow<Language?>(null)
     override val selectedLanguage: StateFlow<Language?> = _selectedLanguage.asStateFlow()
+
+    private val _isUnavailableInLanguage = MutableStateFlow(false)
+    override val isUnavailableInLanguage: StateFlow<Boolean> = _isUnavailableInLanguage.asStateFlow()
     private val movieStreamStateMachine by instance<MovieStreamStateMachine>()
     override val movieStreamState: StateFlow<MovieStreamState> = movieStreamStateMachine.state.flowOn(
         context = ioDispatcher()
@@ -145,6 +148,9 @@ class MovieDetailScreenComponent(
 
     override fun selectLanguage(language: Language) {
         _selectedLanguage.value = language
+        if (language is Language.German) {
+            _isUnavailableInLanguage.value = false
+        }
         val title = tmdbMovie?.displayTitle?.ifBlank { null } ?: streamkisteMovie?.title ?: return
         launchIO {
             val apiKey = runCatching { Sekret.tmdbApiKey(BuildKonfig.packageName) }.getOrNull() ?: ""
@@ -152,7 +158,12 @@ class MovieDetailScreenComponent(
             val found = suspendCatching {
                 TMDB.searchMovies(httpClient, apiKey, title, locale).firstOrNull()
             }.getOrNull()
-            if (found != null) _enrichedTmdb.value = found
+            if (found != null) {
+                _enrichedTmdb.value = found
+                _isUnavailableInLanguage.value = false
+            } else {
+                _isUnavailableInLanguage.value = language !is Language.German
+            }
         }
     }
 

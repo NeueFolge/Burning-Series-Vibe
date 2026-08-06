@@ -58,6 +58,7 @@ fun MovieDetailScreen(component: MovieDetailScreenComponent) {
     val enrichedTmdb by component.enrichedTmdb.collectAsStateWithLifecycle()
     val isFavorite by component.isFavorite.collectAsStateWithLifecycle()
     val selectedLanguage by component.selectedLanguage.collectAsStateWithLifecycle()
+    val isUnavailableInLanguage by component.isUnavailableInLanguage.collectAsStateWithLifecycle()
 
     LaunchedEffect(movieStreamState) {
         if (movieStreamState is MovieStreamState.Success) {
@@ -224,10 +225,24 @@ fun MovieDetailScreen(component: MovieDetailScreenComponent) {
                 }
             }
 
+            if (isUnavailableInLanguage) {
+                item {
+                    Text(
+                        text = "Not available in this language",
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp),
+                        style = Platform.typography().bodyMedium,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+            }
+
             item {
                 Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
                     PlaySection(
                         streamState = movieStreamState,
+                        selectedLanguage = selectedLanguage,
                         onPlay = component::play,
                         onClear = component::clearStream
                     )
@@ -253,6 +268,7 @@ fun MovieDetailScreen(component: MovieDetailScreenComponent) {
 @Composable
 private fun PlaySection(
     streamState: MovieStreamState,
+    selectedLanguage: Language?,
     onPlay: () -> Unit,
     onClear: () -> Unit
 ) {
@@ -297,10 +313,13 @@ private fun PlaySection(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        text = if (streamState.movie == null) {
-                            "Kein Stream gefunden"
-                        } else {
-                            "Stream konnte nicht geladen werden"
+                        text = when {
+                            streamState.movie == null && selectedLanguage is Language.English ->
+                                "Not available in this language"
+                            streamState.movie == null ->
+                                "Kein Stream gefunden"
+                            else ->
+                                "Stream konnte nicht geladen werden"
                         },
                         color = MaterialTheme.colorScheme.error
                     )

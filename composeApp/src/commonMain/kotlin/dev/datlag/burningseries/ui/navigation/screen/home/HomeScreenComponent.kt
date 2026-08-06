@@ -333,7 +333,7 @@ class HomeScreenComponent(
                     item.title.trim().lowercase().contains(tmdbTitle)
                 }
 
-            if (match != null) withMainContext { onMedium(match, null) }
+            if (match != null) withMainContext { onMedium(match, language.value) }
         }
     }
 
