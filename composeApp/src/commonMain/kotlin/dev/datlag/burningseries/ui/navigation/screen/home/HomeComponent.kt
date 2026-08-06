@@ -22,6 +22,7 @@ import dev.datlag.burningseries.model.DirectLink
 import dev.datlag.burningseries.model.TmdbMovie
 import kotlinx.collections.immutable.ImmutableCollection
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
 interface HomeComponent : K2KastComponent {
@@ -34,6 +35,8 @@ interface HomeComponent : K2KastComponent {
     val movieHome: StateFlow<TmdbMovieHomeState>
     val seriesHome: StateFlow<TmdbMovieHomeState>
     val movieSearchState: StateFlow<MovieState>
+
+    val selectedTab: MutableStateFlow<Int>
 
     val release: Flow<UserAndRelease.Release?>
     val displayRelease: StateFlow<Boolean>

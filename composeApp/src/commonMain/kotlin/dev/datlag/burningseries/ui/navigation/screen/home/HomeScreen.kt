@@ -12,9 +12,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import dev.datlag.burningseries.other.StateSaver
@@ -39,7 +36,7 @@ fun HomeScreen(component: HomeComponent) {
         if (!defaultView && Platform.rememberIsTv()) {
             TvScreen(component)
         } else {
-            var selectedTab by remember { mutableIntStateOf(0) }
+            val selectedTab by component.selectedTab.collectAsStateWithLifecycle()
 
             Scaffold(
                 topBar = {
@@ -55,12 +52,12 @@ fun HomeScreen(component: HomeComponent) {
                     PrimaryTabRow(selectedTabIndex = selectedTab) {
                         Tab(
                             selected = selectedTab == 0,
-                            onClick = { selectedTab = 0 },
+                            onClick = { component.selectedTab.value = 0 },
                             text = { Text("Serien") }
                         )
                         Tab(
                             selected = selectedTab == 1,
-                            onClick = { selectedTab = 1 },
+                            onClick = { component.selectedTab.value = 1 },
                             text = { Text("Filme") }
                         )
                     }

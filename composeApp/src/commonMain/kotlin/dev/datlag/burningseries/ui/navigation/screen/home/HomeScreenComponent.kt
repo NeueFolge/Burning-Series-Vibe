@@ -104,6 +104,7 @@ class HomeScreenComponent(
     )
 
     private val database by instance<BurningSeries>()
+    override val selectedTab: MutableStateFlow<Int> = MutableStateFlow(0)
     override val showFavorites: MutableStateFlow<Boolean> = MutableStateFlow(false)
     override val favorites: StateFlow<ImmutableCollection<ExtendedSeries>> = database.favoritesSeries(
         ioDispatcher()
@@ -302,12 +303,24 @@ class HomeScreenComponent(
         launchIO {
             // Search auto-loads on startup; wait for it to finish before title-matching.
             val state = search.filterIsInstance<SearchState.Success>().first()
-            val match = state.allItems.find { item ->
-                item.allTitles.any { t ->
-                    val tLower = t.lowercase().trim()
-                    tLower == tmdbTitle || tLower.contains(tmdbTitle) || tmdbTitle.contains(tLower)
+
+            // Priority 1: exact match on full title (avoids colon-split false positives like
+            // "Attack on Titan: Final Season" matching TMDB "Attack on Titan" via allTitles split)
+            val match = state.allItems.find { it.title.trim().lowercase() == tmdbTitle }
+                // Priority 2: exact match on any allTitle (catches pipe-split alternate names)
+                ?: state.allItems.find { item ->
+                    item.allTitles.any { t -> t.lowercase().trim() == tmdbTitle }
                 }
-            }
+                // Priority 3: TMDB title contains BS full title (TMDB name is more specific)
+                ?: state.allItems.find { item ->
+                    val tLower = item.title.trim().lowercase()
+                    tLower.isNotBlank() && tmdbTitle.contains(tLower)
+                }
+                // Priority 4: BS full title contains TMDB title
+                ?: state.allItems.find { item ->
+                    item.title.trim().lowercase().contains(tmdbTitle)
+                }
+
             if (match != null) withMainContext { onMedium(match, null) }
         }
     }
