@@ -156,12 +156,14 @@ actual object PlatformModule {
             DataStoreUserSettings(instance())
         }
         bindSingleton<FirebaseFactory> {
-            if (StateSaver.sekretLibraryLoaded) {
+            val apiKey = if (StateSaver.sekretLibraryLoaded) Sekret.firebaseApiKey(BuildKonfig.packageName) else null
+            val applicationId = if (StateSaver.sekretLibraryLoaded) Sekret.firebaseApplication(BuildKonfig.packageName) else null
+            if (!apiKey.isNullOrBlank() && apiKey != "placeholder" && !applicationId.isNullOrBlank() && applicationId != "placeholder") {
                 FirebaseFactory.initialize(
                     context = instance(),
                     projectId = Sekret.firebaseProject(BuildKonfig.packageName),
-                    applicationId = Sekret.firebaseApplication(BuildKonfig.packageName)!!,
-                    apiKey = Sekret.firebaseApiKey(BuildKonfig.packageName)!!,
+                    applicationId = applicationId,
+                    apiKey = apiKey,
                     localLogger = object : FirebaseFactory.Crashlytics.LocalLogger {
                         override fun warn(message: String?) {
                             message?.let { Napier.w(it) }
