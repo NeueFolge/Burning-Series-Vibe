@@ -56,6 +56,12 @@ sealed interface Language : Comparable<Language> {
         override val code: String = "jps"
     }
 
+    fun toTmdbLocale(): String = when (this) {
+        is English -> "en-US"
+        is German -> "de-DE"
+        is JapaneseSubtitle -> "ja-JP"
+    }
+
     companion object LanguageSerializer : KSerializer<Language?> {
         val all: ImmutableSet<Language> = persistentSetOf(
             German.Default,

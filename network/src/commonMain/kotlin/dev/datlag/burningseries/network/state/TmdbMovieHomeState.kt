@@ -19,4 +19,5 @@ sealed interface TmdbMovieHomeState {
 
 sealed interface TmdbMovieHomeAction {
     data object Retry : TmdbMovieHomeAction
+    data class Load(val language: String) : TmdbMovieHomeAction
 }

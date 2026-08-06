@@ -20,13 +20,22 @@ class TmdbSeriesHomeStateMachine(
     initialState = TmdbMovieHomeState.Loading
 ) {
 
+    private var currentLanguage: String = "de-DE"
+
     init {
         spec {
+            inState<TmdbMovieHomeState> {
+                on<TmdbMovieHomeAction.Load> { action, state ->
+                    currentLanguage = action.language
+                    state.override { TmdbMovieHomeState.Loading }
+                }
+            }
             inState<TmdbMovieHomeState.Loading> {
                 onEnter { state ->
-                    val trending = suspendCatching { TMDB.trendingSeries(client, apiKey) }.getOrNull().orEmpty()
-                    val topRated = suspendCatching { TMDB.topRatedSeries(client, apiKey) }.getOrNull().orEmpty()
-                    val popular = suspendCatching { TMDB.popularSeries(client, apiKey) }.getOrNull().orEmpty()
+                    val lang = currentLanguage
+                    val trending = suspendCatching { TMDB.trendingSeries(client, apiKey, lang) }.getOrNull().orEmpty()
+                    val topRated = suspendCatching { TMDB.topRatedSeries(client, apiKey, lang) }.getOrNull().orEmpty()
+                    val popular = suspendCatching { TMDB.popularSeries(client, apiKey, lang) }.getOrNull().orEmpty()
 
                     state.override {
                         if (trending.isEmpty() && topRated.isEmpty() && popular.isEmpty()) {

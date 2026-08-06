@@ -26,6 +26,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -44,6 +45,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import dev.datlag.burningseries.network.state.MovieStreamState
+import dev.datlag.burningseries.settings.model.Language
 import dev.datlag.tooling.Platform
 import dev.datlag.tooling.compose.platform.shapes
 import dev.datlag.tooling.compose.platform.typography
@@ -55,6 +57,7 @@ fun MovieDetailScreen(component: MovieDetailScreenComponent) {
     val movieStreamState by component.movieStreamState.collectAsStateWithLifecycle()
     val enrichedTmdb by component.enrichedTmdb.collectAsStateWithLifecycle()
     val isFavorite by component.isFavorite.collectAsStateWithLifecycle()
+    val selectedLanguage by component.selectedLanguage.collectAsStateWithLifecycle()
 
     LaunchedEffect(movieStreamState) {
         if (movieStreamState is MovieStreamState.Success) {
@@ -191,6 +194,32 @@ fun MovieDetailScreen(component: MovieDetailScreenComponent) {
                                 label = { Text(genre, style = Platform.typography().labelSmall) }
                             )
                         }
+                    }
+                }
+            }
+
+            item {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    component.availableLanguages.forEach { lang ->
+                        FilterChip(
+                            selected = selectedLanguage == lang,
+                            onClick = { component.selectLanguage(lang) },
+                            label = {
+                                Text(
+                                    text = when (lang) {
+                                        is Language.German.Default -> "Deutsch"
+                                        is Language.German.Subtitle -> "Deutsch (UT)"
+                                        is Language.English -> "English"
+                                        is Language.JapaneseSubtitle -> "日本語"
+                                    }
+                                )
+                            }
+                        )
                     }
                 }
             }

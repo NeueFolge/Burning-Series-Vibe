@@ -2,7 +2,9 @@ package dev.datlag.burningseries.ui.navigation.screen.movie.detail
 
 import dev.datlag.burningseries.model.TmdbMovie
 import dev.datlag.burningseries.network.state.MovieStreamState
+import dev.datlag.burningseries.settings.model.Language
 import dev.datlag.burningseries.ui.navigation.Component
+import kotlinx.collections.immutable.ImmutableList
 import kotlinx.coroutines.flow.StateFlow
 
 interface MovieDetailComponent : Component {
@@ -15,9 +17,12 @@ interface MovieDetailComponent : Component {
     val displayGenres: List<String>
     val movieStreamState: StateFlow<MovieStreamState>
     val isFavorite: StateFlow<Boolean>
+    val selectedLanguage: StateFlow<Language?>
+    val availableLanguages: ImmutableList<Language>
 
     fun play()
     fun clearStream()
     fun back()
     fun toggleFavorite()
+    fun selectLanguage(language: Language)
 }

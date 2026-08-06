@@ -18,36 +18,36 @@ data object TMDB {
         coerceInputValues = true
     }
 
-    private suspend fun page(client: HttpClient, apiKey: String, path: String): List<TmdbMovie> {
+    private suspend fun page(client: HttpClient, apiKey: String, path: String, language: String = "de-DE"): List<TmdbMovie> {
         val text = client.get("$BASE_URL$path") {
             parameter("api_key", apiKey)
-            parameter("language", "de-DE")
+            parameter("language", language)
         }.bodyAsText()
         return json.decodeFromString<TmdbPage>(text).results
     }
 
-    suspend fun trending(client: HttpClient, apiKey: String): List<TmdbMovie> =
-        page(client, apiKey, "/trending/movie/week")
+    suspend fun trending(client: HttpClient, apiKey: String, language: String = "de-DE"): List<TmdbMovie> =
+        page(client, apiKey, "/trending/movie/week", language)
 
-    suspend fun topRated(client: HttpClient, apiKey: String): List<TmdbMovie> =
-        page(client, apiKey, "/movie/top_rated")
+    suspend fun topRated(client: HttpClient, apiKey: String, language: String = "de-DE"): List<TmdbMovie> =
+        page(client, apiKey, "/movie/top_rated", language)
 
-    suspend fun popular(client: HttpClient, apiKey: String): List<TmdbMovie> =
-        page(client, apiKey, "/movie/popular")
+    suspend fun popular(client: HttpClient, apiKey: String, language: String = "de-DE"): List<TmdbMovie> =
+        page(client, apiKey, "/movie/popular", language)
 
-    suspend fun trendingSeries(client: HttpClient, apiKey: String): List<TmdbMovie> =
-        page(client, apiKey, "/trending/tv/week")
+    suspend fun trendingSeries(client: HttpClient, apiKey: String, language: String = "de-DE"): List<TmdbMovie> =
+        page(client, apiKey, "/trending/tv/week", language)
 
-    suspend fun topRatedSeries(client: HttpClient, apiKey: String): List<TmdbMovie> =
-        page(client, apiKey, "/tv/top_rated")
+    suspend fun topRatedSeries(client: HttpClient, apiKey: String, language: String = "de-DE"): List<TmdbMovie> =
+        page(client, apiKey, "/tv/top_rated", language)
 
-    suspend fun popularSeries(client: HttpClient, apiKey: String): List<TmdbMovie> =
-        page(client, apiKey, "/tv/popular")
+    suspend fun popularSeries(client: HttpClient, apiKey: String, language: String = "de-DE"): List<TmdbMovie> =
+        page(client, apiKey, "/tv/popular", language)
 
-    suspend fun searchMovies(client: HttpClient, apiKey: String, query: String): List<TmdbMovie> {
+    suspend fun searchMovies(client: HttpClient, apiKey: String, query: String, language: String = "de-DE"): List<TmdbMovie> {
         val text = client.get("$BASE_URL/search/movie") {
             parameter("api_key", apiKey)
-            parameter("language", "de-DE")
+            parameter("language", language)
             parameter("query", query)
         }.bodyAsText()
         return json.decodeFromString<TmdbPage>(text).results

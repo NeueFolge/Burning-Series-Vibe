@@ -18,17 +18,22 @@ import dev.datlag.burningseries.network.TMDB
 import dev.datlag.burningseries.network.state.MovieStreamAction
 import dev.datlag.burningseries.network.state.MovieStreamState
 import dev.datlag.burningseries.model.DirectLink
+import dev.datlag.burningseries.settings.Settings
+import dev.datlag.burningseries.settings.model.Language
 import dev.datlag.tooling.async.suspendCatching
 import dev.datlag.tooling.compose.ioDispatcher
 import dev.datlag.tooling.compose.withMainContext
 import dev.datlag.tooling.decompose.ioScope
 import io.ktor.client.HttpClient
+import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableCollection
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import org.kodein.di.DI
@@ -58,6 +63,15 @@ class MovieDetailScreenComponent(
 
     private val database by instance<BurningSeries>()
     private val httpClient by instance<HttpClient>()
+    private val settings by instance<Settings.PlatformAppSettings>()
+
+    override val availableLanguages: ImmutableList<Language> = persistentListOf(
+        Language.German.Default,
+        Language.English
+    )
+
+    private val _selectedLanguage = MutableStateFlow<Language?>(null)
+    override val selectedLanguage: StateFlow<Language?> = _selectedLanguage.asStateFlow()
     private val movieStreamStateMachine by instance<MovieStreamStateMachine>()
     override val movieStreamState: StateFlow<MovieStreamState> = movieStreamStateMachine.state.flowOn(
         context = ioDispatcher()
@@ -83,13 +97,17 @@ class MovieDetailScreenComponent(
     private fun favoriteMoviesOneShot() = database.favoriteMoviesOneShot()
 
     init {
-        if (tmdbMovie == null && streamkisteMovie != null) {
-            val title = streamkisteMovie.title
-            if (!title.isNullOrBlank()) {
-                launchIO {
-                    val apiKey = runCatching { Sekret.tmdbApiKey(BuildKonfig.packageName) }.getOrNull() ?: ""
+        launchIO {
+            val prefLang = settings.language.first()
+            _selectedLanguage.value = prefLang ?: Language.German.Default
+
+            val apiKey = runCatching { Sekret.tmdbApiKey(BuildKonfig.packageName) }.getOrNull() ?: ""
+            if (tmdbMovie == null && streamkisteMovie != null) {
+                val title = streamkisteMovie.title
+                if (!title.isNullOrBlank()) {
+                    val locale = _selectedLanguage.value?.toTmdbLocale() ?: "de-DE"
                     val found = suspendCatching {
-                        TMDB.searchMovies(httpClient, apiKey, title).firstOrNull()
+                        TMDB.searchMovies(httpClient, apiKey, title, locale).firstOrNull()
                     }.getOrNull()
                     if (found != null) _enrichedTmdb.value = found
                 }
@@ -111,7 +129,9 @@ class MovieDetailScreenComponent(
                     movieStreamStateMachine.dispatch(MovieStreamAction.Load(streamkisteMovie))
                 }
                 tmdbMovie != null -> {
-                    movieStreamStateMachine.dispatch(MovieStreamAction.LoadByTitle(tmdbMovie.title))
+                    val localizedTitle = _enrichedTmdb.value?.displayTitle?.ifBlank { null }
+                        ?: tmdbMovie.displayTitle
+                    movieStreamStateMachine.dispatch(MovieStreamAction.LoadByTitle(localizedTitle))
                 }
             }
         }
@@ -120,6 +140,19 @@ class MovieDetailScreenComponent(
     override fun clearStream() {
         launchIO {
             movieStreamStateMachine.dispatch(MovieStreamAction.Clear)
+        }
+    }
+
+    override fun selectLanguage(language: Language) {
+        _selectedLanguage.value = language
+        val title = tmdbMovie?.displayTitle?.ifBlank { null } ?: streamkisteMovie?.title ?: return
+        launchIO {
+            val apiKey = runCatching { Sekret.tmdbApiKey(BuildKonfig.packageName) }.getOrNull() ?: ""
+            val locale = language.toTmdbLocale()
+            val found = suspendCatching {
+                TMDB.searchMovies(httpClient, apiKey, title, locale).firstOrNull()
+            }.getOrNull()
+            if (found != null) _enrichedTmdb.value = found
         }
     }
 

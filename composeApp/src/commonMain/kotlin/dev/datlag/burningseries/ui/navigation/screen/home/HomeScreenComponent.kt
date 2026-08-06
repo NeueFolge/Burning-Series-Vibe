@@ -122,7 +122,11 @@ class HomeScreenComponent(
     )
 
     private val settings by instance<Settings.PlatformAppSettings>()
-    override val language = settings.language.flowOn(ioDispatcher())
+    override val language: StateFlow<Language?> = settings.language.flowOn(ioDispatcher()).stateIn(
+        scope = ioScope(),
+        started = SharingStarted.Eagerly,
+        initialValue = null
+    )
 
     private val userHelper by instance<UserHelper>()
     override val release: Flow<UserAndRelease.Release?> = userHelper.release
@@ -205,6 +209,13 @@ class HomeScreenComponent(
     override val k2KastSeries = MutableStateFlow<Series?>(null)
 
     init {
+        launchIO {
+            language.collect { lang ->
+                val locale = lang?.toTmdbLocale() ?: "de-DE"
+                tmdbStateMachine.dispatchIgnoreCollect(TmdbMovieHomeAction.Load(locale))
+                tmdbSeriesStateMachine.dispatchIgnoreCollect(TmdbMovieHomeAction.Load(locale))
+            }
+        }
         doOnDestroy {
             K2Kast.hide()
         }
@@ -227,10 +238,11 @@ class HomeScreenComponent(
         val savedSeries = database.seriesFullHref(data)?.let { href ->
             data.shadowCopy(href = href)
         }
+        val effectiveLanguage = language ?: this.language.value
         if (savedSeries != null) {
-            onMedium(savedSeries, null)
+            onMedium(savedSeries, effectiveLanguage)
         } else {
-            onMedium(data, language)
+            onMedium(data, effectiveLanguage)
         }
     }
 
