@@ -302,7 +302,7 @@ fun BurningSeries.saveActivatedHoster(hosterHref: String, embedUrl: String) {
 
 fun BurningSeries.activatedHosterUrls(hosterHrefs: List<String>): List<String> {
     return hosterHrefs.mapNotNull { href ->
-        this.burningSeriesQueries.selectActivatedHosterByHref(href).executeAsOneOrNull()
+        this.burningSeriesQueries.selectActivatedHosterByHref(BSUtil.normalizeHref(href)).executeAsOneOrNull()
     }
 }
 
