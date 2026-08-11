@@ -67,16 +67,19 @@ actual fun ActivateScreen(component: ActivateComponent) {
         val ssHoster = remember(component.episode) {
             component.episode.hoster.firstOrNull { it.href.contains("staffel-") && it.href.contains("episode-") }
         }
-        val url = remember(ssHoster) {
-            if (ssHoster != null) {
+        val url = remember(component.cachedEmbedUrl, ssHoster) {
+            component.cachedEmbedUrl ?: if (ssHoster != null) {
                 "${BSUtil.PROTOCOL_HTTPS}${BSUtil.HOST_SERIENSTREAM_TO}/${ssHoster.href}"
             } else {
                 BSUtil.getBurningSeriesLink(component.episode.href)
             }
         }
-        val allowedHosts = remember(ssHoster) {
-            if (ssHoster != null) persistentSetOf(BSUtil.HOST_SERIENSTREAM_TO)
-            else persistentSetOf(BSUtil.HOST_BS_TO)
+        val allowedHosts = remember(component.cachedEmbedUrl, ssHoster) {
+            when {
+                component.cachedEmbedUrl != null -> persistentSetOf()
+                ssHoster != null -> persistentSetOf(BSUtil.HOST_SERIENSTREAM_TO)
+                else -> persistentSetOf(BSUtil.HOST_BS_TO)
+            }
         }
         val state = rememberWebViewState(url)
         val scope = rememberCoroutineScope()

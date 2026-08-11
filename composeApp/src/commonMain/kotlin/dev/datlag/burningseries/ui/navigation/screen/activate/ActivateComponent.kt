@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.StateFlow
 
 interface ActivateComponent : Component {
     val episode: Series.Episode
+    val cachedEmbedUrl: String?
     val saveState: StateFlow<SaveState>
 
     val dialog: Value<ChildSlot<DialogConfig, DialogComponent>>

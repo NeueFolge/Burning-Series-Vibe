@@ -97,7 +97,7 @@ fun MediumScreen(component: MediumComponent, updater: SchemeTheme.Updater?) {
         when (val current = episodeState) {
             is EpisodeState.SuccessStream -> component.showSponsoringOrWatch(series, current.episode, current.results)
             is EpisodeState.ErrorHoster -> component.tryLocalCacheOrActivate(series, current.episode)
-            is EpisodeState.ErrorStream -> component.activate(series, current.episode)
+            is EpisodeState.ErrorStream -> component.tryLocalCacheOrActivate(series, current.episode)
             else -> {}
         }
     }

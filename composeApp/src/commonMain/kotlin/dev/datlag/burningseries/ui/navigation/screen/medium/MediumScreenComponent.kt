@@ -82,7 +82,7 @@ class MediumScreenComponent(
     private val initialLanguage: Language?,
     private val onBack: () -> Unit,
     private val onWatch: (Series, Series.Episode, ImmutableCollection<DirectLink>) -> Unit,
-    private val onActivate: (Series, Series.Episode) -> Unit
+    private val onActivate: (Series, Series.Episode, String?) -> Unit
 ) : MediumComponent, ComponentContext by componentContext {
 
     private val seriesStateMachine by instance<SeriesStateMachine>()
@@ -142,7 +142,8 @@ class MediumScreenComponent(
                     dialogNavigation.dismiss {
                         onActivate(
                             config.series,
-                            config.episode
+                            config.episode,
+                            null
                         )
                     }
                 }
@@ -293,9 +294,12 @@ class MediumScreenComponent(
             val hosterHrefs = episode.hoster.map { it.href }
             val localUrls = database.activatedHosterUrls(hosterHrefs)
             if (localUrls.isNotEmpty()) {
-                episodeStateMachine.dispatchIgnoreCollect(
-                    EpisodeAction.LoadFromHosterUrls(episode, localUrls.toImmutableSet())
-                )
+                // Skip Skeo (fails for JS-rendered hosters). Load the cached embed URL directly
+                // in the WebView — onStreamFound captures the stream without user interaction.
+                episodeStateMachine.dispatchIgnoreCollect(EpisodeAction.Clear)
+                withMainContext {
+                    onActivate(series, episode, localUrls.first())
+                }
             } else {
                 activate(series, episode)
             }

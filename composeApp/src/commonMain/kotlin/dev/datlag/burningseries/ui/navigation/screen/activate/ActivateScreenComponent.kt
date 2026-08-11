@@ -42,6 +42,7 @@ class ActivateScreenComponent(
     override val di: DI,
     private val series: Series,
     override val episode: Series.Episode,
+    override val cachedEmbedUrl: String? = null,
     private val onBack: () -> Unit,
     private val onWatch: (Series, Series.Episode, ImmutableCollection<DirectLink>) -> Unit
 ) : ActivateComponent, ComponentContext by componentContext {

@@ -38,7 +38,8 @@ sealed class RootConfig {
     @Serializable
     data class Activate(
         val series: Series,
-        val episode: Series.Episode
+        val episode: Series.Episode,
+        val embedUrl: String? = null
     ) : RootConfig()
 
     @Serializable
