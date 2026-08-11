@@ -292,10 +292,10 @@ class MediumScreenComponent(
     override fun tryLocalCacheOrActivate(series: Series, episode: Series.Episode) {
         launchIO {
             val hosterHrefs = episode.hoster.map { it.href }
+            Napier.d("Cache.lookup hrefs=$hosterHrefs", tag = "EpisodeCache")
             val localUrls = database.activatedHosterUrls(hosterHrefs)
+            Napier.d("Cache.lookup results=$localUrls", tag = "EpisodeCache")
             if (localUrls.isNotEmpty()) {
-                // Skip Skeo (fails for JS-rendered hosters). Load the cached embed URL directly
-                // in the WebView — onStreamFound captures the stream without user interaction.
                 episodeStateMachine.dispatchIgnoreCollect(EpisodeAction.Clear)
                 withMainContext {
                     onActivate(series, episode, localUrls.first())

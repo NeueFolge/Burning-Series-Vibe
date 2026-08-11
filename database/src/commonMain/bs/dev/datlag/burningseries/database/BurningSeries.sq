@@ -135,7 +135,7 @@ upsertActivatedHoster:
 INSERT OR REPLACE INTO ActivatedHoster(hosterHref, embedUrl, activatedAt) VALUES (?, ?, ?);
 
 selectActivatedHosterByHref:
-SELECT embedUrl FROM ActivatedHoster WHERE hosterHref = :href OR hosterHref LIKE :href;
+SELECT embedUrl FROM ActivatedHoster WHERE hosterHref = :href OR hosterHref LIKE :href || '/%' LIMIT 1;
 
 CREATE TABLE IF NOT EXISTS FavoriteMovie(
     id INTEGER AS Int NOT NULL PRIMARY KEY,

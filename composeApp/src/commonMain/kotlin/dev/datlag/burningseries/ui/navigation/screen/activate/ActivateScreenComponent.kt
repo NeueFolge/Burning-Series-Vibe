@@ -25,6 +25,7 @@ import dev.datlag.tooling.compose.ioDispatcher
 import dev.datlag.tooling.compose.withMainContext
 import dev.datlag.tooling.decompose.ioScope
 import dev.datlag.tooling.scopeCatching
+import io.github.aakira.napier.Napier
 import kotlinx.collections.immutable.ImmutableCollection
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -129,6 +130,7 @@ class ActivateScreenComponent(
             }.getOrNull()
 
             if (converted != null) {
+                Napier.d("onScraped href=${converted.href} url=${converted.url}", tag = "EpisodeCache")
                 if (!savedData.contains(converted.href)) {
                     launchIO {
                         database.saveActivatedHoster(converted.href, converted.url)
@@ -139,6 +141,8 @@ class ActivateScreenComponent(
                 }
 
                 savedData.add(converted.href)
+            } else {
+                Napier.w("onScraped parse failed raw=$trimmed", tag = "EpisodeCache")
             }
         }
     }
