@@ -29,4 +29,5 @@ interface MovieDetailComponent : Component {
     fun toggleFavorite()
     fun selectLanguage(language: Language)
     fun selectSource(source: String)
+    fun activateMovie(embedUrl: String)
 }

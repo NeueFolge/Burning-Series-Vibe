@@ -45,15 +45,17 @@ internal data object Kinoger : MovieScraper {
         }.getOrNull() ?: return emptyList()
 
         val doc = Ksoup.parse(html = text, baseUri = movieId)
-        val script = doc.select("#container-video script, .ignore-select script")
-            .firstOrNull { it.html().contains("ollhd") || it.html().contains("https://") }
-            ?.html()
-            ?: doc.select("script").firstOrNull { it.html().contains("ollhd.show") }?.html()
-            ?: return emptyList()
+        val matchingScripts = doc.select(".ignore-select script, #container-video script")
+            .filter { it.html().let { s -> s.contains("ollhd") || s.contains("https://") } }
+            .ifEmpty {
+                doc.select("script").filter { it.html().contains("ollhd.show") }
+            }
 
-        return embedUrlRegex.findAll(script)
-            .map { it.groupValues[1] }
+        if (matchingScripts.isEmpty()) return emptyList()
+
+        return matchingScripts
+            .flatMap { embedUrlRegex.findAll(it.html()).map { m -> m.groupValues[1] } }
             .filter { it.isNotBlank() }
-            .toList()
+            .distinct()
     }
 }

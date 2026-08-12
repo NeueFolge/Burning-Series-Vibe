@@ -262,7 +262,8 @@ fun MovieDetailScreen(component: MovieDetailScreenComponent) {
                         selectedLanguage = selectedLanguage,
                         onPlay = component::play,
                         onClear = component::clearStream,
-                        onWatch = component::watchMovie
+                        onWatch = component::watchMovie,
+                        onActivate = component::activateMovie
                     )
                 }
             }
@@ -289,7 +290,8 @@ private fun PlaySection(
     selectedLanguage: Language?,
     onPlay: () -> Unit,
     onClear: () -> Unit,
-    onWatch: (ImmutableCollection<DirectLink>) -> Unit
+    onWatch: (ImmutableCollection<DirectLink>) -> Unit,
+    onActivate: (String) -> Unit
 ) {
     Box(
         modifier = Modifier.fillMaxWidth(),
@@ -359,17 +361,70 @@ private fun PlaySection(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text(
-                        text = when {
-                            streamState.movie == null && selectedLanguage is Language.English ->
-                                "Not available in this language"
-                            streamState.movie == null ->
-                                "Kein Stream gefunden"
-                            else ->
-                                "Stream konnte nicht geladen werden"
-                        },
-                        color = MaterialTheme.colorScheme.error
-                    )
+                    if (streamState.embedUrls.isNotEmpty()) {
+                        Text(
+                            text = "Stream kann nicht automatisch geladen werden. Manuell aktivieren:",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        streamState.embedUrls.forEach { embedUrl ->
+                            val host = embedUrl
+                                .substringAfter("://")
+                                .substringBefore("/")
+                                .removePrefix("www.")
+                                .ifBlank { embedUrl }
+                            Button(
+                                onClick = { onActivate(embedUrl) },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.PlayArrow,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(ButtonDefaults.IconSize)
+                                )
+                                Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                                Text(host)
+                            }
+                        }
+                    } else {
+                        val moviePageUrl = streamState.movie?.id?.takeIf { it.startsWith("http") }
+                        if (moviePageUrl != null) {
+                            Text(
+                                text = "Stream kann nicht automatisch geladen werden. Manuell aktivieren:",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            val pageHost = moviePageUrl
+                                .substringAfter("://")
+                                .substringBefore("/")
+                                .removePrefix("www.")
+                                .ifBlank { moviePageUrl }
+                            Button(
+                                onClick = { onActivate(moviePageUrl) },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.PlayArrow,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(ButtonDefaults.IconSize)
+                                )
+                                Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                                Text(pageHost)
+                            }
+                        } else {
+                            Text(
+                                text = when {
+                                    streamState.movie == null && selectedLanguage is Language.English ->
+                                        "Not available in this language"
+                                    streamState.movie == null ->
+                                        "Kein Stream gefunden"
+                                    else ->
+                                        "Stream konnte nicht geladen werden"
+                                },
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
+                    }
                     FilledTonalButton(onClick = onClear) {
                         Text("Zurück")
                     }

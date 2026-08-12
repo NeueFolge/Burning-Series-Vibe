@@ -49,6 +49,7 @@ class MovieDetailScreenComponent(
     private val streamkisteMovie: Movie?,
     private val onBack: () -> Unit,
     private val onWatch: (Series, Series.Episode, ImmutableCollection<DirectLink>) -> Unit,
+    private val onActivate: (Series, Series.Episode, String) -> Unit,
 ) : MovieDetailComponent, ComponentContext by componentContext {
 
     override val displayTitle: String = tmdbMovie?.displayTitle?.ifBlank { null } ?: streamkisteMovie?.title ?: ""
@@ -233,6 +234,29 @@ class MovieDetailScreenComponent(
             movieStreamStateMachine.dispatch(MovieStreamAction.Clear)
             withMainContext {
                 onWatch(fakeSeries, fakeEpisode, streams)
+            }
+        }
+    }
+
+    override fun activateMovie(embedUrl: String) {
+        val movie = streamkisteMovie
+        val fakeSeries = Series(
+            title = movie?.title ?: displayTitle,
+            description = "",
+            href = "movie/${movie?.id ?: displayTitle}",
+            seasonTitle = "1",
+            selectedLanguage = null
+        )
+        val fakeEpisode = Series.Episode(
+            number = "1",
+            fullTitle = movie?.title ?: displayTitle,
+            href = "movie/${movie?.id ?: displayTitle}/1",
+            hoster = persistentSetOf()
+        )
+        launchIO {
+            movieStreamStateMachine.dispatch(MovieStreamAction.Clear)
+            withMainContext {
+                onActivate(fakeSeries, fakeEpisode, embedUrl)
             }
         }
     }

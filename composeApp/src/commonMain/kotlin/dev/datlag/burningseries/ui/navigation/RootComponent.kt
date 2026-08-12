@@ -159,6 +159,9 @@ class RootComponent(
                 onBack = navigation::pop,
                 onWatch = { series, episode, streams ->
                     navigation.bringToFront(RootConfig.Video(series, episode, streams.toImmutableSet()))
+                },
+                onActivate = { series, episode, embedUrl ->
+                    navigation.bringToFront(RootConfig.Activate(series, episode, embedUrl))
                 }
             )
             is RootConfig.Activate -> ActivateScreenComponent(

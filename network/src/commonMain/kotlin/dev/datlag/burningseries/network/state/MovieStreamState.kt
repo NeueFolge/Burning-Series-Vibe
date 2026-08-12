@@ -3,6 +3,8 @@ package dev.datlag.burningseries.network.state
 import dev.datlag.burningseries.model.Movie
 import dev.datlag.burningseries.model.DirectLink
 import kotlinx.collections.immutable.ImmutableCollection
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 
 sealed interface MovieStreamState {
 
@@ -28,7 +30,8 @@ sealed interface MovieStreamState {
 
     data class Failure(
         val movie: Movie?,
-        internal val throwable: Throwable?
+        internal val throwable: Throwable?,
+        val embedUrls: ImmutableList<String> = persistentListOf()
     ) : MovieStreamState
 }
 

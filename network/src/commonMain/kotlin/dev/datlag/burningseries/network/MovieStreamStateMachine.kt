@@ -9,6 +9,7 @@ import dev.datlag.burningseries.model.DirectLink
 import dev.datlag.skeo.Skeo
 import io.ktor.client.HttpClient
 import io.ktor.http.Url as KtorUrl
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableSet
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
@@ -110,7 +111,7 @@ class MovieStreamStateMachine(
 
                     state.override {
                         if (directLinks.isEmpty()) {
-                            MovieStreamState.Failure(movie, null)
+                            MovieStreamState.Failure(movie, null, streamUrls.toImmutableList())
                         } else {
                             MovieStreamState.Success(movie, directLinks.toImmutableSet())
                         }
