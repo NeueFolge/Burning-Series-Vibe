@@ -2,6 +2,7 @@ package dev.datlag.burningseries.network
 
 import com.fleeksoft.ksoup.Ksoup
 import dev.datlag.burningseries.model.Movie
+import dev.datlag.burningseries.network.common.parseGet
 import dev.datlag.tooling.async.suspendCatching
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
@@ -60,13 +61,12 @@ internal data object YesMovies : MovieScraper {
         val numericId = movieId.substringAfterLast("-").toLongOrNull() ?: return emptyList()
         val url = "$BASE_URL/movie/$movieId.html"
 
-        val text = suspendCatching {
-            client.get(url) {
+        val doc = suspendCatching {
+            Ksoup.parseGet(url, client) {
                 header("User-Agent", BROWSER_UA)
-            }.bodyAsText()
+            }
         }.getOrNull() ?: return emptyList()
 
-        val doc = Ksoup.parse(html = text, baseUri = url)
         val servers = doc.select("ul#servers-list > li.server-item.embed")
 
         val embedUrls = coroutineScope {

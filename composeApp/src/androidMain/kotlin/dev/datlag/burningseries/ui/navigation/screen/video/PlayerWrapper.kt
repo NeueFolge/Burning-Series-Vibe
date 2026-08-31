@@ -91,7 +91,7 @@ class PlayerWrapper(
 ): SessionAvailabilityListener, Player.Listener {
 
     private val extractorFactory = DefaultExtractorsFactory().setTsExtractorFlags(
-        FLAG_ALLOW_NON_IDR_KEYFRAMES and FLAG_DETECT_ACCESS_UNITS and FLAG_ENABLE_HDMV_DTS_AUDIO_STREAMS
+        FLAG_ALLOW_NON_IDR_KEYFRAMES or FLAG_DETECT_ACCESS_UNITS or FLAG_ENABLE_HDMV_DTS_AUDIO_STREAMS
     )
 
     private val dataSource: DataSource.Factory = DefaultHttpDataSource.Factory()
@@ -353,6 +353,7 @@ class PlayerWrapper(
         localPlayer.release()
         castPlayer?.stop()
         castPlayer?.clearMediaItems()
+        castPlayer?.release()
         Session.release(context)
     }
 

@@ -6,6 +6,7 @@ import com.fleeksoft.ksoup.nodes.Element
 import com.fleeksoft.ksoup.parser.Parser
 import com.fleeksoft.ksoup.select.Elements
 import io.ktor.client.HttpClient
+import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText
 import io.ktor.client.statement.request
@@ -14,9 +15,10 @@ import io.ktor.http.isSuccess
 suspend fun Ksoup.parseGet(
     url: String,
     client: HttpClient,
-    parser: Parser = Parser.htmlParser()
+    parser: Parser = Parser.htmlParser(),
+    builder: HttpRequestBuilder.() -> Unit = {}
 ): Document? {
-    val httpResponse = client.get(url)
+    val httpResponse = client.get(url, builder)
     if (!httpResponse.status.isSuccess()) {
         return null
     }

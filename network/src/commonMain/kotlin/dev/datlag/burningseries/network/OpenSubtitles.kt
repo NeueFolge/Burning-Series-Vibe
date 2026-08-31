@@ -1,6 +1,7 @@
 package dev.datlag.burningseries.network
 
 import dev.datlag.burningseries.model.SubtitleTrack
+import dev.datlag.tooling.async.suspendCatching
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.header
@@ -53,7 +54,7 @@ class OpenSubtitles(
             setBody(json.encodeToString(DownloadRequest(fileId, "vtt")))
         }.bodyAsText()
 
-        return runCatching { json.decodeFromString<DownloadResponse>(text).link }.getOrNull()
+        return suspendCatching { json.decodeFromString<DownloadResponse>(text).link }.getOrNull()
     }
 
     @Serializable

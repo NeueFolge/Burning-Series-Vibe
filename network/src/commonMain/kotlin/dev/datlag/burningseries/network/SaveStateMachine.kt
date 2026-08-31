@@ -2,10 +2,10 @@ package dev.datlag.burningseries.network
 
 import com.freeletics.flowredux.dsl.FlowReduxStateMachine
 import dev.datlag.burningseries.firebase.FirebaseFactory
+import dev.datlag.burningseries.network.common.resolveStreamUrls
+import dev.datlag.burningseries.network.common.toDirectLinks
 import dev.datlag.burningseries.network.state.SaveAction
 import dev.datlag.burningseries.network.state.SaveState
-import dev.datlag.burningseries.model.DirectLink
-import dev.datlag.skeo.Skeo
 import dev.datlag.tooling.async.suspendCatching
 import io.ktor.client.HttpClient
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -26,7 +26,7 @@ class SaveStateMachine(
             inState<SaveState> {
                 onEnterEffect {
                     if (firebaseAuth?.isSignedIn != true) {
-                        firebaseAuth?.signInAnonymously()
+                        suspendCatching { firebaseAuth?.signInAnonymously() }
                     }
                 }
                 on<SaveAction.Clear> { _, state ->
@@ -62,21 +62,8 @@ class SaveStateMachine(
                     }
 
                     val hosterUrl = state.snapshot.data.url
-                    val primaryRaw = suspendCatching {
-                        Skeo.resolveStreams(hosterUrl, streamClient ?: client)
-                    }.getOrNull().orEmpty()
-                    val rawStreams = primaryRaw.ifEmpty {
-                        if (streamClient != null) {
-                            suspendCatching {
-                                Skeo.resolveStreams(hosterUrl, client)
-                            }.getOrNull().orEmpty()
-                        } else {
-                            emptySet()
-                        }
-                    }
-                    val streams = Skeo.filterNotSample(rawStreams)
-                        .map { DirectLink(it) }
-                        .map { stream -> stream.copy(url = stream.url.replace("&amp;", "&")) }
+                    val streams = resolveStreamUrls(hosterUrl, client, streamClient)
+                        .toDirectLinks()
                         .let(TestVideo::filter)
 
                     state.override {

@@ -142,7 +142,7 @@ internal fun VideoPlayer(
 
     DisposableEffect(mediaPlayerComponent) {
         onDispose {
-            mediaPlayerComponent.mediaPlayer()?.release()
+            mediaPlayerComponent.release()
         }
     }
 
@@ -197,6 +197,13 @@ private fun MediaPlayerComponent.mediaPlayer(): MediaPlayer? {
         is CallbackMediaPlayerComponent -> mediaPlayer()
         is EmbeddedMediaPlayerComponent -> mediaPlayer()
         else -> null
+    }
+}
+
+private fun MediaPlayerComponent.release() {
+    when (this) {
+        is CallbackMediaPlayerComponent -> release()
+        is EmbeddedMediaPlayerComponent -> release()
     }
 }
 

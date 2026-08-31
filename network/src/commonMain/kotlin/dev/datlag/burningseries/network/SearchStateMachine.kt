@@ -7,7 +7,6 @@ import dev.datlag.burningseries.network.state.SearchAction
 import dev.datlag.burningseries.network.state.SearchState
 import dev.datlag.tooling.async.suspendCatching
 import dev.datlag.tooling.safeSubSet
-import io.github.aakira.napier.Napier
 import io.ktor.client.HttpClient
 import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toImmutableSet

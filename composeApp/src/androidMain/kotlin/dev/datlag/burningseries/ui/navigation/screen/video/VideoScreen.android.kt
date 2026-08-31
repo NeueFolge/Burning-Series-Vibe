@@ -137,7 +137,7 @@ actual fun VideoScreen(component: VideoComponent) {
             onFirstFrame = {
                 controller.isSystemBarsVisible = false
                 controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-                controller.addWindowFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON and WindowManager.LayoutParams.FLAG_SECURE)
+                controller.addWindowFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON or WindowManager.LayoutParams.FLAG_SECURE)
             },
             onProgressChange = {
                 component.progress(it)
@@ -267,7 +267,7 @@ actual fun VideoScreen(component: VideoComponent) {
         onDispose {
             controller.isSystemBarsVisible = true
             controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_DEFAULT
-            controller.clearWindowFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON and WindowManager.LayoutParams.FLAG_SECURE)
+            controller.clearWindowFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON or WindowManager.LayoutParams.FLAG_SECURE)
         }
     }
 }

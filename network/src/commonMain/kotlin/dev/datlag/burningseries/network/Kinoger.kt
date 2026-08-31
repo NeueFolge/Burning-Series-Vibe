@@ -2,12 +2,11 @@ package dev.datlag.burningseries.network
 
 import com.fleeksoft.ksoup.Ksoup
 import dev.datlag.burningseries.model.Movie
+import dev.datlag.burningseries.network.common.parseGet
 import dev.datlag.tooling.async.suspendCatching
 import io.ktor.client.HttpClient
-import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.parameter
-import io.ktor.client.statement.bodyAsText
 
 internal data object Kinoger : MovieScraper {
 
@@ -17,17 +16,16 @@ internal data object Kinoger : MovieScraper {
     private val embedUrlRegex = Regex("""'(https?://[^']+)'""")
 
     override suspend fun search(client: HttpClient, query: String): List<Movie> {
-        val text = suspendCatching {
-            client.get("$BASE_URL/") {
+        val doc = suspendCatching {
+            Ksoup.parseGet("$BASE_URL/", client) {
                 parameter("do", "search")
                 parameter("subaction", "search")
                 parameter("titleonly", "3")
                 parameter("story", query)
                 header("User-Agent", BROWSER_UA)
-            }.bodyAsText()
+            }
         }.getOrNull() ?: return emptyList()
 
-        val doc = Ksoup.parse(html = text, baseUri = BASE_URL)
         return doc.select("div.titlecontrol div.title a[href*='/stream/']").mapNotNull { anchor ->
             val title = anchor.text().ifBlank { null } ?: return@mapNotNull null
             val href = anchor.absUrl("href").ifBlank { anchor.attr("href").ifBlank { null } }
@@ -37,14 +35,13 @@ internal data object Kinoger : MovieScraper {
     }
 
     override suspend fun streams(client: HttpClient, movieId: String): List<String> {
-        val text = suspendCatching {
-            client.get(movieId) {
+        val doc = suspendCatching {
+            Ksoup.parseGet(movieId, client) {
                 header("User-Agent", BROWSER_UA)
                 header("Referer", BASE_URL)
-            }.bodyAsText()
+            }
         }.getOrNull() ?: return emptyList()
 
-        val doc = Ksoup.parse(html = text, baseUri = movieId)
         val matchingScripts = doc.select(".ignore-select script, #container-video script")
             .filter { it.html().let { s -> s.contains("ollhd") || s.contains("https://") } }
             .ifEmpty {

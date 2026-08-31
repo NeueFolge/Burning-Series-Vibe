@@ -84,30 +84,33 @@ data object DownloadManager {
         file.deleteSafely()
         file.createAsFileSafely()
 
-        httpClient.prepareGet(asset.downloadUrl) {
-            onDownload { bytesSentTotal, contentLength ->
-                _progress.update {
-                    Progress(
-                        reached = bytesSentTotal,
-                        length = max(bytesSentTotal, contentLength ?: bytesSentTotal)
-                    )
+        try {
+            httpClient.prepareGet(asset.downloadUrl) {
+                onDownload { bytesSentTotal, contentLength ->
+                    _progress.update {
+                        Progress(
+                            reached = bytesSentTotal,
+                            length = max(bytesSentTotal, contentLength ?: bytesSentTotal)
+                        )
+                    }
+                }
+            }.execute { response ->
+                val channel = response.bodyAsChannel()
+
+                while (!channel.isClosedForRead) {
+                    val packet = channel.readRemaining(BUFFER_SIZE)
+
+                    while (!packet.exhausted()) {
+                        val bytes = packet.readByteArray()
+
+                        file.appendBytes(bytes)
+                    }
                 }
             }
-        }.execute { response ->
-            val channel = response.bodyAsChannel()
-
-            while (!channel.isClosedForRead) {
-                val packet = channel.readRemaining(BUFFER_SIZE)
-
-                while (!packet.exhausted()) {
-                    val bytes = packet.readByteArray()
-
-                    file.appendBytes(bytes)
-                }
-            }
+        } finally {
+            _downloadEnabled.update { true }
         }
 
-        _downloadEnabled.update { true }
         return@withIOContext file
     }
 

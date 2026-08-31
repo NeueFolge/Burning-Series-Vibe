@@ -32,13 +32,14 @@ class MovieStateMachine(
             inState<MovieState.Loading> {
                 onEnter { state ->
                     val query = state.snapshot.query
-                    val movies = suspendCatching {
+                    val result = suspendCatching {
                         TMDB.searchMovies(client, apiKey, query)
-                    }.getOrElse { emptyList() }
+                    }
+                    val movies = result.getOrElse { emptyList() }
 
                     state.override {
                         if (movies.isEmpty()) {
-                            MovieState.Failure(query, null)
+                            MovieState.Failure(query, result.exceptionOrNull())
                         } else {
                             MovieState.Success(query, movies.toImmutableList())
                         }

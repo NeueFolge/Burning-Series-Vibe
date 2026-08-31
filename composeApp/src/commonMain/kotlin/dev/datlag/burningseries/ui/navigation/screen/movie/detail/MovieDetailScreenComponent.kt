@@ -91,7 +91,7 @@ class MovieDetailScreenComponent(
 
     init {
         launchIO {
-            movieStreamStateMachine.state.collect { state ->
+            movieStreamState.collect { state ->
                 if (state is MovieStreamState.Success && state.streams.isNotEmpty()) {
                     watchMovie(state.streams.map { it.link }.toImmutableSet())
                 }
@@ -133,13 +133,15 @@ class MovieDetailScreenComponent(
             val found = suspendCatching {
                 TMDB.searchMovies(httpClient, apiKey, title, locale).firstOrNull()
             }.getOrNull()
-            if (found != null) {
+            val searchTitle = if (found != null) {
                 _enrichedTmdb.value = found
                 _isUnavailableInLanguage.value = false
+                found.displayTitle.ifBlank { title }
             } else {
                 _isUnavailableInLanguage.value = language !is Language.German
+                title
             }
-            movieStreamStateMachine.dispatch(MovieStreamAction.LoadAll(title, sources))
+            movieStreamStateMachine.dispatch(MovieStreamAction.LoadAll(searchTitle, sources))
         }
     }
 
@@ -158,46 +160,35 @@ class MovieDetailScreenComponent(
         }
     }
 
+    private fun fakeSeries() = Series(
+        title = displayTitle,
+        description = "",
+        href = "movie/${tmdbMovie?.id ?: displayTitle}",
+        seasonTitle = "1",
+        selectedLanguage = null
+    )
+
+    private fun fakeEpisode() = Series.Episode(
+        number = "1",
+        fullTitle = displayTitle,
+        href = "movie/${tmdbMovie?.id ?: displayTitle}/1",
+        hoster = persistentSetOf()
+    )
+
     fun watchMovie(streams: ImmutableCollection<DirectLink>) {
-        val fakeSeries = Series(
-            title = displayTitle,
-            description = "",
-            href = "movie/${tmdbMovie?.id ?: displayTitle}",
-            seasonTitle = "1",
-            selectedLanguage = null
-        )
-        val fakeEpisode = Series.Episode(
-            number = "1",
-            fullTitle = displayTitle,
-            href = "movie/${tmdbMovie?.id ?: displayTitle}/1",
-            hoster = persistentSetOf()
-        )
         launchIO {
             movieStreamStateMachine.dispatch(MovieStreamAction.Clear)
             withMainContext {
-                onWatch(fakeSeries, fakeEpisode, streams)
+                onWatch(fakeSeries(), fakeEpisode(), streams)
             }
         }
     }
 
     override fun activateMovie(embedUrl: String) {
-        val fakeSeries = Series(
-            title = displayTitle,
-            description = "",
-            href = "movie/${tmdbMovie?.id ?: displayTitle}",
-            seasonTitle = "1",
-            selectedLanguage = null
-        )
-        val fakeEpisode = Series.Episode(
-            number = "1",
-            fullTitle = displayTitle,
-            href = "movie/${tmdbMovie?.id ?: displayTitle}/1",
-            hoster = persistentSetOf()
-        )
         launchIO {
             movieStreamStateMachine.dispatch(MovieStreamAction.Clear)
             withMainContext {
-                onActivate(fakeSeries, fakeEpisode, embedUrl)
+                onActivate(fakeSeries(), fakeEpisode(), embedUrl)
             }
         }
     }

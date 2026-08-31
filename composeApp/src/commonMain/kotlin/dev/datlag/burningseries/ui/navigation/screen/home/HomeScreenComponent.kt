@@ -28,8 +28,7 @@ import dev.datlag.burningseries.network.EpisodeStateMachine
 import dev.datlag.burningseries.network.HomeStateMachine
 import dev.datlag.burningseries.network.SearchStateMachine
 import dev.datlag.burningseries.network.MovieStateMachine
-import dev.datlag.burningseries.network.TmdbMovieHomeStateMachine
-import dev.datlag.burningseries.network.TmdbSeriesHomeStateMachine
+import dev.datlag.burningseries.network.TmdbHomeStateMachine
 import dev.datlag.burningseries.network.common.dispatchIgnoreCollect
 import dev.datlag.burningseries.network.state.EpisodeAction
 import dev.datlag.burningseries.network.state.HomeState
@@ -174,7 +173,7 @@ class HomeScreenComponent(
         }
     }
 
-    private val tmdbStateMachine by instance<TmdbMovieHomeStateMachine>()
+    private val tmdbStateMachine by instance<TmdbHomeStateMachine>("movie")
     override val movieHome: StateFlow<TmdbMovieHomeState> = tmdbStateMachine.state.flowOn(
         context = ioDispatcher()
     ).stateIn(
@@ -183,7 +182,7 @@ class HomeScreenComponent(
         initialValue = TmdbMovieHomeState.Loading
     )
 
-    private val tmdbSeriesStateMachine by instance<TmdbSeriesHomeStateMachine>()
+    private val tmdbSeriesStateMachine by instance<TmdbHomeStateMachine>("series")
     override val seriesHome: StateFlow<TmdbMovieHomeState> = tmdbSeriesStateMachine.state.flowOn(
         context = ioDispatcher()
     ).stateIn(

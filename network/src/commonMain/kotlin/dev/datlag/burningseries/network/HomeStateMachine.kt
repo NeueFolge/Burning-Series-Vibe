@@ -5,7 +5,6 @@ import dev.datlag.burningseries.firebase.FirebaseFactory
 import dev.datlag.burningseries.network.state.HomeAction
 import dev.datlag.burningseries.network.state.HomeState
 import dev.datlag.tooling.async.suspendCatching
-import io.github.aakira.napier.Napier
 import io.ktor.client.HttpClient
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 

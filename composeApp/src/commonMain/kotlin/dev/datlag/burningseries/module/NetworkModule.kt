@@ -26,8 +26,8 @@ import dev.datlag.burningseries.network.OpenSubtitles
 import dev.datlag.burningseries.network.SaveStateMachine
 import dev.datlag.burningseries.network.SearchStateMachine
 import dev.datlag.burningseries.network.SeriesStateMachine
-import dev.datlag.burningseries.network.TmdbMovieHomeStateMachine
-import dev.datlag.burningseries.network.TmdbSeriesHomeStateMachine
+import dev.datlag.burningseries.network.TMDB
+import dev.datlag.burningseries.network.TmdbHomeStateMachine
 import dev.datlag.burningseries.other.SyncHelper
 import dev.datlag.burningseries.other.UserHelper
 import dev.datlag.tooling.compose.ioDispatcher
@@ -118,18 +118,24 @@ data object NetworkModule {
                 client = instanceOrNull<HttpClient>("STREAM_CLIENT") ?: instance()
             )
         }
-        bindProvider<TmdbMovieHomeStateMachine> {
-            TmdbMovieHomeStateMachine(
-                client = instance(),
-                apiKey = runCatching { Sekret.tmdbApiKey(BuildKonfig.packageName) }.getOrNull() ?: "",
-                crashlytics = nullableFirebaseInstance()?.crashlytics
+        bindProvider<TmdbHomeStateMachine>("movie") {
+            val tmdbClient: HttpClient = instance()
+            val tmdbApiKey = runCatching { Sekret.tmdbApiKey(BuildKonfig.packageName) }.getOrNull() ?: ""
+            TmdbHomeStateMachine(
+                crashlytics = nullableFirebaseInstance()?.crashlytics,
+                fetchTrending = { lang -> TMDB.trending(tmdbClient, tmdbApiKey, lang) },
+                fetchTopRated = { lang -> TMDB.topRated(tmdbClient, tmdbApiKey, lang) },
+                fetchPopular = { lang -> TMDB.popular(tmdbClient, tmdbApiKey, lang) }
             )
         }
-        bindProvider<TmdbSeriesHomeStateMachine> {
-            TmdbSeriesHomeStateMachine(
-                client = instance(),
-                apiKey = runCatching { Sekret.tmdbApiKey(BuildKonfig.packageName) }.getOrNull() ?: "",
-                crashlytics = nullableFirebaseInstance()?.crashlytics
+        bindProvider<TmdbHomeStateMachine>("series") {
+            val tmdbClient: HttpClient = instance()
+            val tmdbApiKey = runCatching { Sekret.tmdbApiKey(BuildKonfig.packageName) }.getOrNull() ?: ""
+            TmdbHomeStateMachine(
+                crashlytics = nullableFirebaseInstance()?.crashlytics,
+                fetchTrending = { lang -> TMDB.trendingSeries(tmdbClient, tmdbApiKey, lang) },
+                fetchTopRated = { lang -> TMDB.topRatedSeries(tmdbClient, tmdbApiKey, lang) },
+                fetchPopular = { lang -> TMDB.popularSeries(tmdbClient, tmdbApiKey, lang) }
             )
         }
         bindProvider<OpenSubtitles> {
