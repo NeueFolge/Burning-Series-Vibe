@@ -115,8 +115,7 @@ data object NetworkModule {
         }
         bindProvider<MovieStreamStateMachine> {
             MovieStreamStateMachine(
-                client = instanceOrNull<HttpClient>("STREAM_CLIENT") ?: instance(),
-                crashlytics = nullableFirebaseInstance()?.crashlytics
+                client = instanceOrNull<HttpClient>("STREAM_CLIENT") ?: instance()
             )
         }
         bindProvider<TmdbMovieHomeStateMachine> {

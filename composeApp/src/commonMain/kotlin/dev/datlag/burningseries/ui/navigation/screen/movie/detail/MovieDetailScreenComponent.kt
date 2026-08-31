@@ -17,7 +17,6 @@ import dev.datlag.burningseries.network.state.MovieStreamAction
 import dev.datlag.burningseries.network.state.MovieStreamState
 import dev.datlag.burningseries.model.DirectLink
 import dev.datlag.burningseries.network.MovieSources
-import dev.datlag.burningseries.settings.Settings
 import dev.datlag.burningseries.settings.model.Language
 import dev.datlag.tooling.async.suspendCatching
 import dev.datlag.tooling.compose.ioDispatcher
@@ -28,13 +27,11 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableCollection
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentSetOf
-import kotlinx.collections.immutable.toImmutableList
+import kotlinx.collections.immutable.toImmutableSet
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import org.kodein.di.DI
@@ -64,30 +61,14 @@ class MovieDetailScreenComponent(
 
     private val database by instance<BurningSeries>()
     private val httpClient by instance<HttpClient>()
-    private val settings by instance<Settings.PlatformAppSettings>()
 
     override val availableLanguages: ImmutableList<Language> = persistentListOf(
         Language.German.Default,
         Language.English
     )
 
-    private val _selectedSource = MutableStateFlow<String?>(null)
-    override val selectedSource: StateFlow<String?> = _selectedSource.asStateFlow()
-
     private val _selectedLanguage = MutableStateFlow<Language?>(null)
     override val selectedLanguage: StateFlow<Language?> = _selectedLanguage.asStateFlow()
-
-    override val availableSources: StateFlow<ImmutableList<String>> = _selectedLanguage
-        .combine(_selectedSource) { lang, src ->
-            val sources = if (lang is Language.English) MovieSources.ENGLISH else MovieSources.GERMAN
-            if (src != null && src !in sources) _selectedSource.value = null
-            sources.toImmutableList()
-        }
-        .stateIn(
-            scope = ioScope(),
-            started = SharingStarted.WhileSubscribed(),
-            initialValue = MovieSources.GERMAN.toImmutableList()
-        )
 
     private val _isUnavailableInLanguage = MutableStateFlow(false)
     override val isUnavailableInLanguage: StateFlow<Boolean> = _isUnavailableInLanguage.asStateFlow()
@@ -110,8 +91,11 @@ class MovieDetailScreenComponent(
 
     init {
         launchIO {
-            val prefLang = settings.language.first()
-            _selectedLanguage.value = prefLang ?: Language.German.Default
+            movieStreamStateMachine.state.collect { state ->
+                if (state is MovieStreamState.Success && state.streams.isNotEmpty()) {
+                    watchMovie(state.streams.map { it.link }.toImmutableSet())
+                }
+            }
         }
     }
 
@@ -122,28 +106,9 @@ class MovieDetailScreenComponent(
         }
     }
 
-    override fun play() {
-        launchIO {
-            val src = _selectedSource.value
-            val title = _enrichedTmdb.value?.displayTitle?.ifBlank { null }
-                ?: tmdbMovie?.displayTitle?.ifBlank { null }
-                ?: displayTitle
-            if (src != null) {
-                movieStreamStateMachine.dispatch(MovieStreamAction.LoadFromSource(title, src))
-            } else {
-                movieStreamStateMachine.dispatch(MovieStreamAction.LoadByTitle(title))
-            }
-        }
-    }
-
-    override fun selectSource(source: String) {
-        _selectedSource.value = if (_selectedSource.value == source) null else source
-        launchIO { movieStreamStateMachine.dispatch(MovieStreamAction.Clear) }
-    }
-
     override fun clearStream() {
-        _selectedSource.value = null
         _selectedLanguage.value = null
+        _isUnavailableInLanguage.value = false
         launchIO {
             movieStreamStateMachine.dispatch(MovieStreamAction.Clear)
         }
@@ -153,6 +118,7 @@ class MovieDetailScreenComponent(
         if (_selectedLanguage.value == language) {
             _selectedLanguage.value = null
             _isUnavailableInLanguage.value = false
+            launchIO { movieStreamStateMachine.dispatch(MovieStreamAction.Clear) }
             return
         }
         _selectedLanguage.value = language
@@ -160,6 +126,7 @@ class MovieDetailScreenComponent(
             _isUnavailableInLanguage.value = false
         }
         val title = tmdbMovie?.displayTitle?.ifBlank { null } ?: return
+        val sources = if (language is Language.English) MovieSources.ENGLISH else MovieSources.GERMAN
         launchIO {
             val apiKey = runCatching { Sekret.tmdbApiKey(BuildKonfig.packageName) }.getOrNull() ?: ""
             val locale = language.toTmdbLocale()
@@ -172,6 +139,7 @@ class MovieDetailScreenComponent(
             } else {
                 _isUnavailableInLanguage.value = language !is Language.German
             }
+            movieStreamStateMachine.dispatch(MovieStreamAction.LoadAll(title, sources))
         }
     }
 

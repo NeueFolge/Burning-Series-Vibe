@@ -46,14 +46,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import dev.datlag.burningseries.common.bottomShadowBrush
-import dev.datlag.burningseries.model.DirectLink
 import dev.datlag.burningseries.network.MovieSources
 import dev.datlag.burningseries.network.state.MovieStreamState
 import dev.datlag.burningseries.settings.model.Language
 import dev.datlag.burningseries.ui.custom.MediaShape
 import dev.datlag.burningseries.ui.custom.RatingPill
-import kotlinx.collections.immutable.ImmutableCollection
-import kotlinx.collections.immutable.toImmutableList
 import dev.datlag.tooling.Platform
 import dev.datlag.tooling.compose.platform.colorScheme
 import dev.datlag.tooling.compose.platform.shapes
@@ -67,8 +64,6 @@ fun MovieDetailScreen(component: MovieDetailScreenComponent) {
     val enrichedTmdb by component.enrichedTmdb.collectAsStateWithLifecycle()
     val isFavorite by component.isFavorite.collectAsStateWithLifecycle()
     val selectedLanguage by component.selectedLanguage.collectAsStateWithLifecycle()
-    val selectedSource by component.selectedSource.collectAsStateWithLifecycle()
-    val availableSources by component.availableSources.collectAsStateWithLifecycle()
     val isUnavailableInLanguage by component.isUnavailableInLanguage.collectAsStateWithLifecycle()
 
     val effectivePosterUrl = enrichedTmdb?.posterUrl ?: component.displayPosterUrl
@@ -173,24 +168,6 @@ fun MovieDetailScreen(component: MovieDetailScreenComponent) {
                 }
             }
 
-            item {
-                FlowRow(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    availableSources.forEach { src ->
-                        FilterChip(
-                            selected = selectedSource == src,
-                            onClick = { component.selectSource(src) },
-                            label = { Text(MovieSources.displayName(src)) }
-                        )
-                    }
-                }
-            }
-
             if (isUnavailableInLanguage) {
                 item {
                     Text(
@@ -209,9 +186,7 @@ fun MovieDetailScreen(component: MovieDetailScreenComponent) {
                     PlaySection(
                         streamState = movieStreamState,
                         selectedLanguage = selectedLanguage,
-                        onPlay = component::play,
                         onClear = component::clearStream,
-                        onWatch = component::watchMovie,
                         onActivate = component::activateMovie
                     )
                 }
@@ -317,9 +292,7 @@ private fun MovieHero(
 private fun PlaySection(
     streamState: MovieStreamState,
     selectedLanguage: Language?,
-    onPlay: () -> Unit,
     onClear: () -> Unit,
-    onWatch: (ImmutableCollection<DirectLink>) -> Unit,
     onActivate: (String) -> Unit
 ) {
     Box(
@@ -328,60 +301,66 @@ private fun PlaySection(
     ) {
         when (streamState) {
             is MovieStreamState.None -> {
-                Button(
-                    onClick = onPlay,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.PlayArrow,
-                        contentDescription = null,
-                        modifier = Modifier.size(ButtonDefaults.IconSize)
+                if (selectedLanguage == null) {
+                    Text(
+                        text = "Sprache wählen, um verfügbare Streams zu laden",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-                    Text("Abspielen")
                 }
             }
-            is MovieStreamState.SearchingByTitle,
-            is MovieStreamState.SearchingByTitleFromSource,
-            is MovieStreamState.Loading -> {
+            is MovieStreamState.Searching -> {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     CircularProgressIndicator()
                     Text(
-                        text = when (streamState) {
-                            is MovieStreamState.SearchingByTitle,
-                            is MovieStreamState.SearchingByTitleFromSource -> "Suche Stream..."
-                            else -> "Lade Stream..."
-                        },
+                        text = "Suche Streams...",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
             is MovieStreamState.Success -> {
-                val streamsByProvider = streamState.streams
-                    .groupBy { it.provider ?: "Unbekannt" }
                 Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text(
-                        text = "Anbieter wählen:",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    streamsByProvider.forEach { (providerName, streams) ->
-                        Button(
-                            onClick = { onWatch(streams.toImmutableList()) },
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(providerName)
+                    if (streamState.streams.isNotEmpty()) {
+                        Text(
+                            text = "Gefundene Streams:",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        streamState.streams.forEach { stream ->
+                            Text(
+                                text = "${stream.host ?: "Unbekannter Host"} · ${MovieSources.displayName(stream.source)}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                     }
-                    FilledTonalButton(onClick = onClear, modifier = Modifier.fillMaxWidth()) {
-                        Text("Abbrechen")
+                    if (streamState.manualEmbeds.isNotEmpty()) {
+                        Text(
+                            text = "Manuell aktivieren:",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        streamState.manualEmbeds.forEach { embed ->
+                            Button(
+                                onClick = { onActivate(embed.embedUrl) },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.PlayArrow,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(ButtonDefaults.IconSize)
+                                )
+                                Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                                Text(MovieSources.displayName(embed.source))
+                            }
+                        }
                     }
                 }
             }
@@ -390,70 +369,14 @@ private fun PlaySection(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    if (streamState.embedUrls.isNotEmpty()) {
-                        Text(
-                            text = "Stream kann nicht automatisch geladen werden. Manuell aktivieren:",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        streamState.embedUrls.forEach { embedUrl ->
-                            val host = embedUrl
-                                .substringAfter("://")
-                                .substringBefore("/")
-                                .removePrefix("www.")
-                                .ifBlank { embedUrl }
-                            Button(
-                                onClick = { onActivate(embedUrl) },
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.PlayArrow,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(ButtonDefaults.IconSize)
-                                )
-                                Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-                                Text(host)
-                            }
-                        }
-                    } else {
-                        val moviePageUrl = streamState.movie?.id?.takeIf { it.startsWith("http") }
-                        if (moviePageUrl != null) {
-                            Text(
-                                text = "Stream kann nicht automatisch geladen werden. Manuell aktivieren:",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            val pageHost = moviePageUrl
-                                .substringAfter("://")
-                                .substringBefore("/")
-                                .removePrefix("www.")
-                                .ifBlank { moviePageUrl }
-                            Button(
-                                onClick = { onActivate(moviePageUrl) },
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.PlayArrow,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(ButtonDefaults.IconSize)
-                                )
-                                Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-                                Text(pageHost)
-                            }
+                    Text(
+                        text = if (!streamState.hasAnyMatch && selectedLanguage is Language.English) {
+                            "Not available in this language"
                         } else {
-                            Text(
-                                text = when {
-                                    streamState.movie == null && selectedLanguage is Language.English ->
-                                        "Not available in this language"
-                                    streamState.movie == null ->
-                                        "Kein Stream gefunden"
-                                    else ->
-                                        "Stream konnte nicht geladen werden"
-                                },
-                                color = MaterialTheme.colorScheme.error
-                            )
-                        }
-                    }
+                            "Kein Stream gefunden"
+                        },
+                        color = MaterialTheme.colorScheme.error
+                    )
                     FilledTonalButton(onClick = onClear) {
                         Text("Zurück")
                     }
