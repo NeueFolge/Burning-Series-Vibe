@@ -1,8 +1,11 @@
 package dev.datlag.burningseries.ui.navigation.screen.video
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
@@ -86,6 +89,10 @@ fun VideoControls(mediaPlayer: MediaPlayer) {
             )
         }
         IconButton(
+            modifier = Modifier.size(44.dp).background(
+                color = Platform.colorScheme().primary,
+                shape = CircleShape
+            ),
             onClick = {
                 if (isPlaying) {
                     mediaPlayer.pause()
@@ -100,6 +107,7 @@ fun VideoControls(mediaPlayer: MediaPlayer) {
                 } else {
                     Icons.Rounded.PlayArrow
                 },
+                tint = Platform.colorScheme().onPrimary,
                 contentDescription = null
             )
         }

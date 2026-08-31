@@ -89,7 +89,7 @@ fun CenterControls(
             verticalAlignment = Alignment.CenterVertically
         ) {
             PlatformIconButton(
-                modifier = Modifier.background(
+                modifier = Modifier.size(52.dp).background(
                     color = Color.Black.copy(alpha = 0.5F),
                     shape = CircleShape
                 ).focusRequester(replay).focusProperties {
@@ -98,6 +98,7 @@ fun CenterControls(
                 onClick = onReplayClick
             ) {
                 PlatformIcon(
+                    modifier = Modifier.size(26.dp),
                     imageVector = Icons.Rounded.FastRewind,
                     contentDescription = null,
                     tint = if (Platform.rememberIsTv()) {
@@ -146,7 +147,7 @@ fun CenterControls(
             )
             if (isFinished && nextState is EpisodeState.SuccessStream) {
                 PlatformIconButton(
-                    modifier = Modifier.background(
+                    modifier = Modifier.size(52.dp).background(
                         color = Color.Black.copy(alpha = 0.5F),
                         shape = CircleShape
                     ).focusRequester(forward).focusProperties {
@@ -178,7 +179,7 @@ fun CenterControls(
                 }
             } else {
                 PlatformIconButton(
-                    modifier = Modifier.background(
+                    modifier = Modifier.size(52.dp).background(
                         color = Color.Black.copy(alpha = 0.5F),
                         shape = CircleShape
                     ).focusRequester(forward).focusProperties {
@@ -188,6 +189,7 @@ fun CenterControls(
                     enabled = !isFinished
                 ) {
                     PlatformIcon(
+                        modifier = Modifier.size(26.dp),
                         imageVector = Icons.Rounded.FastForward,
                         contentDescription = null,
                         tint = if (Platform.rememberIsTv()) {

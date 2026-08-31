@@ -5,6 +5,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -19,6 +20,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -31,11 +33,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.media3.common.util.UnstableApi
 import dev.datlag.burningseries.common.toDuration
+import dev.datlag.tooling.Platform
 import dev.datlag.tooling.compose.platform.PlatformText
 import dev.datlag.tooling.compose.platform.ProvideNonTvContentColor
+import dev.datlag.tooling.compose.platform.colorScheme
 import dev.datlag.tooling.decompose.lifecycle.collectAsStateWithLifecycle
 import io.github.aakira.napier.Napier
 import kotlinx.coroutines.flow.StateFlow
@@ -58,8 +63,13 @@ fun BottomControls(
         exit = slideOutVertically { it / 2 } + fadeOut()
     ) {
         BottomAppBar(
-            modifier = modifier,
-            containerColor = Color.Black.copy(alpha = 0.5F),
+            modifier = modifier.background(
+                Brush.verticalGradient(
+                    0f to Color.Transparent,
+                    1f to Color.Black.copy(alpha = 0.75F)
+                )
+            ),
+            containerColor = Color.Transparent,
             contentColor = Color.White
         ) {
             ProvideNonTvContentColor {
@@ -99,7 +109,12 @@ fun BottomControls(
                     onValueChangeFinished = {
                         playerWrapper.seekTo(duration.times(progress).roundToLong())
                     },
-                    interactionSource = source
+                    interactionSource = source,
+                    colors = SliderDefaults.colors(
+                        thumbColor = Platform.colorScheme().primary,
+                        activeTrackColor = Platform.colorScheme().primary,
+                        inactiveTrackColor = Color.White.copy(alpha = 0.25F)
+                    )
                 )
                 PlatformText(
                     text = duration.toDuration(),
