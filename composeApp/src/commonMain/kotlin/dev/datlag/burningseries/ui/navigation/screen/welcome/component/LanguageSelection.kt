@@ -12,9 +12,9 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,6 +28,7 @@ import dev.datlag.burningseries.composeapp.generated.resources.Res
 import dev.datlag.burningseries.composeapp.generated.resources.select_default_language_text
 import dev.datlag.burningseries.other.CountryImage
 import dev.datlag.burningseries.settings.model.Language
+import dev.datlag.burningseries.ui.custom.MediaShape
 import dev.datlag.tooling.Platform
 import dev.datlag.tooling.compose.platform.typography
 import org.jetbrains.compose.resources.stringResource
@@ -46,8 +47,9 @@ fun LanguageSelection(
         expanded = exposed,
         onExpandedChange = { exposed = it }
     ) {
-        TextButton(
+        FilledTonalButton(
             modifier = Modifier.fillMaxWidth().menuAnchor(),
+            shape = MediaShape.pill,
             onClick = { exposed = true }
         ) {
             CountryImage.showFlags(

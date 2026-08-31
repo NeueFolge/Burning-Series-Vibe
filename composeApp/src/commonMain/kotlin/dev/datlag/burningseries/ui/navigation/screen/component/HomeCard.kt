@@ -1,35 +1,31 @@
 package dev.datlag.burningseries.ui.navigation.screen.component
 
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Card
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import dev.datlag.burningseries.common.bottomShadowBrush
 import dev.datlag.burningseries.common.onPrimary
 import dev.datlag.burningseries.common.primary
-import dev.datlag.burningseries.database.ExtendedSeries
-import dev.datlag.burningseries.database.Series
 import dev.datlag.burningseries.model.Home
 import dev.datlag.burningseries.model.SeriesData
 import dev.datlag.burningseries.model.TmdbMovie
+import dev.datlag.burningseries.ui.custom.MediaShape
+import dev.datlag.burningseries.ui.custom.RatingPill
 import dev.datlag.burningseries.ui.theme.SchemeTheme
 import dev.datlag.burningseries.ui.theme.rememberSchemeThemeDominantColorState
 import dev.datlag.tooling.Platform
-import dev.datlag.tooling.compose.focusScale
 import dev.datlag.tooling.compose.platform.PlatformCard
 import dev.datlag.tooling.compose.platform.PlatformText
 import dev.datlag.tooling.compose.platform.colorScheme
@@ -48,7 +44,7 @@ fun HomeCard(
             onClick = {
                 onClick(episode)
             },
-            modifier = modifier
+            modifier = modifier.clip(MediaShape.poster)
         ) {
             Box(
                 modifier = Modifier.fillMaxSize()
@@ -71,7 +67,7 @@ fun HomeCard(
 
                 LanguageChip(
                     flag = episode.flags.firstOrNull(),
-                    modifier = Modifier.padding(16.dp).align(Alignment.TopEnd)
+                    modifier = Modifier.padding(12.dp).align(Alignment.TopEnd)
                 )
 
                 Column(
@@ -79,13 +75,14 @@ fun HomeCard(
                         .align(Alignment.BottomStart)
                         .fillMaxWidth()
                         .bottomShadowBrush(colorState.primary)
-                        .padding(16.dp)
-                        .padding(top = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                        .padding(12.dp)
+                        .padding(top = 20.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     PlatformText(
                         text = episode.mainTitle,
-                        style = Platform.typography().titleLarge,
+                        style = Platform.typography().titleMedium,
+                        fontWeight = FontWeight.Bold,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.fillMaxWidth(),
@@ -94,10 +91,11 @@ fun HomeCard(
                     episode.subTitle?.let { sub ->
                         PlatformText(
                             text = sub,
+                            style = Platform.typography().bodySmall,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.fillMaxWidth(),
                             color = colorState.onPrimary,
-                            maxLines = 2
+                            maxLines = 1
                         )
                     }
                 }
@@ -114,7 +112,7 @@ fun HomeCard(
 ) {
     SchemeTheme(key = movie) { updater ->
         PlatformCard(
-            modifier = modifier,
+            modifier = modifier.clip(MediaShape.poster),
             onClick = { onClick(movie) }
         ) {
             Box(modifier = Modifier.fillMaxSize()) {
@@ -132,18 +130,26 @@ fun HomeCard(
                     onSuccess = { state -> updater?.update(state.painter) }
                 )
 
+                if (movie.voteAverage > 0.0) {
+                    RatingPill(
+                        rating = movie.voteAverage,
+                        modifier = Modifier.padding(8.dp).align(Alignment.TopStart)
+                    )
+                }
+
                 Column(
                     modifier = Modifier
                         .align(Alignment.BottomStart)
                         .fillMaxWidth()
                         .bottomShadowBrush(colorState.primary)
-                        .padding(16.dp)
-                        .padding(top = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                        .padding(12.dp)
+                        .padding(top = 20.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     PlatformText(
                         text = movie.displayTitle,
-                        style = Platform.typography().titleLarge,
+                        style = Platform.typography().titleMedium,
+                        fontWeight = FontWeight.Bold,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.fillMaxWidth(),
@@ -152,6 +158,7 @@ fun HomeCard(
                     if (movie.displayDate.isNotBlank()) {
                         PlatformText(
                             text = movie.displayDate.take(4),
+                            style = Platform.typography().bodySmall,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.fillMaxWidth(),
                             color = colorState.onPrimary,
@@ -174,7 +181,7 @@ fun HomeCard(
         key = series
     ) { updater ->
         PlatformCard(
-            modifier = modifier,
+            modifier = modifier.clip(MediaShape.poster),
             onClick = {
                 onClick(series)
             }
@@ -203,13 +210,14 @@ fun HomeCard(
                         .align(Alignment.BottomStart)
                         .fillMaxWidth()
                         .bottomShadowBrush(colorState.primary)
-                        .padding(16.dp)
-                        .padding(top = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                        .padding(12.dp)
+                        .padding(top = 20.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     PlatformText(
                         text = series.mainTitle,
-                        style = Platform.typography().titleLarge,
+                        style = Platform.typography().titleMedium,
+                        fontWeight = FontWeight.Bold,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.fillMaxWidth(),
@@ -218,10 +226,11 @@ fun HomeCard(
                     series.subTitle?.let { sub ->
                         PlatformText(
                             text = sub,
+                            style = Platform.typography().bodySmall,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.fillMaxWidth(),
                             color = colorState.onPrimary,
-                            maxLines = 2
+                            maxLines = 1
                         )
                     }
                 }

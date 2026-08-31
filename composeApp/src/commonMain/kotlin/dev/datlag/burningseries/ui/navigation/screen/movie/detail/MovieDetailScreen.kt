@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -20,7 +21,6 @@ import androidx.compose.material.icons.rounded.ArrowBackIosNew
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -34,22 +34,28 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import dev.datlag.burningseries.common.bottomShadowBrush
 import dev.datlag.burningseries.model.DirectLink
 import dev.datlag.burningseries.network.MovieSources
 import dev.datlag.burningseries.network.state.MovieStreamState
 import dev.datlag.burningseries.settings.model.Language
+import dev.datlag.burningseries.ui.custom.MediaShape
+import dev.datlag.burningseries.ui.custom.RatingPill
 import kotlinx.collections.immutable.ImmutableCollection
 import kotlinx.collections.immutable.toImmutableList
 import dev.datlag.tooling.Platform
+import dev.datlag.tooling.compose.platform.colorScheme
 import dev.datlag.tooling.compose.platform.shapes
 import dev.datlag.tooling.compose.platform.typography
 import dev.datlag.tooling.decompose.lifecycle.collectAsStateWithLifecycle
@@ -78,12 +84,13 @@ fun MovieDetailScreen(component: MovieDetailScreenComponent) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(component.displayTitle, maxLines = 1) },
+                title = {},
                 navigationIcon = {
                     IconButton(onClick = component::back) {
                         Icon(
                             imageVector = Icons.Rounded.ArrowBackIosNew,
-                            contentDescription = "Zurück"
+                            contentDescription = "Zurück",
+                            tint = Color.White
                         )
                     }
                 },
@@ -92,91 +99,33 @@ fun MovieDetailScreen(component: MovieDetailScreenComponent) {
                         Icon(
                             imageVector = if (isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
                             contentDescription = if (isFavorite) "Aus Favoriten entfernen" else "Zu Favoriten hinzufügen",
-                            tint = if (isFavorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                            tint = if (isFavorite) Platform.colorScheme().primary else Color.White
                         )
                     }
-                }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.Transparent,
+                    scrolledContainerColor = Color.Transparent
+                )
             )
         }
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(
-                top = padding.calculateTopPadding(),
                 bottom = padding.calculateBottomPadding() + 16.dp,
             ),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            effectiveBackdropUrl?.let { backdropUrl ->
-                item {
-                    AsyncImage(
-                        model = backdropUrl,
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxWidth().height(220.dp)
-                    )
-                }
-            }
-
             item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp)
-                        .then(if (effectiveBackdropUrl == null) Modifier.padding(top = 16.dp) else Modifier),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    verticalAlignment = Alignment.Top
-                ) {
-                    effectivePosterUrl?.let { posterUrl ->
-                        AsyncImage(
-                            model = posterUrl,
-                            contentDescription = component.displayTitle,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .width(120.dp)
-                                .height(180.dp)
-                                .clip(Platform.shapes().medium)
-                        )
-                    }
-
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Text(
-                            text = component.displayTitle,
-                            style = Platform.typography().titleLarge,
-                            fontWeight = FontWeight.Bold
-                        )
-
-                        effectiveYear?.let { year ->
-                            Text(
-                                text = year.toString(),
-                                style = Platform.typography().bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-
-                        effectiveRating?.let { rating ->
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Star,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Text(
-                                    text = "%.1f".format(rating),
-                                    style = Platform.typography().bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
-                    }
-                }
+                MovieHero(
+                    backdropUrl = effectiveBackdropUrl,
+                    posterUrl = effectivePosterUrl,
+                    title = component.displayTitle,
+                    year = effectiveYear,
+                    rating = effectiveRating,
+                    topInset = padding.calculateTopPadding()
+                )
             }
 
             if (effectiveGenres.isNotEmpty()) {
@@ -277,6 +226,86 @@ fun MovieDetailScreen(component: MovieDetailScreenComponent) {
                             .padding(horizontal = 16.dp),
                         style = Platform.typography().bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Full-bleed backdrop (falls back to the poster if no wide artwork exists) with the poster
+ * overlapping bottom-left and title/year/rating sitting in the fully-opaque part of the scrim,
+ * so text stays legible without any per-image contrast calculation.
+ */
+@Composable
+private fun MovieHero(
+    backdropUrl: String?,
+    posterUrl: String?,
+    title: String,
+    year: Int?,
+    rating: Double?,
+    topInset: androidx.compose.ui.unit.Dp
+) {
+    val heroImage = backdropUrl ?: posterUrl
+
+    Box(modifier = Modifier.fillMaxWidth().height(300.dp)) {
+        heroImage?.let {
+            AsyncImage(
+                model = it,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
+        }
+
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .bottomShadowBrush(Platform.colorScheme().background, alpha = 0.95F)
+        )
+
+        rating?.let {
+            RatingPill(
+                rating = it,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(top = topInset + 8.dp, end = 16.dp)
+            )
+        }
+
+        Row(
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.Bottom
+        ) {
+            if (backdropUrl != null && posterUrl != null) {
+                AsyncImage(
+                    model = posterUrl,
+                    contentDescription = title,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .width(96.dp)
+                        .aspectRatio(0.68F)
+                        .clip(MediaShape.poster)
+                )
+            }
+
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    text = title,
+                    style = Platform.typography().titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = Platform.colorScheme().onBackground
+                )
+                year?.let {
+                    Text(
+                        text = it.toString(),
+                        style = Platform.typography().bodyMedium,
+                        color = Platform.colorScheme().onSurfaceVariant
                     )
                 }
             }

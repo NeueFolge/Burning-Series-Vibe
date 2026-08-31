@@ -53,6 +53,7 @@ import dev.datlag.burningseries.model.DirectLink
 import dev.datlag.tooling.Platform
 import dev.datlag.tooling.compose.platform.PlatformIcon
 import dev.datlag.tooling.compose.platform.PlatformIconButton
+import dev.datlag.tooling.compose.platform.colorScheme
 import dev.datlag.tooling.compose.platform.localContentColor
 import dev.datlag.tooling.compose.platform.rememberIsTv
 import dev.datlag.tooling.decompose.lifecycle.collectAsStateWithLifecycle
@@ -108,8 +109,8 @@ fun CenterControls(
             }
 
             PlatformIconButton(
-                modifier = Modifier.background(
-                    color = Color.Black.copy(alpha = 0.5F),
+                modifier = Modifier.size(64.dp).background(
+                    color = if (Platform.rememberIsTv()) Color.Black.copy(alpha = 0.5F) else Platform.colorScheme().primary,
                     shape = CircleShape
                 ).focusRequester(play).focusProperties {
                     previous = replay
@@ -118,12 +119,13 @@ fun CenterControls(
                 onClick = onPauseToggle
             ) {
                 PlatformIcon(
+                    modifier = Modifier.size(32.dp),
                     imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                     contentDescription = null,
                     tint = if (Platform.rememberIsTv()) {
                         Platform.localContentColor()
                     } else {
-                        Color.White
+                        Platform.colorScheme().onPrimary
                     }
                 )
             }

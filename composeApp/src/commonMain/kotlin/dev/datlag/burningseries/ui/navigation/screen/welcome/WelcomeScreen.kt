@@ -36,6 +36,7 @@ import dev.datlag.burningseries.composeapp.generated.resources.welcome_to
 import dev.datlag.burningseries.other.AniFlow
 import dev.datlag.burningseries.settings.model.Language
 import dev.datlag.burningseries.ui.custom.AndroidFixWindowSize
+import dev.datlag.burningseries.ui.custom.MediaShape
 import dev.datlag.burningseries.ui.navigation.screen.welcome.component.CompactScreen
 import dev.datlag.burningseries.ui.navigation.screen.welcome.component.LanguageSelection
 import dev.datlag.burningseries.ui.navigation.screen.welcome.component.WideScreen
@@ -119,6 +120,7 @@ private fun LazyListScope.content(
 
             OutlinedButton(
                 modifier = Modifier.fillParentMaxWidth(0.7F),
+                shape = MediaShape.pill,
                 onClick = {
                     uriHandler.openUri(AniFlow.googlePlay)
                 }
@@ -137,6 +139,7 @@ private fun LazyListScope.content(
         Button(
             onClick = onStart,
             modifier = Modifier.fillParentMaxWidth(0.7F),
+            shape = MediaShape.pill,
             enabled = selectedLanguage != null
         ) {
             Text(text = stringResource(Res.string.lets_go))

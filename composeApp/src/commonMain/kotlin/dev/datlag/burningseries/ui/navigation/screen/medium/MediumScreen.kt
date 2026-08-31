@@ -166,13 +166,13 @@ fun MediumScreen(component: MediumComponent, updater: SchemeTheme.Updater?) {
             modifier = Modifier.fillMaxSize().haze(LocalHaze.current),
             state = listState,
             verticalArrangement = Arrangement.spacedBy(1.dp),
-            contentPadding = padding.plus(PaddingValues(top = 16.dp))
+            contentPadding = padding
         ) {
             item {
                 CoverSection(
                     component = component,
                     updater = updater,
-                    modifier = Modifier.fillParentMaxWidth().padding(horizontal = 16.dp)
+                    modifier = Modifier.fillParentMaxWidth()
                 )
             }
             item {

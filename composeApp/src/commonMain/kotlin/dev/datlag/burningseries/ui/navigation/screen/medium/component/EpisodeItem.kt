@@ -44,6 +44,7 @@ import dev.datlag.burningseries.common.decode
 import dev.datlag.burningseries.common.toDuration
 import dev.datlag.burningseries.database.CombinedEpisode
 import dev.datlag.burningseries.model.Series
+import dev.datlag.burningseries.ui.custom.MediaShape
 import dev.datlag.tooling.Platform
 import dev.datlag.tooling.compose.TopStartCornerShape
 import dev.datlag.tooling.compose.onClick
@@ -66,7 +67,7 @@ internal fun EpisodeItem(
 
     ElevatedCard(
         modifier = modifier
-            .clip(Platform.shapes().medium)
+            .clip(MediaShape.poster)
             .onClick(
                 enabled = !isLoading && item.hasHoster,
                 onClick = {
@@ -99,7 +100,7 @@ internal fun EpisodeItem(
                 modifier = Modifier
                     .height(84.dp)
                     .aspectRatio(1.75F, true)
-                    .clip(Platform.shapes().medium),
+                    .clip(MediaShape.poster),
                 contentAlignment = Alignment.Center
             ) {
                 val background = if (LocalDarkMode.current) {
@@ -148,7 +149,7 @@ internal fun EpisodeItem(
                         modifier = Modifier
                             .clip(
                                 TopStartCornerShape(
-                                    baseShape = Platform.shapes().medium,
+                                    baseShape = MediaShape.poster,
                                     otherCorner = 0.dp
                                 )
                             ).background(Color.White)
