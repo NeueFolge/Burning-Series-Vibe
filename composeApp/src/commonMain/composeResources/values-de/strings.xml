@@ -21,6 +21,8 @@
     <string name="subtitles">Untertitel</string>
     <string name="subtitles_off">Aus</string>
     <string name="casting_not_supported">Casting wird momentan auf diesem Gerät nicht unterstützt.</string>
+    <string name="casting_to">Wird gecastet auf %1$s</string>
+    <string name="casting">Wird gecastet</string>
     <string name="back">Zurück</string>
     <string name="vlc_required_1">VLC wird benötigt um Videos auf dem PC anzusehen.</string>
     <string name="vlc_required_2">Stelle sicher, dass du nur das offizielle Paket von videolan.org oder deinem Systempaketmanager herunterlädst und installierst.</string>

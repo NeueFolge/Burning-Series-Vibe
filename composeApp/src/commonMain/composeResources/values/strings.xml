@@ -21,6 +21,8 @@
     <string name="subtitles">Subtitles</string>
     <string name="subtitles_off">Off</string>
     <string name="casting_not_supported">Casting is not supported on this device yet.</string>
+    <string name="casting_to">Casting to %1$s</string>
+    <string name="casting">Casting</string>
     <string name="back">Back</string>
     <string name="vlc_required_1">VLC is required to play videos on your PC.</string>
     <string name="vlc_required_2">Make sure to only download and install the official package from videolan.org or your system package manager.</string>

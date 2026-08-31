@@ -112,7 +112,7 @@ class PlayerWrapper(
             }
         )
 
-    private val castPlayer = castContext?.let(::CastPlayer)
+    private val castPlayer = castContext?.let { CastPlayer(it, SubtitleMediaItemConverter()) }
 
     private val localPlayer = ExoPlayer.Builder(context).apply {
         setSeekBackIncrementMs(10000)
@@ -299,7 +299,7 @@ class PlayerWrapper(
                 url?.let {
                     listOf(
                         MediaItem.SubtitleConfiguration.Builder(Uri.parse(it))
-                            .setMimeType(MimeTypes.APPLICATION_SUBRIP)
+                            .setMimeType(MimeTypes.TEXT_VTT)
                             .setLanguage(language)
                             .setSelectionFlags(C.SELECTION_FLAG_DEFAULT)
                             .build()

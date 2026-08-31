@@ -214,24 +214,35 @@ actual fun VideoScreen(component: VideoComponent) {
         ) {
             val nextEpisodeState by component.nextEpisode.collectAsStateWithLifecycle(EpisodeState.None)
             val isPlaying by playerWrapper.isPlaying.collectAsStateWithLifecycle()
+            val castConnectionState by Kast.connectionState.collectAsStateWithLifecycle()
+            val castDevices by Kast.allAvailableDevices.collectAsStateWithLifecycle()
 
-            AndroidView(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.Black),
-                factory = { viewContext ->
-                    PlayerView(viewContext)
-                },
-                update = { player ->
-                    player.setOnClickListener {
-                        playerWrapper.toggleControls()
+            if (castConnectionState is ConnectionState.CONNECTED) {
+                CastingOverlay(
+                    modifier = Modifier.fillMaxSize(),
+                    coverUrl = component.series.coverHref,
+                    title = component.episode.mainTitle,
+                    deviceName = castDevices.firstOrNull { it.isSelected }?.name
+                )
+            } else {
+                AndroidView(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.Black),
+                    factory = { viewContext ->
+                        PlayerView(viewContext)
+                    },
+                    update = { player ->
+                        player.setOnClickListener {
+                            playerWrapper.toggleControls()
+                        }
+                        player.isSoundEffectsEnabled = false
+                        player.useController = false
+                        player.keepScreenOn = true
+                        player.player = playerWrapper.player
                     }
-                    player.isSoundEffectsEnabled = false
-                    player.useController = false
-                    player.keepScreenOn = true
-                    player.player = playerWrapper.player
-                }
-            )
+                )
+            }
             CenterControls(
                 modifier = Modifier.padding(padding).fillMaxWidth(),
                 isVisible = controlsVisible,

@@ -50,7 +50,7 @@ class OpenSubtitles(
             header("Api-Key", apiKey)
             header("User-Agent", userAgent)
             contentType(ContentType.Application.Json)
-            setBody(json.encodeToString(DownloadRequest(fileId)))
+            setBody(json.encodeToString(DownloadRequest(fileId, "vtt")))
         }.bodyAsText()
 
         return runCatching { json.decodeFromString<DownloadResponse>(text).link }.getOrNull()
@@ -80,7 +80,8 @@ class OpenSubtitles(
 
     @Serializable
     private data class DownloadRequest(
-        @SerialName("file_id") val fileId: Int
+        @SerialName("file_id") val fileId: Int,
+        @SerialName("sub_format") val subFormat: String
     )
 
     @Serializable
