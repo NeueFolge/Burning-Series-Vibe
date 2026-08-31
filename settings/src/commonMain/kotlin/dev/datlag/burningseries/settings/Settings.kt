@@ -13,10 +13,12 @@ data object Settings {
         val all: Flow<AppSettings>
         val language: Flow<Language?>
         val startCounter: Flow<Int>
+        val subtitleLanguage: Flow<String?>
 
         suspend fun updateAll(value: AppSettings)
         suspend fun setLanguage(language: Language)
         suspend fun increaseStartCounter()
+        suspend fun setSubtitleLanguage(language: String?)
     }
 
     @OptIn(ExperimentalOpenIdConnect::class)

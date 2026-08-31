@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowBackIosNew
 import androidx.compose.material.icons.rounded.Cast
+import androidx.compose.material.icons.rounded.ClosedCaption
+import androidx.compose.material.icons.rounded.ClosedCaptionOff
 import androidx.compose.material.icons.rounded.Devices
 import androidx.compose.material.icons.rounded.Speaker
 import androidx.compose.material.icons.rounded.Tv
@@ -46,6 +48,9 @@ import dev.datlag.burningseries.common.icon
 import dev.datlag.burningseries.common.rememberIsTv
 import dev.datlag.burningseries.composeapp.generated.resources.Res
 import dev.datlag.burningseries.composeapp.generated.resources.cast
+import dev.datlag.burningseries.composeapp.generated.resources.subtitles
+import dev.datlag.burningseries.composeapp.generated.resources.subtitles_off
+import dev.datlag.burningseries.model.SubtitleTrack
 import dev.datlag.burningseries.other.K2Kast
 import dev.datlag.kast.ConnectionState
 import dev.datlag.kast.DeviceType
@@ -58,6 +63,7 @@ import dev.datlag.tooling.compose.platform.PlatformText
 import dev.datlag.tooling.compose.platform.ProvideNonTvContentColor
 import dev.datlag.tooling.compose.platform.typography
 import dev.datlag.tooling.decompose.lifecycle.collectAsStateWithLifecycle
+import kotlinx.collections.immutable.ImmutableList
 import org.jetbrains.compose.resources.stringResource
 
 @androidx.annotation.OptIn(UnstableApi::class)
@@ -68,6 +74,9 @@ fun TopControls(
     mainTitle: String,
     subTitle: String?,
     playerWrapper: PlayerWrapper,
+    subtitleTracks: ImmutableList<SubtitleTrack>,
+    selectedSubtitle: SubtitleTrack?,
+    onSelectSubtitle: (SubtitleTrack?) -> Unit,
     modifier: Modifier = Modifier,
     onBack: () -> Unit,
 ) {
@@ -132,6 +141,59 @@ fun TopControls(
                     }
                 },
                 actions = {
+                    val subtitleDialog = rememberUseCaseState(
+                        onCloseRequest = {
+                            playerWrapper.showControls()
+                        },
+                        onDismissRequest = {
+                            playerWrapper.showControls()
+                        },
+                        onFinishedRequest = {
+                            playerWrapper.showControls()
+                        }
+                    )
+
+                    OptionDialog(
+                        state = subtitleDialog,
+                        selection = OptionSelection.Single(
+                            options = listOf(
+                                Option(
+                                    titleText = stringResource(Res.string.subtitles_off),
+                                    selected = selectedSubtitle == null
+                                )
+                            ) + subtitleTracks.map { track ->
+                                Option(
+                                    titleText = track.language,
+                                    selected = track == selectedSubtitle
+                                )
+                            },
+                            onSelectOption = { option, _ ->
+                                onSelectSubtitle(if (option == 0) null else subtitleTracks[option - 1])
+                            }
+                        ),
+                        config = OptionConfig(
+                            mode = DisplayMode.LIST
+                        ),
+                        header = Header.Default(
+                            icon = IconSource(
+                                imageVector = Icons.Rounded.ClosedCaption
+                            ),
+                            title = stringResource(Res.string.subtitles)
+                        )
+                    )
+
+                    IconButton(
+                        onClick = {
+                            subtitleDialog.show()
+                            playerWrapper.showControlsFor5Min()
+                        }
+                    ) {
+                        Icon(
+                            imageVector = if (selectedSubtitle != null) Icons.Rounded.ClosedCaption else Icons.Rounded.ClosedCaptionOff,
+                            contentDescription = stringResource(Res.string.subtitles)
+                        )
+                    }
+
                     if (!Platform.rememberIsTv()) {
                         val connectionState by Kast.connectionState.collectAsStateWithLifecycle()
                         val allAvailableDevices by Kast.allAvailableDevices.collectAsStateWithLifecycle()

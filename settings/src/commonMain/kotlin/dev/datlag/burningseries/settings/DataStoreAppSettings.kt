@@ -13,6 +13,7 @@ class DataStoreAppSettings(
     override val all: Flow<AppSettings> = dataStore.data
     override val language: Flow<Language?> = all.map { it.language }
     override val startCounter: Flow<Int> = all.map { it.startCounter }
+    override val subtitleLanguage: Flow<String?> = all.map { it.subtitleLanguage }
 
     // Don't just override with value as we want to keep startCounter device specific
     override suspend fun updateAll(value: AppSettings) {
@@ -27,6 +28,14 @@ class DataStoreAppSettings(
         dataStore.updateData {
             it.copy(
                 language = language
+            )
+        }
+    }
+
+    override suspend fun setSubtitleLanguage(language: String?) {
+        dataStore.updateData {
+            it.copy(
+                subtitleLanguage = language
             )
         }
     }

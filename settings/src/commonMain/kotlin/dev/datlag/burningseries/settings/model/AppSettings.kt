@@ -15,7 +15,8 @@ import okio.BufferedSource
 @OptIn(ExperimentalSerializationApi::class)
 data class AppSettings(
     @ProtoNumber(1) val language: Language?,
-    @ProtoNumber(2) val startCounter: Int = 1
+    @ProtoNumber(2) val startCounter: Int = 1,
+    @ProtoNumber(3) val subtitleLanguage: String? = null
 ) {
     companion object SettingsSerializer : OkioSerializer<AppSettings> {
         override val defaultValue: AppSettings = AppSettings(

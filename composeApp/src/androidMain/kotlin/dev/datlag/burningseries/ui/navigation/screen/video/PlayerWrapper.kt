@@ -3,6 +3,7 @@ package dev.datlag.burningseries.ui.navigation.screen.video
 import android.app.Notification
 import android.app.NotificationManager
 import android.content.Context
+import android.net.Uri
 import android.graphics.Bitmap
 import android.graphics.drawable.Icon
 import android.media.MediaSession2Service
@@ -23,6 +24,7 @@ import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.media3.cast.CastPlayer
 import androidx.media3.cast.SessionAvailabilityListener
+import androidx.media3.common.C
 import androidx.media3.common.ForwardingPlayer
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
@@ -288,6 +290,23 @@ class PlayerWrapper(
     @OptIn(InternalCoilApi::class)
     fun play(mediaItem: MediaItem) {
         this.mediaItem = mediaItem
+    }
+
+    fun setSubtitle(url: String?, language: String?) {
+        val current = mediaItem ?: return
+        mediaItem = current.buildUpon()
+            .setSubtitleConfigurations(
+                url?.let {
+                    listOf(
+                        MediaItem.SubtitleConfiguration.Builder(Uri.parse(it))
+                            .setMimeType(MimeTypes.APPLICATION_SUBRIP)
+                            .setLanguage(language)
+                            .setSelectionFlags(C.SELECTION_FLAG_DEFAULT)
+                            .build()
+                    )
+                } ?: emptyList()
+            )
+            .build()
     }
 
     fun rewind() {

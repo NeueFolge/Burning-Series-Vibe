@@ -155,6 +155,13 @@ actual fun VideoScreen(component: VideoComponent) {
         playerWrapper.play(mediaItem)
     }
 
+    val subtitleTracks by component.subtitleTracks.collectAsStateWithLifecycle()
+    val selectedSubtitle by component.selectedSubtitle.collectAsStateWithLifecycle()
+
+    LaunchedEffect(playerWrapper, selectedSubtitle) {
+        playerWrapper.setSubtitle(selectedSubtitle?.url, selectedSubtitle?.track?.language)
+    }
+
     DisposableEffect(playerWrapper) {
         onDispose {
             playerWrapper.release(context)
@@ -188,6 +195,9 @@ actual fun VideoScreen(component: VideoComponent) {
                 mainTitle = component.episode.mainTitle,
                 subTitle = component.episode.subTitle ?: component.episode.convertedNumber?.let { "Episode $it" },
                 playerWrapper = playerWrapper,
+                subtitleTracks = subtitleTracks,
+                selectedSubtitle = selectedSubtitle?.track,
+                onSelectSubtitle = component::selectSubtitle,
                 onBack = component::back
             )
         },

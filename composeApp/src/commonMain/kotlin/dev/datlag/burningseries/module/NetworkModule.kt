@@ -22,6 +22,7 @@ import dev.datlag.burningseries.network.EpisodeStateMachine
 import dev.datlag.burningseries.network.HomeStateMachine
 import dev.datlag.burningseries.network.MovieStateMachine
 import dev.datlag.burningseries.network.MovieStreamStateMachine
+import dev.datlag.burningseries.network.OpenSubtitles
 import dev.datlag.burningseries.network.SaveStateMachine
 import dev.datlag.burningseries.network.SearchStateMachine
 import dev.datlag.burningseries.network.SeriesStateMachine
@@ -129,6 +130,13 @@ data object NetworkModule {
                 client = instance(),
                 apiKey = runCatching { Sekret.tmdbApiKey(BuildKonfig.packageName) }.getOrNull() ?: "",
                 crashlytics = nullableFirebaseInstance()?.crashlytics
+            )
+        }
+        bindProvider<OpenSubtitles> {
+            OpenSubtitles(
+                client = instance(),
+                apiKey = runCatching { Sekret.openSubtitlesApiKey(BuildKonfig.packageName) }.getOrNull() ?: "",
+                userAgent = "Mimasu v7.0.0"
             )
         }
         bindProvider<SaveStateMachine> {

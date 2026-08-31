@@ -18,6 +18,8 @@
     <string name="select_season">Select Season</string>
     <string name="select_language">Select Language</string>
     <string name="cast">Cast</string>
+    <string name="subtitles">Subtitles</string>
+    <string name="subtitles_off">Off</string>
     <string name="casting_not_supported">Casting is not supported on this device yet.</string>
     <string name="back">Back</string>
     <string name="vlc_required_1">VLC is required to play videos on your PC.</string>
