@@ -109,6 +109,7 @@ data object NetworkModule {
         bindProvider<MovieStateMachine> {
             MovieStateMachine(
                 client = instance(),
+                apiKey = runCatching { Sekret.tmdbApiKey(BuildKonfig.packageName) }.getOrNull() ?: "",
                 crashlytics = nullableFirebaseInstance()?.crashlytics
             )
         }

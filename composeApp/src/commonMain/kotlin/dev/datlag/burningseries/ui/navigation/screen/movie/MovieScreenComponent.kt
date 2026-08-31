@@ -2,7 +2,7 @@ package dev.datlag.burningseries.ui.navigation.screen.movie
 
 import androidx.compose.runtime.Composable
 import com.arkivanov.decompose.ComponentContext
-import dev.datlag.burningseries.model.Movie
+import dev.datlag.burningseries.model.TmdbMovie
 import dev.datlag.burningseries.network.MovieStateMachine
 import dev.datlag.burningseries.network.state.MovieAction
 import dev.datlag.burningseries.network.state.MovieState
@@ -19,7 +19,7 @@ class MovieScreenComponent(
     componentContext: ComponentContext,
     override val di: DI,
     private val onBack: () -> Unit,
-    private val onMovieDetail: (Movie) -> Unit,
+    private val onMovieDetail: (TmdbMovie) -> Unit,
 ) : MovieComponent, ComponentContext by componentContext {
 
     private val movieStateMachine by instance<MovieStateMachine>()
@@ -44,7 +44,7 @@ class MovieScreenComponent(
         }
     }
 
-    override fun movieDetail(movie: Movie) {
+    override fun movieDetail(movie: TmdbMovie) {
         onMovieDetail(movie)
     }
 

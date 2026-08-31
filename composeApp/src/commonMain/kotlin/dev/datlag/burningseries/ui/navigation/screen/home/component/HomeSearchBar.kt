@@ -243,11 +243,11 @@ internal fun HomeSearchBar(component: HomeComponent, selectedTab: Int) {
                         ) {
                             items(ms.movies, key = { it.id }) { movie ->
                                 ListItem(
-                                    headlineContent = { Text(movie.title ?: "") },
-                                    supportingContent = movie.year?.let { yr -> { Text(yr.toString()) } },
+                                    headlineContent = { Text(movie.displayTitle) },
+                                    supportingContent = movie.displayDate.take(4).takeIf { it.isNotBlank() }?.let { yr -> { Text(yr) } },
                                     modifier = Modifier.fillParentMaxWidth().clickable {
                                         isActive = false
-                                        component.movieDetailByStreamkiste(movie)
+                                        component.movieDetail(movie)
                                     }
                                 )
                             }

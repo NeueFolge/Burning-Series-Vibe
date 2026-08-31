@@ -5,12 +5,10 @@ import com.arkivanov.decompose.ComponentContext
 import dev.datlag.burningseries.BuildKonfig
 import dev.datlag.burningseries.Sekret
 import dev.datlag.burningseries.database.BurningSeries
-import dev.datlag.burningseries.database.common.favoriteMoviesOneShot
 import dev.datlag.burningseries.database.common.isFavoriteMovie
 import dev.datlag.burningseries.database.common.isFavoriteMovieOneShot
 import dev.datlag.burningseries.database.common.setMovieFavorite
 import dev.datlag.burningseries.database.common.unsetMovieFavorite
-import dev.datlag.burningseries.model.Movie
 import dev.datlag.burningseries.model.Series
 import dev.datlag.burningseries.model.TmdbMovie
 import dev.datlag.burningseries.network.MovieStreamStateMachine
@@ -46,14 +44,13 @@ class MovieDetailScreenComponent(
     componentContext: ComponentContext,
     override val di: DI,
     private val tmdbMovie: TmdbMovie?,
-    private val streamkisteMovie: Movie?,
     private val onBack: () -> Unit,
     private val onWatch: (Series, Series.Episode, ImmutableCollection<DirectLink>) -> Unit,
     private val onActivate: (Series, Series.Episode, String) -> Unit,
 ) : MovieDetailComponent, ComponentContext by componentContext {
 
-    override val displayTitle: String = tmdbMovie?.displayTitle?.ifBlank { null } ?: streamkisteMovie?.title ?: ""
-    override val displayYear: Int? = tmdbMovie?.displayDate?.take(4)?.toIntOrNull() ?: streamkisteMovie?.year
+    override val displayTitle: String = tmdbMovie?.displayTitle?.ifBlank { null } ?: ""
+    override val displayYear: Int? = tmdbMovie?.displayDate?.take(4)?.toIntOrNull()
     override val displayOverview: String? = tmdbMovie?.overview?.ifBlank { null }
     override val displayPosterUrl: String? = tmdbMovie?.posterUrl
     override val displayBackdropUrl: String? = tmdbMovie?.backdropUrl
@@ -74,7 +71,7 @@ class MovieDetailScreenComponent(
         Language.English
     )
 
-    private val _selectedSource = MutableStateFlow<String?>(streamkisteMovie?.source)
+    private val _selectedSource = MutableStateFlow<String?>(null)
     override val selectedSource: StateFlow<String?> = _selectedSource.asStateFlow()
 
     private val _selectedLanguage = MutableStateFlow<Language?>(null)
@@ -103,12 +100,7 @@ class MovieDetailScreenComponent(
         initialValue = movieStreamStateMachine.currentState
     )
 
-    private val effectiveTmdbId: Int? = tmdbMovie?.id ?: run {
-        val title = streamkisteMovie?.title ?: return@run null
-        favoriteMoviesOneShot().firstOrNull { it.displayTitle.equals(title, ignoreCase = true) }?.id
-    }
-
-    override val isFavorite: StateFlow<Boolean> = effectiveTmdbId?.let { id ->
+    override val isFavorite: StateFlow<Boolean> = tmdbMovie?.id?.let { id ->
         database.isFavoriteMovie(id, ioDispatcher()).stateIn(
             scope = ioScope(),
             started = SharingStarted.WhileSubscribed(),
@@ -116,24 +108,10 @@ class MovieDetailScreenComponent(
         )
     } ?: MutableStateFlow(false)
 
-    private fun favoriteMoviesOneShot() = database.favoriteMoviesOneShot()
-
     init {
         launchIO {
             val prefLang = settings.language.first()
             _selectedLanguage.value = prefLang ?: Language.German.Default
-
-            val apiKey = runCatching { Sekret.tmdbApiKey(BuildKonfig.packageName) }.getOrNull() ?: ""
-            if (tmdbMovie == null && streamkisteMovie != null) {
-                val title = streamkisteMovie.title
-                if (!title.isNullOrBlank()) {
-                    val locale = _selectedLanguage.value?.toTmdbLocale() ?: "de-DE"
-                    val found = suspendCatching {
-                        TMDB.searchMovies(httpClient, apiKey, title, locale).firstOrNull()
-                    }.getOrNull()
-                    if (found != null) _enrichedTmdb.value = found
-                }
-            }
         }
     }
 
@@ -147,13 +125,10 @@ class MovieDetailScreenComponent(
     override fun play() {
         launchIO {
             val src = _selectedSource.value
-            val title = streamkisteMovie?.title?.ifBlank { null }
-                ?: _enrichedTmdb.value?.displayTitle?.ifBlank { null }
+            val title = _enrichedTmdb.value?.displayTitle?.ifBlank { null }
                 ?: tmdbMovie?.displayTitle?.ifBlank { null }
                 ?: displayTitle
-            if ((src == null || src == streamkisteMovie?.source) && streamkisteMovie != null) {
-                movieStreamStateMachine.dispatch(MovieStreamAction.Load(streamkisteMovie))
-            } else if (src != null) {
+            if (src != null) {
                 movieStreamStateMachine.dispatch(MovieStreamAction.LoadFromSource(title, src))
             } else {
                 movieStreamStateMachine.dispatch(MovieStreamAction.LoadByTitle(title))
@@ -184,7 +159,7 @@ class MovieDetailScreenComponent(
         if (language is Language.German) {
             _isUnavailableInLanguage.value = false
         }
-        val title = tmdbMovie?.displayTitle?.ifBlank { null } ?: streamkisteMovie?.title ?: return
+        val title = tmdbMovie?.displayTitle?.ifBlank { null } ?: return
         launchIO {
             val apiKey = runCatching { Sekret.tmdbApiKey(BuildKonfig.packageName) }.getOrNull() ?: ""
             val locale = language.toTmdbLocale()
@@ -216,18 +191,17 @@ class MovieDetailScreenComponent(
     }
 
     fun watchMovie(streams: ImmutableCollection<DirectLink>) {
-        val movie = streamkisteMovie
         val fakeSeries = Series(
-            title = movie?.title ?: displayTitle,
+            title = displayTitle,
             description = "",
-            href = "movie/${movie?.id ?: displayTitle}",
+            href = "movie/${tmdbMovie?.id ?: displayTitle}",
             seasonTitle = "1",
             selectedLanguage = null
         )
         val fakeEpisode = Series.Episode(
             number = "1",
-            fullTitle = movie?.title ?: displayTitle,
-            href = "movie/${movie?.id ?: displayTitle}/1",
+            fullTitle = displayTitle,
+            href = "movie/${tmdbMovie?.id ?: displayTitle}/1",
             hoster = persistentSetOf()
         )
         launchIO {
@@ -239,18 +213,17 @@ class MovieDetailScreenComponent(
     }
 
     override fun activateMovie(embedUrl: String) {
-        val movie = streamkisteMovie
         val fakeSeries = Series(
-            title = movie?.title ?: displayTitle,
+            title = displayTitle,
             description = "",
-            href = "movie/${movie?.id ?: displayTitle}",
+            href = "movie/${tmdbMovie?.id ?: displayTitle}",
             seasonTitle = "1",
             selectedLanguage = null
         )
         val fakeEpisode = Series.Episode(
             number = "1",
-            fullTitle = movie?.title ?: displayTitle,
-            href = "movie/${movie?.id ?: displayTitle}/1",
+            fullTitle = displayTitle,
+            href = "movie/${tmdbMovie?.id ?: displayTitle}/1",
             hoster = persistentSetOf()
         )
         launchIO {

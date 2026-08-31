@@ -8,13 +8,11 @@ import dev.datlag.tooling.async.suspendCatching
 import io.ktor.client.HttpClient
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MovieStateMachine(
     private val client: HttpClient,
+    private val apiKey: String,
     private val crashlytics: FirebaseFactory.Crashlytics?,
 ) : FlowReduxStateMachine<MovieState, MovieAction>(
     initialState = MovieState.None
@@ -35,14 +33,7 @@ class MovieStateMachine(
                 onEnter { state ->
                     val query = state.snapshot.query
                     val movies = suspendCatching {
-                        coroutineScope {
-                            ALL_MOVIE_SCRAPERS.map { scraper ->
-                                async {
-                                    suspendCatching { scraper.search(client, query) }
-                                        .getOrElse { emptyList() }
-                                }
-                            }.awaitAll()
-                        }.flatten()
+                        TMDB.searchMovies(client, apiKey, query)
                     }.getOrElse { emptyList() }
 
                     state.override {

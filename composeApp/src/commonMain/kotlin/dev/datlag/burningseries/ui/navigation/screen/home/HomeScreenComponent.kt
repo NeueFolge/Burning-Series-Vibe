@@ -30,7 +30,6 @@ import dev.datlag.burningseries.network.SearchStateMachine
 import dev.datlag.burningseries.network.MovieStateMachine
 import dev.datlag.burningseries.network.TmdbMovieHomeStateMachine
 import dev.datlag.burningseries.network.TmdbSeriesHomeStateMachine
-import dev.datlag.burningseries.model.Movie
 import dev.datlag.burningseries.network.common.dispatchIgnoreCollect
 import dev.datlag.burningseries.network.state.EpisodeAction
 import dev.datlag.burningseries.network.state.HomeState
@@ -82,7 +81,6 @@ class HomeScreenComponent(
     private val onWatch: (Series, Series.Episode, ImmutableCollection<DirectLink>) -> Unit,
     private val onMovies: () -> Unit = {},
     private val onMovieDetail: (TmdbMovie) -> Unit = {},
-    private val onStreamkisteMovieDetail: (Movie) -> Unit = {}
 ): HomeComponent, ComponentContext by componentContext {
 
     private val homeStateMachine by instance<HomeStateMachine>()
@@ -335,10 +333,6 @@ class HomeScreenComponent(
 
             if (match != null) withMainContext { onMedium(match, language.value) }
         }
-    }
-
-    override fun movieDetailByStreamkiste(movie: Movie) {
-        onStreamkisteMovieDetail(movie)
     }
 
     override fun retryMovieHome() {

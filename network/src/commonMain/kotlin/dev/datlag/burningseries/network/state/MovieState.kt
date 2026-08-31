@@ -1,6 +1,6 @@
 package dev.datlag.burningseries.network.state
 
-import dev.datlag.burningseries.model.Movie
+import dev.datlag.burningseries.model.TmdbMovie
 import kotlinx.collections.immutable.ImmutableList
 
 sealed interface MovieState {
@@ -16,7 +16,7 @@ sealed interface MovieState {
 
     data class Success(
         val query: String,
-        val movies: ImmutableList<Movie>
+        val movies: ImmutableList<TmdbMovie>
     ) : PostLoading
 
     data class Failure(

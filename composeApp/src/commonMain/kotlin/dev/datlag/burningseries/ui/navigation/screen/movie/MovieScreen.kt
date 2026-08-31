@@ -1,16 +1,17 @@
 package dev.datlag.burningseries.ui.navigation.screen.movie
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Movie
@@ -18,10 +19,8 @@ import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -36,6 +35,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.datlag.burningseries.network.state.MovieState
+import dev.datlag.burningseries.ui.custom.MediaSize
+import dev.datlag.burningseries.ui.navigation.screen.component.HomeCard
 import dev.datlag.tooling.decompose.lifecycle.collectAsStateWithLifecycle
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -126,28 +127,19 @@ fun MovieScreen(component: MovieComponent) {
                                 style = MaterialTheme.typography.bodyMedium
                             )
                         } else {
-                            LazyColumn(
+                            LazyVerticalGrid(
+                                columns = GridCells.Adaptive(minSize = MediaSize.posterWidth),
                                 modifier = Modifier.fillMaxSize(),
-                                contentPadding = PaddingValues(bottom = 16.dp)
+                                contentPadding = PaddingValues(12.dp),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                verticalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
-                                items(state.movies, key = { "${it.source}_${it.id}" }) { movie ->
-                                    ListItem(
-                                        headlineContent = {
-                                            Text(movie.title ?: movie.id)
-                                        },
-                                        supportingContent = {
-                                            Text(
-                                                text = listOfNotNull(
-                                                    movie.year?.toString(),
-                                                    movie.source
-                                                ).joinToString(" · ")
-                                            )
-                                        },
-                                        modifier = Modifier.clickable {
-                                            component.movieDetail(movie)
-                                        }
+                                items(state.movies, key = { it.id }) { movie ->
+                                    HomeCard(
+                                        movie = movie,
+                                        modifier = Modifier.fillMaxWidth().aspectRatio(2f / 3f),
+                                        onClick = { component.movieDetail(it) }
                                     )
-                                    HorizontalDivider()
                                 }
                             }
                         }

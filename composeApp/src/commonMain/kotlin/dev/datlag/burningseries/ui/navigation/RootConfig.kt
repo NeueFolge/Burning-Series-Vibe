@@ -1,6 +1,5 @@
 package dev.datlag.burningseries.ui.navigation
 
-import dev.datlag.burningseries.model.Movie as StreamkisteMovie
 import dev.datlag.burningseries.model.SearchItem
 import dev.datlag.burningseries.model.Series
 import dev.datlag.burningseries.model.SeriesData
@@ -47,7 +46,6 @@ sealed class RootConfig {
 
     @Serializable
     data class MovieDetail(
-        val tmdbMovie: TmdbMovie? = null,
-        val streamkisteMovie: StreamkisteMovie? = null
+        val tmdbMovie: TmdbMovie? = null
     ) : RootConfig()
 }

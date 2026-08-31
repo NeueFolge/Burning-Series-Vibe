@@ -8,7 +8,6 @@ import dev.datlag.burningseries.database.ExtendedSeries
 import dev.datlag.burningseries.github.model.UserAndRelease
 import dev.datlag.burningseries.model.Series
 import dev.datlag.burningseries.model.SeriesData
-import dev.datlag.burningseries.model.Movie
 import dev.datlag.burningseries.network.state.EpisodeState
 import dev.datlag.burningseries.network.state.HomeState
 import dev.datlag.burningseries.network.state.MovieState
@@ -60,7 +59,6 @@ interface HomeComponent : K2KastComponent {
     fun movies()
     fun movieDetail(movie: TmdbMovie)
     fun seriesDetailByTmdb(tmdb: TmdbMovie)
-    fun movieDetailByStreamkiste(movie: Movie)
     fun retryMovieHome()
     fun retrySeriesHome()
     fun searchMovies(query: String)
