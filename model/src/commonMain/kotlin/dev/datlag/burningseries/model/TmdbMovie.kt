@@ -36,3 +36,11 @@ data class TmdbPage(
     @SerialName("page") val page: Int = 1,
     @SerialName("total_pages") val totalPages: Int = 1
 )
+
+@Serializable
+data class TmdbEpisodeStill(
+    @SerialName("still_path") val stillPath: String? = null
+) {
+    @Transient
+    val stillUrl: String? = stillPath?.let { "https://image.tmdb.org/t/p/w300$it" }
+}

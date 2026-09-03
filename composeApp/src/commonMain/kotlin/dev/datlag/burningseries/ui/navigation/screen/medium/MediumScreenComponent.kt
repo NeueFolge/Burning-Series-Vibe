@@ -13,7 +13,9 @@ import com.arkivanov.decompose.router.slot.childSlot
 import com.arkivanov.decompose.router.slot.dismiss
 import com.arkivanov.decompose.value.Value
 import dev.chrisbanes.haze.HazeState
+import dev.datlag.burningseries.BuildKonfig
 import dev.datlag.burningseries.LocalHaze
+import dev.datlag.burningseries.Sekret
 import dev.datlag.burningseries.database.BurningSeries
 import dev.datlag.burningseries.database.CombinedEpisode
 import dev.datlag.burningseries.database.common.activatedHosterUrls
@@ -33,6 +35,7 @@ import dev.datlag.burningseries.model.Series
 import dev.datlag.burningseries.model.SeriesData
 import dev.datlag.burningseries.network.EpisodeStateMachine
 import dev.datlag.burningseries.network.SeriesStateMachine
+import dev.datlag.burningseries.network.TMDB
 import dev.datlag.burningseries.network.common.dispatchIgnoreCollect
 import dev.datlag.burningseries.network.state.EpisodeAction
 import dev.datlag.burningseries.network.state.EpisodeState
@@ -44,6 +47,7 @@ import dev.datlag.burningseries.ui.navigation.DialogComponent
 import dev.datlag.burningseries.ui.navigation.screen.medium.dialog.activate.ActivateDialogComponent
 import dev.datlag.burningseries.ui.navigation.screen.medium.dialog.sponsor.SponsorDialogComponent
 import dev.datlag.burningseries.model.DirectLink
+import dev.datlag.tooling.async.suspendCatching
 import dev.datlag.tooling.compose.ioDispatcher
 import dev.datlag.tooling.compose.launchIO
 import dev.datlag.tooling.compose.withIOContext
@@ -51,15 +55,21 @@ import dev.datlag.tooling.compose.withMainContext
 import dev.datlag.tooling.decompose.ioScope
 import dev.datlag.tooling.safeCast
 import io.github.aakira.napier.Napier
+import io.ktor.client.HttpClient
 import kotlinx.collections.immutable.ImmutableCollection
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableSet
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flowOn
@@ -214,6 +224,12 @@ class MediumScreenComponent(
 
     private val userHelper by instance<UserHelper>()
 
+    private val httpClient by instance<HttpClient>()
+    private val tmdbApiKey = runCatching { Sekret.tmdbApiKey(BuildKonfig.packageName) }.getOrNull() ?: ""
+
+    private val _episodeStills = MutableStateFlow<Map<String, String?>>(emptyMap())
+    override val episodeStills: StateFlow<Map<String, String?>> = _episodeStills.asStateFlow()
+
     override val focus: MediumComponent.Focus = MediumComponent.Focus.create()
 
     init {
@@ -228,6 +244,35 @@ class MediumScreenComponent(
         // singleton and its last state would otherwise trigger unintended activation/watch calls
         // the moment this screen's seriesState first becomes Success.
         launchIO { episodeStateMachine.dispatchIgnoreCollect(EpisodeAction.Clear) }
+        launchIO { episodes.collectLatest { fetchEpisodeStills(it) } }
+    }
+
+    private suspend fun fetchEpisodeStills(list: Collection<Series.Episode>) {
+        val season = seriesData.season
+        if (season == null || list.isEmpty()) {
+            _episodeStills.value = emptyMap()
+            return
+        }
+
+        val locale = initialLanguage?.toTmdbLocale() ?: "de-DE"
+        val tvId = suspendCatching {
+            TMDB.resolveTvId(httpClient, tmdbApiKey, seriesData.mainTitle, locale)
+        }.getOrNull()
+        if (tvId == null) {
+            _episodeStills.value = emptyMap()
+            return
+        }
+
+        _episodeStills.value = coroutineScope {
+            list.mapNotNull { episode -> episode.convertedNumber?.let { episode.href to it } }
+                .map { (href, number) ->
+                    async {
+                        href to suspendCatching {
+                            TMDB.tvEpisodeStill(httpClient, tmdbApiKey, tvId, season, number, locale)
+                        }.getOrNull()
+                    }
+                }.awaitAll().toMap()
+        }
     }
 
     @Composable

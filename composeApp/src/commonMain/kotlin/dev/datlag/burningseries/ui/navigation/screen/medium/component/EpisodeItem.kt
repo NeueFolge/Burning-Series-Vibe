@@ -33,9 +33,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
 import com.materialkolor.ktx.darken
 import com.materialkolor.ktx.lighten
 import com.vanniktech.blurhash.BlurHash
@@ -56,6 +58,8 @@ import kotlin.math.roundToInt
 @Composable
 internal fun EpisodeItem(
     item: CombinedEpisode,
+    coverHref: String?,
+    stillHref: String?,
     isLoading: Boolean,
     modifier: Modifier = Modifier,
     onClick: (CombinedEpisode) -> Unit,
@@ -109,6 +113,13 @@ internal fun EpisodeItem(
                     LocalContentColor.current.lighten(5F)
                 }
                 Box(modifier = Modifier.fillMaxSize().background(background))
+
+                AsyncImage(
+                    model = stillHref ?: coverHref,
+                    modifier = Modifier.matchParentSize(),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop
+                )
 
                 val imageBitmap = remember(item.blurHash) {
                     BlurHash.decode(

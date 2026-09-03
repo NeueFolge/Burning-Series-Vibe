@@ -161,6 +161,7 @@ fun MediumScreen(component: MediumComponent, updater: SchemeTheme.Updater?) {
         val isAndroidPhone = Platform.isAndroidJvm && !Platform.rememberIsTv()
         val isAniFlowInstalled = AniFlow.isInstalled()
         val episodes by component.combinedEpisodes.collectAsStateWithLifecycle(persistentListOf())
+        val episodeStills by component.episodeStills.collectAsStateWithLifecycle(emptyMap())
 
         LazyColumn(
             modifier = Modifier.fillMaxSize().haze(LocalHaze.current),
@@ -210,6 +211,8 @@ fun MediumScreen(component: MediumComponent, updater: SchemeTheme.Updater?) {
             items(episodes.toImmutableList(), key = { it.href }) {
                 EpisodeItem(
                     item = it,
+                    stillHref = episodeStills[it.href],
+                    coverHref = (seriesState as? SeriesState.Success)?.series?.coverHref,
                     isLoading = it.isSame(loadingEpisode),
                     modifier = Modifier.fillParentMaxWidth(),
                     onClick = component::episode,

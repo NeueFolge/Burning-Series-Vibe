@@ -1,5 +1,6 @@
 package dev.datlag.burningseries.network
 
+import dev.datlag.burningseries.model.TmdbEpisodeStill
 import dev.datlag.burningseries.model.TmdbMovie
 import dev.datlag.burningseries.model.TmdbPage
 import io.ktor.client.HttpClient
@@ -51,5 +52,35 @@ data object TMDB {
             parameter("query", query)
         }.bodyAsText()
         return json.decodeFromString<TmdbPage>(text).results
+    }
+
+    suspend fun searchSeries(client: HttpClient, apiKey: String, query: String, language: String = "de-DE"): List<TmdbMovie> {
+        val text = client.get("$BASE_URL/search/tv") {
+            parameter("api_key", apiKey)
+            parameter("language", language)
+            parameter("query", query)
+        }.bodyAsText()
+        return json.decodeFromString<TmdbPage>(text).results
+    }
+
+    // ponytail: plain MutableMap, not thread-safe under concurrent series-detail screens; upgrade to Mutex-guarded map only if that's ever observed
+    private val tvIdCache = mutableMapOf<String, Int?>()
+
+    suspend fun resolveTvId(client: HttpClient, apiKey: String, title: String, language: String = "de-DE"): Int? {
+        val key = "$title|$language"
+        if (tvIdCache.containsKey(key)) {
+            return tvIdCache[key]
+        }
+        val id = searchSeries(client, apiKey, title, language).firstOrNull()?.id
+        tvIdCache[key] = id
+        return id
+    }
+
+    suspend fun tvEpisodeStill(client: HttpClient, apiKey: String, tvId: Int, season: Int, episode: Int, language: String = "de-DE"): String? {
+        val text = client.get("$BASE_URL/tv/$tvId/season/$season/episode/$episode") {
+            parameter("api_key", apiKey)
+            parameter("language", language)
+        }.bodyAsText()
+        return json.decodeFromString<TmdbEpisodeStill>(text).stillUrl
     }
 }

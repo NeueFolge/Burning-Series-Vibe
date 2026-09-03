@@ -45,6 +45,7 @@ interface MediumComponent : Component {
     val seriesIsAnime: Flow<Boolean>
     val combinedEpisodes: Flow<ImmutableCollection<CombinedEpisode>>
     val nextCombinedEpisode: Flow<CombinedEpisode?>
+    val episodeStills: StateFlow<Map<String, String?>>
 
     val episodeState: StateFlow<EpisodeState>
 
