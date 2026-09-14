@@ -2,12 +2,15 @@ package dev.datlag.burningseries.network
 
 import com.freeletics.flowredux.dsl.FlowReduxStateMachine
 import dev.datlag.burningseries.firebase.FirebaseFactory
+import dev.datlag.burningseries.model.SearchItem
+import dev.datlag.burningseries.model.TmdbMovie
 import dev.datlag.burningseries.model.algorithm.JaroWinkler
 import dev.datlag.burningseries.network.state.SearchAction
 import dev.datlag.burningseries.network.state.SearchState
 import dev.datlag.tooling.async.suspendCatching
 import dev.datlag.tooling.safeSubSet
 import io.ktor.client.HttpClient
+import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toImmutableSet
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -18,6 +21,7 @@ import kotlinx.coroutines.coroutineScope
 @OptIn(ExperimentalCoroutinesApi::class)
 class SearchStateMachine(
     private val client: HttpClient,
+    private val apiKey: String,
     private val crashlytics: FirebaseFactory.Crashlytics?
 ) : FlowReduxStateMachine<SearchState, SearchAction>(
     initialState = currentState
@@ -61,7 +65,14 @@ class SearchStateMachine(
                     val search = if (action.query.isNullOrBlank()) {
                         state.snapshot.allItems
                     } else {
-                        coroutineScope {
+                        val tmdbMatches = suspendCatching {
+                            TMDB.searchSeries(client, apiKey, action.query)
+                        }.getOrElse { emptyList() }
+                            .mapNotNull { matchTmdbTitle(state.snapshot.allItems, it) }
+                            .distinct()
+                            .toImmutableSet()
+
+                        if (tmdbMatches.isNotEmpty()) tmdbMatches else coroutineScope {
                             state.snapshot.allItems.map {
                                 async {
                                     when {
@@ -101,5 +112,13 @@ class SearchStateMachine(
             private set(value) {
                 StateSaver.searchState = value
             }
+
+        private fun matchTmdbTitle(items: ImmutableSet<SearchItem>, tmdb: TmdbMovie): SearchItem? {
+            val t = tmdb.displayTitle.trim().lowercase()
+            return items.find { it.title.trim().lowercase() == t }
+                ?: items.find { item -> item.allTitles.any { it.lowercase().trim() == t } }
+                ?: items.find { item -> t.contains(item.title.trim().lowercase()) }
+                ?: items.find { item -> item.title.trim().lowercase().contains(t) }
+        }
     }
 }

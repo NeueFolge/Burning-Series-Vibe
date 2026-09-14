@@ -88,6 +88,7 @@ data object NetworkModule {
         bindProvider<SearchStateMachine> {
             SearchStateMachine(
                 client = instance(),
+                apiKey = runCatching { Sekret.tmdbApiKey(BuildKonfig.packageName) }.getOrNull() ?: "",
                 crashlytics = nullableFirebaseInstance()?.crashlytics
             )
         }
