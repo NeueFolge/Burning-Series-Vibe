@@ -7,8 +7,6 @@
     <string name="select_default_language_text">Diese Sprache wird bei Serien bevorzugt.</string>
     <string name="english">Englisch</string>
     <string name="german">Deutsch</string>
-    <string name="german_subtitle">Deutsch Untertitel</string>
-    <string name="english_subtitle">Englisch Untertitel</string>
     <string name="welcome_to">Willkommen bei</string>
     <string name="lets_go">Los gehts</string>
     <string name="aniflow">Mimasu</string>

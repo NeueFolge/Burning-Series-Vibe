@@ -157,9 +157,7 @@ fun MovieDetailScreen(component: MovieDetailScreenComponent) {
                                 Text(
                                     text = when (lang) {
                                         is Language.German.Default -> "Deutsch"
-                                        is Language.German.Subtitle -> "Deutsch (UT)"
                                         is Language.English -> "English"
-                                        is Language.JapaneseSubtitle -> "日本語"
                                     }
                                 )
                             }

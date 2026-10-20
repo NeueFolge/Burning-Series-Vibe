@@ -42,7 +42,7 @@ import org.kodein.di.DI
 import org.kodein.di.bindEagerSingleton
 import org.kodein.di.bindSingleton
 import org.kodein.di.instance
-import org.publicvalue.multiplatform.oidc.appsupport.CodeAuthFlowFactory
+import org.publicvalue.multiplatform.oidc.flows.CodeAuthFlowFactory
 import org.publicvalue.multiplatform.oidc.appsupport.JvmCodeAuthFlowFactory
 import java.net.InetAddress
 import java.util.concurrent.TimeUnit

@@ -1,17 +1,14 @@
 package dev.datlag.burningseries.ui.navigation.screen.welcome
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DoubleArrow
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
@@ -22,8 +19,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -33,7 +28,6 @@ import dev.datlag.burningseries.composeapp.generated.resources.Res
 import dev.datlag.burningseries.composeapp.generated.resources.app_name
 import dev.datlag.burningseries.composeapp.generated.resources.lets_go
 import dev.datlag.burningseries.composeapp.generated.resources.welcome_to
-import dev.datlag.burningseries.other.AniFlow
 import dev.datlag.burningseries.settings.model.Language
 import dev.datlag.burningseries.ui.custom.AndroidFixWindowSize
 import dev.datlag.burningseries.ui.custom.MediaShape
@@ -43,7 +37,6 @@ import dev.datlag.burningseries.ui.navigation.screen.welcome.component.WideScree
 import dev.datlag.tooling.Platform
 import dev.datlag.tooling.compose.platform.colorScheme
 import dev.datlag.tooling.compose.platform.typography
-import dev.icerock.moko.resources.compose.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
@@ -113,27 +106,6 @@ private fun LazyListScope.content(
             selected = selectedLanguage,
             onSelect = onSelect
         )
-    }
-    if (selectedLanguage == Language.JapaneseSubtitle) {
-        item {
-            val uriHandler = LocalUriHandler.current
-
-            OutlinedButton(
-                modifier = Modifier.fillParentMaxWidth(0.7F),
-                shape = MediaShape.pill,
-                onClick = {
-                    uriHandler.openUri(AniFlow.googlePlay)
-                }
-            ) {
-                Image(
-                    modifier = Modifier.size(ButtonDefaults.IconSize).clip(CircleShape),
-                    painter = painterResource(AniFlow.icon),
-                    contentDescription = null
-                )
-                Spacer(modifier = Modifier.size(ButtonDefaults.IconSpacing))
-                Text(stringResource(AniFlow.title))
-            }
-        }
     }
     item {
         Button(
