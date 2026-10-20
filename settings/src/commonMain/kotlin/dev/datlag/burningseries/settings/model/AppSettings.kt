@@ -2,6 +2,7 @@ package dev.datlag.burningseries.settings.model
 
 import androidx.datastore.core.okio.OkioSerializer
 import dev.datlag.tooling.async.suspendCatching
+import io.github.aakira.napier.Napier
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromByteArray
@@ -23,24 +24,23 @@ data class AppSettings(
             language = null,
         )
 
-        private val protobuf = ProtoBuf {
-            encodeDefaults = true
-        }
+        private val protobuf = ProtoBuf.Default
 
         override suspend fun readFrom(source: BufferedSource): AppSettings {
             return suspendCatching {
                 protobuf.decodeFromByteArray<AppSettings>(source.readByteArray())
+            }.onFailure {
+                Napier.e("Failed to decode AppSettings, falling back to defaults", it)
             }.getOrNull() ?: defaultValue
         }
 
         override suspend fun writeTo(t: AppSettings, sink: BufferedSink) {
-            val newSink = suspendCatching {
-                sink.write(protobuf.encodeToByteArray(t))
-            }.getOrNull() ?: sink
-
             suspendCatching {
-                newSink.emit()
-            }.getOrNull()
+                sink.write(protobuf.encodeToByteArray(t))
+                sink.emit()
+            }.onFailure {
+                Napier.e("Failed to persist AppSettings", it)
+            }
         }
     }
 }

@@ -23,6 +23,7 @@ kotlin {
             implementation(libs.tooling)
             implementation(libs.datetime)
             implementation(libs.oidc.tokenstore)
+            implementation(libs.napier)
         }
     }
 }
