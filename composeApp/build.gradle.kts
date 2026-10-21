@@ -141,6 +141,7 @@ kotlin {
                 implementation(libs.android)
                 implementation(libs.activity)
                 implementation(libs.activity.compose)
+                implementation(libs.appcompat)
                 implementation(libs.multidex)
                 implementation(libs.androidx.window)
                 implementation(libs.ackpine)

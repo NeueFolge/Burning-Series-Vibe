@@ -2,6 +2,7 @@ package dev.datlag.burningseries.ui.navigation.screen.welcome
 
 import androidx.compose.runtime.Composable
 import com.arkivanov.decompose.ComponentContext
+import dev.datlag.burningseries.other.applyAppLocale
 import dev.datlag.burningseries.settings.Settings
 import dev.datlag.burningseries.settings.model.Language
 import dev.datlag.tooling.compose.withMainContext
@@ -27,6 +28,7 @@ class WelcomeScreenComponent(
         launchIO {
             settings.setLanguage(language)
             withMainContext {
+                applyAppLocale(language)
                 onHome()
             }
         }

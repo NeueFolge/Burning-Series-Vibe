@@ -51,6 +51,11 @@ sealed interface Language : Comparable<Language> {
         is German -> "de-DE"
     }
 
+    fun toLocaleTag(): String = when (this) {
+        is English -> "en"
+        is German -> "de"
+    }
+
     companion object LanguageSerializer : KSerializer<Language?> {
         val all: ImmutableSet<Language> = persistentSetOf(
             German.Default,

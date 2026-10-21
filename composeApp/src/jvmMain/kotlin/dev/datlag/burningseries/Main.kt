@@ -35,6 +35,7 @@ import dev.datlag.burningseries.firebase.FirebaseFactory
 import dev.datlag.burningseries.firebase.initializePlatform
 import dev.datlag.burningseries.module.NetworkModule
 import dev.datlag.burningseries.other.StateSaver
+import dev.datlag.burningseries.other.applyAppLocale
 import dev.datlag.burningseries.settings.Settings
 import dev.datlag.burningseries.ui.navigation.RootComponent
 import dev.datlag.kast.Kast
@@ -49,6 +50,7 @@ import dev.datlag.tooling.systemProperty
 import dev.icerock.moko.resources.compose.painterResource
 import io.github.aakira.napier.DebugAntilog
 import io.github.aakira.napier.Napier
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.compose.resources.getString
 import org.kodein.di.DI
@@ -72,6 +74,8 @@ fun main(vararg args: String) {
         import(NetworkModule.di)
     }
     val firebase = di.nullableFirebaseInstance()?.auth
+    val appSettings by di.instance<Settings.PlatformAppSettings>()
+    applyAppLocale(runBlocking { appSettings.language.firstOrNull() })
 
     Runtime.getRuntime().addShutdownHook(Thread {
         Kast.dispose()

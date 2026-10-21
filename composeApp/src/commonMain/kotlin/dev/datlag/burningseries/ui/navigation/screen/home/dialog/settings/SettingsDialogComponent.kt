@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import com.arkivanov.decompose.ComponentContext
 import dev.datlag.burningseries.github.model.UserAndRelease
 import dev.datlag.burningseries.other.UserHelper
+import dev.datlag.burningseries.other.applyAppLocale
 import dev.datlag.burningseries.settings.Settings
 import dev.datlag.burningseries.settings.model.Language
 import dev.datlag.tooling.compose.ioDispatcher
@@ -43,6 +44,9 @@ class SettingsDialogComponent(
     override fun setLanguage(language: Language) {
         launchIO {
             settings.setLanguage(language)
+            withMainContext {
+                applyAppLocale(language)
+            }
         }
     }
 
