@@ -66,7 +66,7 @@ data class Series(
             it.value.equals(language, true)
         } ?: languages.firstOrNull {
             it.value.equals(selectedLanguage, true)
-        }
+        } ?: languages.firstOrNull()
     }
 
     @Serializable

@@ -1,5 +1,6 @@
 package dev.datlag.burningseries.ui.navigation.screen.movie.detail
 
+import dev.datlag.burningseries.model.DirectLink
 import dev.datlag.burningseries.model.TmdbMovie
 import dev.datlag.burningseries.network.state.MovieStreamState
 import dev.datlag.burningseries.settings.model.Language
@@ -25,5 +26,6 @@ interface MovieDetailComponent : Component {
     fun back()
     fun toggleFavorite()
     fun selectLanguage(language: Language)
+    fun playStream(stream: DirectLink)
     fun activateMovie(embedUrl: String)
 }

@@ -89,16 +89,6 @@ class MovieDetailScreenComponent(
         )
     } ?: MutableStateFlow(false)
 
-    init {
-        launchIO {
-            movieStreamState.collect { state ->
-                if (state is MovieStreamState.Success && state.streams.isNotEmpty()) {
-                    watchMovie(state.streams.map { it.link }.toImmutableSet())
-                }
-            }
-        }
-    }
-
     @Composable
     override fun render() {
         onRender {
@@ -174,6 +164,10 @@ class MovieDetailScreenComponent(
         href = "movie/${tmdbMovie?.id ?: displayTitle}/1",
         hoster = persistentSetOf()
     )
+
+    override fun playStream(stream: DirectLink) {
+        watchMovie(persistentSetOf(stream))
+    }
 
     fun watchMovie(streams: ImmutableCollection<DirectLink>) {
         launchIO {

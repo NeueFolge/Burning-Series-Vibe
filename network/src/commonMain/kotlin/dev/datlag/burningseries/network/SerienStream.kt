@@ -144,7 +144,32 @@ data object SerienStream {
         )
     }
 
+    data class LanguageHoster(
+        val languageValue: String,
+        val url: String
+    )
+
+    internal suspend fun hosters(client: HttpClient, episodeHref: String): List<LanguageHoster> {
+        val doc = document(client, "/$episodeHref") ?: return emptyList()
+
+        return doc.select("button.link-box[data-play-url]").mapNotNull { button ->
+            val flagKey = button.selectFirst("use")?.attr("href")?.substringAfter("#icon-flag-", "")?.ifBlank { null }
+                ?: return@mapNotNull null
+            val languageValue = langMap[flagKey]?.first ?: return@mapNotNull null
+            val play = button.attr("data-play-url").ifBlank { null } ?: return@mapNotNull null
+            LanguageHoster(
+                languageValue = languageValue,
+                url = if (play.startsWith("http")) play else url(play)
+            )
+        }.distinctBy { it.url }
+    }
+
     internal suspend fun streams(client: HttpClient, episodeHref: String): List<String> {
+        val hosters = hosters(client, episodeHref)
+        if (hosters.isNotEmpty()) {
+            return hosters.map { it.url }
+        }
+
         val doc = document(client, "/$episodeHref") ?: return emptyList()
 
         // The provider list is in static HTML under hosterSiteVideo — no JS needed.

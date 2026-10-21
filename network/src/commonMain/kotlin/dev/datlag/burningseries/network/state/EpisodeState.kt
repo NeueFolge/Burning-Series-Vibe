@@ -14,7 +14,7 @@ sealed interface EpisodeState {
         val episode: Series.Episode
     }
 
-    data class Loading(override val episode: Series.Episode) : EpisodeHolder
+    data class Loading(override val episode: Series.Episode, val languageValue: String? = null) : EpisodeHolder
 
     data class SuccessHoster(
         override val episode: Series.Episode,
@@ -28,7 +28,8 @@ sealed interface EpisodeState {
 
     data class ErrorHoster(
         internal val throwable: Throwable?,
-        override val episode: Series.Episode
+        override val episode: Series.Episode,
+        val languageValue: String? = null
     ) : EpisodeHolder
 
     data class ErrorStream(
@@ -39,8 +40,8 @@ sealed interface EpisodeState {
 
 sealed interface EpisodeAction {
     data object Clear : EpisodeAction
-    data class Load(val episode: Series.Episode) : EpisodeAction
-    data class LoadNonSuccess(val episode: Series.Episode) : EpisodeAction
+    data class Load(val episode: Series.Episode, val languageValue: String? = null) : EpisodeAction
+    data class LoadNonSuccess(val episode: Series.Episode, val languageValue: String? = null) : EpisodeAction
     data class LoadFromHosterUrls(
         val episode: Series.Episode,
         val hosterUrls: ImmutableCollection<String>

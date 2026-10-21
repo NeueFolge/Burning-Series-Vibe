@@ -29,6 +29,15 @@ class EpisodeStateMachine(
         return resolveStreamUrls(url, client, streamClient)
     }
 
+    private suspend fun selectLanguageUrls(episodeHref: String, languageValue: String?): List<String> {
+        val hosters = SerienStream.hosters(client, episodeHref)
+        if (hosters.isEmpty()) return SerienStream.streams(client, episodeHref)
+
+        val preferred = hosters.filter { it.languageValue.equals(languageValue, ignoreCase = true) }
+        val chosen = preferred.ifEmpty { hosters.filter { it.languageValue == hosters.first().languageValue } }
+        return chosen.map { it.url }
+    }
+
     init {
         spec {
             inState<EpisodeState> {
@@ -38,13 +47,13 @@ class EpisodeStateMachine(
                     }
                 }
                 on<EpisodeAction.Load> { action, state ->
-                    state.override { EpisodeState.Loading(action.episode) }
+                    state.override { EpisodeState.Loading(action.episode, action.languageValue) }
                 }
                 on<EpisodeAction.LoadNonSuccess> { action, state ->
                     if (state.snapshot is EpisodeState.SuccessStream) {
                         state.noChange()
                     } else {
-                        state.override { EpisodeState.Loading(action.episode) }
+                        state.override { EpisodeState.Loading(action.episode, action.languageValue) }
                     }
                 }
                 on<EpisodeAction.LoadFromHosterUrls> { action, state ->
@@ -82,7 +91,7 @@ class EpisodeStateMachine(
                     val ssHrefs = hosterHrefs.filter { it.contains("staffel-") && it.contains("episode-") }
                     if (ssHrefs.isNotEmpty()) {
                         val redirectUrls = suspendCatching {
-                            ssHrefs.flatMap { SerienStream.streams(client, it) }
+                            ssHrefs.flatMap { href -> selectLanguageUrls(href, state.snapshot.languageValue) }
                         }.getOrElse { emptyList() }
                         if (redirectUrls.isNotEmpty()) {
                             val streams = suspendCatching {
@@ -105,7 +114,8 @@ class EpisodeStateMachine(
                     state.override {
                         EpisodeState.ErrorHoster(
                             throwable = firebaseResult.exceptionOrNull(),
-                            episode = state.snapshot.episode
+                            episode = state.snapshot.episode,
+                            languageValue = state.snapshot.languageValue
                         )
                     }
                 }
@@ -147,7 +157,7 @@ class EpisodeStateMachine(
                     if (ssHrefs.isEmpty()) return@onEnter state.noChange()
 
                     val redirectUrls = suspendCatching {
-                        ssHrefs.flatMap { SerienStream.streams(client, it) }
+                        ssHrefs.flatMap { href -> selectLanguageUrls(href, state.snapshot.languageValue) }
                     }.getOrElse { emptyList() }
 
                     if (redirectUrls.isEmpty()) return@onEnter state.noChange()

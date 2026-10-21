@@ -306,7 +306,8 @@ class MediumScreenComponent(
             if (device != null) {
                 K2Kast.watch(episode, device)
             } else {
-                episodeStateMachine.dispatchIgnoreCollect(EpisodeAction.Load(episode))
+                val languageValue = successState.firstOrNull()?.series?.currentLanguage?.value
+                episodeStateMachine.dispatchIgnoreCollect(EpisodeAction.Load(episode, languageValue))
             }
         }
     }
