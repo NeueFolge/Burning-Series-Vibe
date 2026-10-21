@@ -38,6 +38,16 @@ import dev.datlag.burningseries.network.state.MovieState
 import dev.datlag.burningseries.ui.custom.MediaSize
 import dev.datlag.burningseries.ui.navigation.screen.component.HomeCard
 import dev.datlag.tooling.decompose.lifecycle.collectAsStateWithLifecycle
+import dev.datlag.burningseries.composeapp.generated.resources.Res
+import dev.datlag.burningseries.composeapp.generated.resources.back
+import dev.datlag.burningseries.composeapp.generated.resources.movies
+import dev.datlag.burningseries.composeapp.generated.resources.search
+import dev.datlag.burningseries.composeapp.generated.resources.retry
+import dev.datlag.burningseries.composeapp.generated.resources.search_movies_placeholder
+import dev.datlag.burningseries.composeapp.generated.resources.enter_movie_title
+import dev.datlag.burningseries.composeapp.generated.resources.no_movies_found
+import dev.datlag.burningseries.composeapp.generated.resources.movies_error
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -49,12 +59,12 @@ fun MovieScreen(component: MovieComponent) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Filme") },
+                title = { Text(stringResource(Res.string.movies)) },
                 navigationIcon = {
                     IconButton(onClick = component::back) {
                         Icon(
                             imageVector = Icons.Rounded.ArrowBack,
-                            contentDescription = "Zurück"
+                            contentDescription = stringResource(Res.string.back)
                         )
                     }
                 }
@@ -77,7 +87,7 @@ fun MovieScreen(component: MovieComponent) {
                     value = query,
                     onValueChange = { query = it },
                     modifier = Modifier.weight(1f),
-                    placeholder = { Text("Film suchen...") },
+                    placeholder = { Text(stringResource(Res.string.search_movies_placeholder)) },
                     singleLine = true
                 )
                 IconButton(
@@ -89,7 +99,7 @@ fun MovieScreen(component: MovieComponent) {
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Search,
-                        contentDescription = "Suchen"
+                        contentDescription = stringResource(Res.string.search)
                     )
                 }
             }
@@ -108,7 +118,7 @@ fun MovieScreen(component: MovieComponent) {
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
-                                text = "Film-Titel eingeben und suchen",
+                                text = stringResource(Res.string.enter_movie_title),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -122,7 +132,7 @@ fun MovieScreen(component: MovieComponent) {
                     is MovieState.Success -> {
                         if (state.movies.isEmpty()) {
                             Text(
-                                text = "Keine Filme gefunden",
+                                text = stringResource(Res.string.no_movies_found),
                                 modifier = Modifier.align(Alignment.Center),
                                 style = MaterialTheme.typography.bodyMedium
                             )
@@ -150,13 +160,13 @@ fun MovieScreen(component: MovieComponent) {
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text("Fehler beim Laden der Filme")
+                            Text(stringResource(Res.string.movies_error))
                             IconButton(
                                 onClick = { component.search(state.query) }
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.Refresh,
-                                    contentDescription = "Wiederholen"
+                                    contentDescription = stringResource(Res.string.retry)
                                 )
                             }
                         }

@@ -23,7 +23,12 @@ import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.haze
 import dev.datlag.burningseries.LocalHaze
 import dev.datlag.burningseries.composeapp.generated.resources.Res
+import dev.datlag.burningseries.composeapp.generated.resources.all_time_favorites
 import dev.datlag.burningseries.composeapp.generated.resources.favorites
+import dev.datlag.burningseries.composeapp.generated.resources.recommendations
+import dev.datlag.burningseries.composeapp.generated.resources.retry
+import dev.datlag.burningseries.composeapp.generated.resources.movies_load_failed
+import dev.datlag.burningseries.composeapp.generated.resources.trending
 import dev.datlag.burningseries.network.state.TmdbMovieHomeState
 import dev.datlag.burningseries.ui.custom.MediaSize
 import dev.datlag.burningseries.ui.custom.mediaRail
@@ -42,6 +47,9 @@ internal fun MovieHomeContent(
     val movieFavorites = component.movieFavorites.collectAsStateWithLifecycle().value
     val posterModifier = Modifier.width(MediaSize.posterWidth).height(MediaSize.posterHeight)
     val favoritesTitle = stringResource(Res.string.favorites)
+    val trendingTitle = stringResource(Res.string.trending)
+    val allTimeFavoritesTitle = stringResource(Res.string.all_time_favorites)
+    val recommendationsTitle = stringResource(Res.string.recommendations)
 
     when (state) {
         is TmdbMovieHomeState.Loading -> {
@@ -61,9 +69,9 @@ internal fun MovieHomeContent(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text("Filme konnten nicht geladen werden")
+                    Text(stringResource(Res.string.movies_load_failed))
                     IconButton(onClick = component::retryMovieHome) {
-                        Icon(imageVector = Icons.Rounded.Refresh, contentDescription = "Wiederholen")
+                        Icon(imageVector = Icons.Rounded.Refresh, contentDescription = stringResource(Res.string.retry))
                     }
                 }
             }
@@ -83,7 +91,7 @@ internal fun MovieHomeContent(
                 }
                 mediaRail(
                     key = "movie-trending",
-                    title = "Trending",
+                    title = trendingTitle,
                     items = state.trending,
                     itemKey = { it.id }
                 ) {
@@ -91,7 +99,7 @@ internal fun MovieHomeContent(
                 }
                 mediaRail(
                     key = "movie-top-rated",
-                    title = "Allzeit-Favoriten",
+                    title = allTimeFavoritesTitle,
                     items = state.topRated,
                     itemKey = { it.id }
                 ) {
@@ -99,7 +107,7 @@ internal fun MovieHomeContent(
                 }
                 mediaRail(
                     key = "movie-popular",
-                    title = "Empfehlungen",
+                    title = recommendationsTitle,
                     items = state.popular,
                     itemKey = { it.id }
                 ) {

@@ -56,6 +56,19 @@ import dev.datlag.tooling.compose.platform.colorScheme
 import dev.datlag.tooling.compose.platform.shapes
 import dev.datlag.tooling.compose.platform.typography
 import dev.datlag.tooling.decompose.lifecycle.collectAsStateWithLifecycle
+import dev.datlag.burningseries.model.DirectLink
+import dev.datlag.burningseries.composeapp.generated.resources.Res
+import dev.datlag.burningseries.composeapp.generated.resources.back
+import dev.datlag.burningseries.composeapp.generated.resources.add_to_favorites
+import dev.datlag.burningseries.composeapp.generated.resources.remove_from_favorites
+import dev.datlag.burningseries.composeapp.generated.resources.not_available_in_language
+import dev.datlag.burningseries.composeapp.generated.resources.select_language_for_streams
+import dev.datlag.burningseries.composeapp.generated.resources.searching_streams
+import dev.datlag.burningseries.composeapp.generated.resources.found_streams
+import dev.datlag.burningseries.composeapp.generated.resources.unknown_host
+import dev.datlag.burningseries.composeapp.generated.resources.activate_manually
+import dev.datlag.burningseries.composeapp.generated.resources.no_stream_found
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -84,7 +97,7 @@ fun MovieDetailScreen(component: MovieDetailScreenComponent) {
                     IconButton(onClick = component::back) {
                         Icon(
                             imageVector = Icons.Rounded.ArrowBackIosNew,
-                            contentDescription = "Zurück",
+                            contentDescription = stringResource(Res.string.back),
                             tint = Color.White
                         )
                     }
@@ -93,7 +106,7 @@ fun MovieDetailScreen(component: MovieDetailScreenComponent) {
                     IconButton(onClick = component::toggleFavorite) {
                         Icon(
                             imageVector = if (isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                            contentDescription = if (isFavorite) "Aus Favoriten entfernen" else "Zu Favoriten hinzufügen",
+                            contentDescription = if (isFavorite) stringResource(Res.string.remove_from_favorites) else stringResource(Res.string.add_to_favorites),
                             tint = if (isFavorite) Platform.colorScheme().primary else Color.White
                         )
                     }
@@ -169,7 +182,7 @@ fun MovieDetailScreen(component: MovieDetailScreenComponent) {
             if (isUnavailableInLanguage) {
                 item {
                     Text(
-                        text = "Not available in this language",
+                        text = stringResource(Res.string.not_available_in_language),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp),
@@ -185,6 +198,7 @@ fun MovieDetailScreen(component: MovieDetailScreenComponent) {
                         streamState = movieStreamState,
                         selectedLanguage = selectedLanguage,
                         onClear = component::clearStream,
+                        onPlay = component::playStream,
                         onActivate = component::activateMovie
                     )
                 }
@@ -291,6 +305,7 @@ private fun PlaySection(
     streamState: MovieStreamState,
     selectedLanguage: Language?,
     onClear: () -> Unit,
+    onPlay: (DirectLink) -> Unit,
     onActivate: (String) -> Unit
 ) {
     Box(
@@ -301,7 +316,7 @@ private fun PlaySection(
             is MovieStreamState.None -> {
                 if (selectedLanguage == null) {
                     Text(
-                        text = "Sprache wählen, um verfügbare Streams zu laden",
+                        text = stringResource(Res.string.select_language_for_streams),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -314,7 +329,7 @@ private fun PlaySection(
                 ) {
                     CircularProgressIndicator()
                     Text(
-                        text = "Suche Streams...",
+                        text = stringResource(Res.string.searching_streams),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -327,21 +342,28 @@ private fun PlaySection(
                 ) {
                     if (streamState.streams.isNotEmpty()) {
                         Text(
-                            text = "Gefundene Streams:",
+                            text = stringResource(Res.string.found_streams),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         streamState.streams.forEach { stream ->
-                            Text(
-                                text = "${stream.host ?: "Unbekannter Host"} · ${MovieSources.displayName(stream.source)}",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                            Button(
+                                onClick = { onPlay(stream.link) },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.PlayArrow,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(ButtonDefaults.IconSize)
+                                )
+                                Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                                Text("${stream.host ?: stringResource(Res.string.unknown_host)} · ${MovieSources.displayName(stream.source)}")
+                            }
                         }
                     }
                     if (streamState.manualEmbeds.isNotEmpty()) {
                         Text(
-                            text = "Manuell aktivieren:",
+                            text = stringResource(Res.string.activate_manually),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -371,12 +393,12 @@ private fun PlaySection(
                         text = if (!streamState.hasAnyMatch && selectedLanguage is Language.English) {
                             "Not available in this language"
                         } else {
-                            "Kein Stream gefunden"
+                            stringResource(Res.string.no_stream_found)
                         },
                         color = MaterialTheme.colorScheme.error
                     )
                     FilledTonalButton(onClick = onClear) {
-                        Text("Zurück")
+                        Text(stringResource(Res.string.back))
                     }
                 }
             }

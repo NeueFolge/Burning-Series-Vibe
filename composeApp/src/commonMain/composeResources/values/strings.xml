@@ -82,4 +82,24 @@
     <string name="k2kast_experimental">This feature is experimental and may not work as expected, please use Chromecasting if possible.</string>
     <string name="k2kast_support">Please note that some devices do not support this feature.</string>
     <string name="k2kast_default_home">Default View</string>
+    <string name="trending">Trending</string>
+    <string name="all_time_favorites">All-time favorites</string>
+    <string name="recommendations">Recommendations</string>
+    <string name="movies">Movies</string>
+    <string name="movies_load_failed">Movies could not be loaded</string>
+    <string name="retry">Retry</string>
+    <string name="search_movies">Search movies</string>
+    <string name="search_movies_placeholder">Search movies...</string>
+    <string name="enter_movie_title">Enter a movie title and search</string>
+    <string name="no_movies_found">No movies found</string>
+    <string name="movies_error">Error loading movies</string>
+    <string name="not_available_in_language">Not available in this language</string>
+    <string name="select_language_for_streams">Select a language to load available streams</string>
+    <string name="searching_streams">Searching streams...</string>
+    <string name="found_streams">Found streams:</string>
+    <string name="activate_manually">Activate manually:</string>
+    <string name="remove_from_favorites">Remove from favorites</string>
+    <string name="add_to_favorites">Add to favorites</string>
+    <string name="no_stream_found">No stream found</string>
+    <string name="unknown_host">Unknown host</string>
 </resources>

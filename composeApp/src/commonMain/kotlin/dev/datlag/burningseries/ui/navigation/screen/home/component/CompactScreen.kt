@@ -23,6 +23,9 @@ import dev.datlag.burningseries.LocalHaze
 import dev.datlag.burningseries.composeapp.generated.resources.Res
 import dev.datlag.burningseries.composeapp.generated.resources.episodes
 import dev.datlag.burningseries.composeapp.generated.resources.favorites
+import dev.datlag.burningseries.composeapp.generated.resources.all_time_favorites
+import dev.datlag.burningseries.composeapp.generated.resources.recommendations
+import dev.datlag.burningseries.composeapp.generated.resources.trending
 import dev.datlag.burningseries.composeapp.generated.resources.series
 import dev.datlag.burningseries.network.state.HomeState
 import dev.datlag.burningseries.network.state.TmdbMovieHomeState
@@ -56,6 +59,9 @@ internal fun CompactScreen(
     val favoritesTitle = stringResource(Res.string.favorites)
     val episodesTitle = stringResource(Res.string.episodes)
     val seriesTitle = stringResource(Res.string.series)
+    val trendingTitle = stringResource(Res.string.trending)
+    val allTimeFavoritesTitle = stringResource(Res.string.all_time_favorites)
+    val recommendationsTitle = stringResource(Res.string.recommendations)
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().haze(state = LocalHaze.current),
@@ -78,7 +84,7 @@ internal fun CompactScreen(
         if (seriesSuccess != null) {
             mediaRail(
                 key = "trending-series",
-                title = "Trending",
+                title = trendingTitle,
                 items = seriesSuccess.trending,
                 itemKey = { it.id }
             ) {
@@ -86,7 +92,7 @@ internal fun CompactScreen(
             }
             mediaRail(
                 key = "top-rated-series",
-                title = "Allzeit-Favoriten",
+                title = allTimeFavoritesTitle,
                 items = seriesSuccess.topRated,
                 itemKey = { it.id }
             ) {
@@ -94,7 +100,7 @@ internal fun CompactScreen(
             }
             mediaRail(
                 key = "popular-series",
-                title = "Empfehlungen",
+                title = recommendationsTitle,
                 items = seriesSuccess.popular,
                 itemKey = { it.id }
             ) {

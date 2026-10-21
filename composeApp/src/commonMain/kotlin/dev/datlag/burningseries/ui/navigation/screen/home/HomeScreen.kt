@@ -31,6 +31,10 @@ import dev.datlag.tooling.compose.platform.colorScheme
 import dev.datlag.tooling.compose.platform.rememberIsTv
 import dev.datlag.tooling.compose.platform.typography
 import dev.datlag.tooling.decompose.lifecycle.collectAsStateWithLifecycle
+import dev.datlag.burningseries.composeapp.generated.resources.Res
+import dev.datlag.burningseries.composeapp.generated.resources.movies
+import dev.datlag.burningseries.composeapp.generated.resources.series
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3WindowSizeClassApi::class)
 @Composable
@@ -62,12 +66,12 @@ fun HomeScreen(component: HomeComponent) {
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         HomePillTab(
-                            label = "Serien",
+                            label = stringResource(Res.string.series),
                             selected = selectedTab == 0,
                             onClick = { component.selectedTab.value = 0 }
                         )
                         HomePillTab(
-                            label = "Filme",
+                            label = stringResource(Res.string.movies),
                             selected = selectedTab == 1,
                             onClick = { component.selectedTab.value = 1 }
                         )

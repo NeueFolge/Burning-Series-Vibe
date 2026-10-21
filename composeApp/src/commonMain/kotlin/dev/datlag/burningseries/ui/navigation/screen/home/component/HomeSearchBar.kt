@@ -68,6 +68,7 @@ import dev.datlag.burningseries.common.merge
 import dev.datlag.burningseries.common.rememberIsTv
 import dev.datlag.burningseries.composeapp.generated.resources.Res
 import dev.datlag.burningseries.composeapp.generated.resources.search
+import dev.datlag.burningseries.composeapp.generated.resources.search_movies
 import dev.datlag.burningseries.network.state.MovieState
 import dev.datlag.burningseries.network.state.SearchState
 import dev.datlag.burningseries.other.AniFlow
@@ -155,7 +156,7 @@ internal fun HomeSearchBar(component: HomeComponent, selectedTab: Int) {
         },
         placeholder = {
             val text = if (isMovieTab) {
-                "Filme suchen"
+                stringResource(Res.string.search_movies)
             } else {
                 stringResource(when {
                     searchState.isLoading -> Res.string.loading
