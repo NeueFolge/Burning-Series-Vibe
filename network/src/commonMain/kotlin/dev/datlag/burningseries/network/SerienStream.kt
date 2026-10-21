@@ -82,7 +82,7 @@ data object SerienStream {
             Series.Season(value = value, title = value.toString())
         }.toImmutableSet()
 
-        val languages = doc.select(".language-cell svg").mapNotNull { svg ->
+        val languages = doc.select("svg[class*=\"svg-flag-\"]").mapNotNull { svg ->
             val cls = svg.className()
             langMap.entries.firstOrNull { (key, _) -> cls.contains(key, ignoreCase = true) }?.value
         }.distinctBy { it.first }.map { (value, displayTitle) ->
