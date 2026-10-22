@@ -84,10 +84,7 @@ fun MovieDetailScreen(component: MovieDetailScreenComponent) {
     val effectiveOverview = enrichedTmdb?.overview?.ifBlank { null } ?: component.displayOverview
     val effectiveRating = enrichedTmdb?.voteAverage?.takeIf { it > 0.0 } ?: component.displayRating
     val effectiveYear = enrichedTmdb?.displayDate?.take(4)?.toIntOrNull() ?: component.displayYear
-    val effectiveGenres = enrichedTmdb?.genreIds
-        ?.mapNotNull { MovieDetailScreenComponent.genreName(it) }
-        ?.takeIf { it.isNotEmpty() }
-        ?: component.displayGenres
+    val effectiveGenres by component.displayGenres.collectAsStateWithLifecycle()
 
     Scaffold(
         topBar = {

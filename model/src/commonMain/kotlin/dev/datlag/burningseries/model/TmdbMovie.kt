@@ -38,6 +38,17 @@ data class TmdbPage(
 )
 
 @Serializable
+data class TmdbGenre(
+    @SerialName("id") val id: Int,
+    @SerialName("name") val name: String
+)
+
+@Serializable
+data class TmdbGenreList(
+    @SerialName("genres") val genres: List<TmdbGenre> = emptyList()
+)
+
+@Serializable
 data class TmdbEpisodeStill(
     @SerialName("still_path") val stillPath: String? = null
 ) {

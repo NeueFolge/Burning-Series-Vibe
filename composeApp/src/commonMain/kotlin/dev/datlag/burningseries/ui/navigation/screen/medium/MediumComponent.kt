@@ -23,6 +23,7 @@ import dev.datlag.kast.DeviceType
 import dev.datlag.kast.Kast
 import dev.datlag.kast.UnselectReason
 import dev.datlag.burningseries.model.DirectLink
+import dev.datlag.burningseries.settings.model.Language
 import kotlinx.collections.immutable.ImmutableCollection
 import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.coroutines.flow.Flow
@@ -42,6 +43,7 @@ interface MediumComponent : Component {
     val seriesLanguage: Flow<Series.Language?>
     val seriesLanguageList: Flow<ImmutableCollection<Series.Language>>
     val seriesDescription: Flow<String>
+    val appLanguage: StateFlow<Language?>
     val seriesIsAnime: Flow<Boolean>
     val combinedEpisodes: Flow<ImmutableCollection<CombinedEpisode>>
     val nextCombinedEpisode: Flow<CombinedEpisode?>

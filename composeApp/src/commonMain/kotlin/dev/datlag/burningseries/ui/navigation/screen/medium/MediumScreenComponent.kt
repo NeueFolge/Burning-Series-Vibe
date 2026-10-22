@@ -43,6 +43,7 @@ import dev.datlag.burningseries.network.state.EpisodeState
 import dev.datlag.burningseries.network.state.SeriesState
 import dev.datlag.burningseries.other.K2Kast
 import dev.datlag.burningseries.other.UserHelper
+import dev.datlag.burningseries.settings.Settings
 import dev.datlag.burningseries.settings.model.Language
 import dev.datlag.burningseries.ui.navigation.DialogComponent
 import dev.datlag.burningseries.ui.navigation.screen.medium.dialog.activate.ActivateDialogComponent
@@ -126,7 +127,19 @@ class MediumScreenComponent(
     override val seriesSeasonList: Flow<ImmutableCollection<Series.Season>> = successState.map { it.series.seasons }
     override val seriesLanguage: Flow<Series.Language?> = successState.map { it.series.currentLanguage }
     override val seriesLanguageList: Flow<ImmutableCollection<Series.Language>> = successState.map { it.series.languages }
-    override val seriesDescription: Flow<String> = successState.map { it.series.description }
+    private val tmdbOverview = MutableStateFlow<String?>(null)
+    override val seriesDescription: Flow<String> = combine(
+        successState.map { it.series.description },
+        tmdbOverview
+    ) { scraped, overview ->
+        overview?.ifBlank { null } ?: scraped
+    }
+    private val settings by instance<Settings.PlatformAppSettings>()
+    override val appLanguage: StateFlow<Language?> = settings.language.flowOn(ioDispatcher()).stateIn(
+        scope = ioScope(),
+        started = SharingStarted.WhileSubscribed(),
+        initialValue = null
+    )
     override val seriesIsAnime: Flow<Boolean> = successState.map { it.series.isAnime }
     private val episodes: Flow<ImmutableCollection<Series.Episode>> = successState.map { it.series.episodes }
 
@@ -247,6 +260,12 @@ class MediumScreenComponent(
         // the moment this screen's seriesState first becomes Success.
         launchIO { episodeStateMachine.dispatchIgnoreCollect(EpisodeAction.Clear) }
         launchIO { episodes.collectLatest { fetchEpisodeStills(it) } }
+        launchIO {
+            val locale = settings.language.firstOrNull()?.toTmdbLocale() ?: "de-DE"
+            tmdbOverview.value = suspendCatching {
+                TMDB.searchSeries(httpClient, tmdbApiKey, seriesData.mainTitle, locale).firstOrNull()?.overview
+            }.getOrNull()
+        }
     }
 
     private suspend fun fetchEpisodeStills(list: Collection<Series.Episode>) {

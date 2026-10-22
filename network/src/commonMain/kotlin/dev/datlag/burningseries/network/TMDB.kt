@@ -1,6 +1,7 @@
 package dev.datlag.burningseries.network
 
 import dev.datlag.burningseries.model.TmdbEpisodeStill
+import dev.datlag.burningseries.model.TmdbGenreList
 import dev.datlag.burningseries.model.TmdbMovie
 import dev.datlag.burningseries.model.TmdbPage
 import io.ktor.client.HttpClient
@@ -61,6 +62,14 @@ data object TMDB {
             parameter("query", query)
         }.bodyAsText()
         return json.decodeFromString<TmdbPage>(text).results
+    }
+
+    suspend fun movieGenres(client: HttpClient, apiKey: String, language: String = "de-DE"): Map<Int, String> {
+        val text = client.get("$BASE_URL/genre/movie/list") {
+            parameter("api_key", apiKey)
+            parameter("language", language)
+        }.bodyAsText()
+        return json.decodeFromString<TmdbGenreList>(text).genres.associate { it.id to it.name }
     }
 
     // ponytail: plain MutableMap, not thread-safe under concurrent series-detail screens; upgrade to Mutex-guarded map only if that's ever observed

@@ -15,7 +15,7 @@ interface MovieDetailComponent : Component {
     val displayPosterUrl: String?
     val displayBackdropUrl: String?
     val displayRating: Double?
-    val displayGenres: List<String>
+    val displayGenres: StateFlow<List<String>>
     val movieStreamState: StateFlow<MovieStreamState>
     val isFavorite: StateFlow<Boolean>
     val selectedLanguage: StateFlow<Language?>

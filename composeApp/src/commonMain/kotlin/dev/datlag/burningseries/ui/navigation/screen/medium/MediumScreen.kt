@@ -75,6 +75,7 @@ import dev.datlag.burningseries.ui.navigation.screen.medium.component.Descriptio
 import dev.datlag.burningseries.ui.navigation.screen.medium.component.EpisodeItem
 import dev.datlag.burningseries.ui.navigation.screen.medium.component.SeasonLanguageSection
 import dev.datlag.burningseries.ui.navigation.screen.medium.component.Toolbar
+import dev.datlag.burningseries.settings.model.Language
 import dev.datlag.burningseries.ui.theme.SchemeTheme
 import dev.datlag.tooling.Platform
 import dev.datlag.tooling.compose.focusScale
@@ -91,6 +92,7 @@ fun MediumScreen(component: MediumComponent, updater: SchemeTheme.Updater?) {
     val episodeState by component.episodeState.collectAsStateWithLifecycle()
     val dialogState by component.dialog.subscribeAsState()
     val seriesState by component.seriesState.collectAsStateWithLifecycle()
+    val appLanguage by component.appLanguage.collectAsStateWithLifecycle()
 
     LaunchedEffect(episodeState) {
         val series = (seriesState as? SeriesState.Success)?.series ?: return@LaunchedEffect
@@ -120,7 +122,7 @@ fun MediumScreen(component: MediumComponent, updater: SchemeTheme.Updater?) {
         },
         floatingActionButton = {
             val nextEpisode by component.nextCombinedEpisode.collectAsStateWithLifecycle(null)
-            val isEnglishSelected = (seriesState as? SeriesState.Success)?.series?.currentLanguage?.value == "en"
+            val isEnglishSelected = appLanguage is Language.English
 
             nextEpisode?.ifHasHoster()?.let { episode ->
                 ExtendedFloatingActionButton(
@@ -215,7 +217,7 @@ fun MediumScreen(component: MediumComponent, updater: SchemeTheme.Updater?) {
                     stillHref = episodeStills[it.href],
                     coverHref = (seriesState as? SeriesState.Success)?.series?.coverHref,
                     isLoading = it.isSame(loadingEpisode),
-                    isEnglish = (seriesState as? SeriesState.Success)?.series?.currentLanguage?.value == "en",
+                    isEnglish = appLanguage is Language.English,
                     modifier = Modifier.fillParentMaxWidth(),
                     onClick = component::episode,
                     onMarkWatched = { c ->
