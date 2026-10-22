@@ -31,6 +31,7 @@ import dev.datlag.burningseries.database.common.setSeriesFavorite
 import dev.datlag.burningseries.database.common.unsetSeriesFavorite
 import dev.datlag.burningseries.database.common.updateSeriesData
 import dev.datlag.burningseries.database.common.updateSeriesHref
+import dev.datlag.burningseries.model.BSUtil
 import dev.datlag.burningseries.model.Series
 import dev.datlag.burningseries.model.SeriesData
 import dev.datlag.burningseries.network.EpisodeStateMachine
@@ -92,7 +93,7 @@ class MediumScreenComponent(
     private val initialLanguage: Language?,
     private val onBack: () -> Unit,
     private val onWatch: (Series, Series.Episode, ImmutableCollection<DirectLink>) -> Unit,
-    private val onActivate: (Series, Series.Episode, String?) -> Unit
+    private val onActivate: (Series, Series.Episode, String?, String?) -> Unit
 ) : MediumComponent, ComponentContext by componentContext {
 
     private val seriesStateMachine by instance<SeriesStateMachine>()
@@ -153,7 +154,8 @@ class MediumScreenComponent(
                         onActivate(
                             config.series,
                             config.episode,
-                            null
+                            null,
+                            config.series.currentLanguage?.value
                         )
                     }
                 }
@@ -337,14 +339,15 @@ class MediumScreenComponent(
 
     override fun tryLocalCacheOrActivate(series: Series, episode: Series.Episode) {
         launchIO {
-            val hosterHrefs = episode.hoster.map { it.href }
+            val languageValue = series.currentLanguage?.value
+            val hosterHrefs = episode.hoster.map { BSUtil.languageKey(it.href, languageValue) }
             Napier.d("Cache.lookup hrefs=$hosterHrefs", tag = "EpisodeCache")
             val localUrls = database.activatedHosterUrls(hosterHrefs)
             Napier.d("Cache.lookup results=$localUrls", tag = "EpisodeCache")
             if (localUrls.isNotEmpty()) {
                 episodeStateMachine.dispatchIgnoreCollect(EpisodeAction.Clear)
                 withMainContext {
-                    onActivate(series, episode, localUrls.first())
+                    onActivate(series, episode, localUrls.first(), series.currentLanguage?.value)
                 }
             } else {
                 activate(series, episode)

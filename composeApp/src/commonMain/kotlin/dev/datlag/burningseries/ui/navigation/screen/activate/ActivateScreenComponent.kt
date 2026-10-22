@@ -10,6 +10,7 @@ import com.arkivanov.decompose.router.slot.dismiss
 import com.arkivanov.decompose.value.Value
 import dev.datlag.burningseries.database.BurningSeries
 import dev.datlag.burningseries.database.common.saveActivatedHoster
+import dev.datlag.burningseries.model.BSUtil
 import dev.datlag.burningseries.model.HosterScraping
 import dev.datlag.burningseries.model.Series
 import dev.datlag.burningseries.network.SaveStateMachine
@@ -44,6 +45,7 @@ class ActivateScreenComponent(
     private val series: Series,
     override val episode: Series.Episode,
     override val cachedEmbedUrl: String? = null,
+    override val languageValue: String? = null,
     private val onBack: () -> Unit,
     private val onWatch: (Series, Series.Episode, ImmutableCollection<DirectLink>) -> Unit
 ) : ActivateComponent, ComponentContext by componentContext {
@@ -130,17 +132,19 @@ class ActivateScreenComponent(
             }.getOrNull()
 
             if (converted != null) {
-                Napier.d("onScraped href=${converted.href} url=${converted.url}", tag = "EpisodeCache")
-                if (!savedData.contains(converted.href)) {
+                val key = BSUtil.languageKey(converted.href, languageValue)
+                val keyed = converted.copy(href = key)
+                Napier.d("onScraped href=$key url=${converted.url}", tag = "EpisodeCache")
+                if (!savedData.contains(key)) {
                     launchIO {
-                        database.saveActivatedHoster(converted.href, converted.url)
+                        database.saveActivatedHoster(key, converted.url)
                         if (!streamCapturedFromPlayer) {
-                            saveStateMachine.dispatchIgnoreCollect(SaveAction.Save(episodeHref, converted))
+                            saveStateMachine.dispatchIgnoreCollect(SaveAction.Save(episodeHref, keyed))
                         }
                     }
                 }
 
-                savedData.add(converted.href)
+                savedData.add(key)
             } else {
                 Napier.w("onScraped parse failed raw=$trimmed", tag = "EpisodeCache")
             }

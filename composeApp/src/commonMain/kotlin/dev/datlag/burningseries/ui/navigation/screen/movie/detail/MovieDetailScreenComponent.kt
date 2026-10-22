@@ -43,7 +43,7 @@ class MovieDetailScreenComponent(
     private val tmdbMovie: TmdbMovie?,
     private val onBack: () -> Unit,
     private val onWatch: (Series, Series.Episode, ImmutableCollection<DirectLink>) -> Unit,
-    private val onActivate: (Series, Series.Episode, String) -> Unit,
+    private val onActivate: (Series, Series.Episode, String, String?) -> Unit,
 ) : MovieDetailComponent, ComponentContext by componentContext {
 
     override val displayTitle: String = tmdbMovie?.displayTitle?.ifBlank { null } ?: ""
@@ -182,7 +182,7 @@ class MovieDetailScreenComponent(
         launchIO {
             movieStreamStateMachine.dispatch(MovieStreamAction.Clear)
             withMainContext {
-                onActivate(fakeSeries(), fakeEpisode(), embedUrl)
+                onActivate(fakeSeries(), fakeEpisode(), embedUrl, null)
             }
         }
     }

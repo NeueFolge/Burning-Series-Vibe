@@ -119,8 +119,9 @@ actual fun ActivateScreen(component: ActivateComponent) {
                     it.settings.userAgentString = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Mobile Safari/537.36"
 
                     scope.launchIO {
+                        val lang = component.languageValue?.let { "window.__mimasuLang = \"$it\";" }.orEmpty()
                         it.scrape(
-                            js = String(Res.readBytes("files/scrape_hoster_android.js")),
+                            js = lang + String(Res.readBytes("files/scrape_hoster_android.js")),
                             onScraped = component::onScraped
                         )
                     }

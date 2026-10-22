@@ -1,4 +1,17 @@
 (function() {
+    const requestedLang = (typeof window.__mimasuLang === "string" ? window.__mimasuLang : "").toLowerCase();
+    if (requestedLang === "en") {
+        const englishBox = Array.from(document.querySelectorAll("button.link-box[data-play-url]"))
+            .find(b => b.getAttribute("data-language-label") === "Englisch" || b.querySelector("use[href='#icon-flag-english']"));
+        const player = document.getElementById("player-iframe");
+        if (englishBox && player) {
+            const target = new URL(englishBox.dataset.playUrl, window.location.href).href;
+            if (player.src !== target) {
+                englishBox.click();
+            }
+        }
+    }
+
     // BurningSeries structure
     const hosterTabs = document.getElementsByClassName("hoster-tabs");
     let activeHoster = null;

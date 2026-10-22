@@ -33,6 +33,10 @@ data object BSUtil {
         return regex.find(href)?.value ?: href
     }
 
+    fun languageKey(href: String, languageValue: String?): String {
+        return if (languageValue.isNullOrBlank()) href else "$href#$languageValue"
+    }
+
     fun fixSeriesHref(href: String): String {
         return SeriesData.fromHref(normalizeHref(href)).toHref()
     }
