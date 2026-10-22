@@ -9,7 +9,6 @@ import dev.datlag.burningseries.github.model.UserAndRelease
 import dev.datlag.burningseries.model.Series
 import dev.datlag.burningseries.model.SeriesData
 import dev.datlag.burningseries.network.state.EpisodeState
-import dev.datlag.burningseries.network.state.HomeState
 import dev.datlag.burningseries.network.state.MovieState
 import dev.datlag.burningseries.network.state.SearchState
 import dev.datlag.burningseries.network.state.TmdbMovieHomeState
@@ -25,7 +24,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
 interface HomeComponent : K2KastComponent {
-    val home: StateFlow<HomeState>
     val search: StateFlow<SearchState>
     val showFavorites: StateFlow<Boolean>
     val favorites: StateFlow<ImmutableCollection<ExtendedSeries>>

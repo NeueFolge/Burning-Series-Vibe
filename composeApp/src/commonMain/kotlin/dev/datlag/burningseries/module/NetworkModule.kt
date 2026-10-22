@@ -19,7 +19,6 @@ import dev.datlag.burningseries.common.nullableFirebaseInstance
 import dev.datlag.burningseries.github.GitHub
 import dev.datlag.burningseries.github.createGitHub
 import dev.datlag.burningseries.network.EpisodeStateMachine
-import dev.datlag.burningseries.network.HomeStateMachine
 import dev.datlag.burningseries.network.MovieStateMachine
 import dev.datlag.burningseries.network.MovieStreamStateMachine
 import dev.datlag.burningseries.network.OpenSubtitles
@@ -78,12 +77,6 @@ data object NetworkModule {
                 .crossfade(true)
                 .extendImageLoader()
                 .build()
-        }
-        bindProvider<HomeStateMachine> {
-            HomeStateMachine(
-                client = instance(),
-                crashlytics = nullableFirebaseInstance()?.crashlytics
-            )
         }
         bindProvider<SearchStateMachine> {
             SearchStateMachine(

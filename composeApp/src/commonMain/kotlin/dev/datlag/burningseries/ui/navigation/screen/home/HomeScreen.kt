@@ -67,9 +67,7 @@ fun HomeScreen(component: HomeComponent) {
 
                     when (selectedTab) {
                         0 -> {
-                            val state by component.home.collectAsStateWithLifecycle()
                             CompactScreen(
-                                state = state,
                                 padding = contentPadding,
                                 component = component
                             )

@@ -25,13 +25,11 @@ import dev.datlag.burningseries.model.BSUtil
 import dev.datlag.burningseries.model.Series
 import dev.datlag.burningseries.model.SeriesData
 import dev.datlag.burningseries.network.EpisodeStateMachine
-import dev.datlag.burningseries.network.HomeStateMachine
 import dev.datlag.burningseries.network.SearchStateMachine
 import dev.datlag.burningseries.network.MovieStateMachine
 import dev.datlag.burningseries.network.TmdbHomeStateMachine
 import dev.datlag.burningseries.network.common.dispatchIgnoreCollect
 import dev.datlag.burningseries.network.state.EpisodeAction
-import dev.datlag.burningseries.network.state.HomeState
 import dev.datlag.burningseries.network.state.MovieAction
 import dev.datlag.burningseries.network.state.MovieState
 import dev.datlag.burningseries.network.state.SearchAction
@@ -81,15 +79,6 @@ class HomeScreenComponent(
     private val onMovies: () -> Unit = {},
     private val onMovieDetail: (TmdbMovie) -> Unit = {},
 ): HomeComponent, ComponentContext by componentContext {
-
-    private val homeStateMachine by instance<HomeStateMachine>()
-    override val home: StateFlow<HomeState> = homeStateMachine.state.flowOn(
-        context = ioDispatcher()
-    ).stateIn(
-        scope = ioScope(),
-        started = SharingStarted.WhileSubscribed(),
-        initialValue = homeStateMachine.currentState
-    )
 
     private val searchStateMachine by instance<SearchStateMachine>()
     override val search: StateFlow<SearchState> = searchStateMachine.state.flowOn(
