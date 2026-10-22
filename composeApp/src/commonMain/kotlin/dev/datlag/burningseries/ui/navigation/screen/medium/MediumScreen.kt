@@ -120,6 +120,7 @@ fun MediumScreen(component: MediumComponent, updater: SchemeTheme.Updater?) {
         },
         floatingActionButton = {
             val nextEpisode by component.nextCombinedEpisode.collectAsStateWithLifecycle(null)
+            val isEnglishSelected = (seriesState as? SeriesState.Success)?.series?.currentLanguage?.value == "en"
 
             nextEpisode?.ifHasHoster()?.let { episode ->
                 ExtendedFloatingActionButton(
@@ -147,7 +148,7 @@ fun MediumScreen(component: MediumComponent, updater: SchemeTheme.Updater?) {
                     },
                     text = {
                         Text(
-                            text = episode.mainTitle,
+                            text = if (isEnglishSelected && episode.hasSubtitle) episode.subTitle.orEmpty() else episode.mainTitle,
                             maxLines = 1,
                             softWrap = true,
                             overflow = TextOverflow.Ellipsis
@@ -214,6 +215,7 @@ fun MediumScreen(component: MediumComponent, updater: SchemeTheme.Updater?) {
                     stillHref = episodeStills[it.href],
                     coverHref = (seriesState as? SeriesState.Success)?.series?.coverHref,
                     isLoading = it.isSame(loadingEpisode),
+                    isEnglish = (seriesState as? SeriesState.Success)?.series?.currentLanguage?.value == "en",
                     modifier = Modifier.fillParentMaxWidth(),
                     onClick = component::episode,
                     onMarkWatched = { c ->

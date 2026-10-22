@@ -61,6 +61,7 @@ internal fun EpisodeItem(
     coverHref: String?,
     stillHref: String?,
     isLoading: Boolean,
+    isEnglish: Boolean,
     modifier: Modifier = Modifier,
     onClick: (CombinedEpisode) -> Unit,
     onMarkWatched: (CombinedEpisode) -> Unit,
@@ -183,20 +184,37 @@ internal fun EpisodeItem(
                     .weight(1F),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Text(
-                    text = item.mainTitle,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = if (item.hasSubtitle) 1 else 2,
-                    softWrap = true,
-                    overflow = TextOverflow.Ellipsis
-                )
-                item.subTitle?.let { sub ->
+                val english = item.subTitle?.takeIf { isEnglish && item.hasSubtitle }
+                if (english != null) {
                     Text(
-                        text = sub,
+                        text = english,
+                        fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
                         softWrap = true,
                         overflow = TextOverflow.Ellipsis
                     )
+                    Text(
+                        text = item.mainTitle,
+                        maxLines = 1,
+                        softWrap = true,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                } else {
+                    Text(
+                        text = item.mainTitle,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = if (item.hasSubtitle) 1 else 2,
+                        softWrap = true,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    item.subTitle?.let { sub ->
+                        Text(
+                            text = sub,
+                            maxLines = 1,
+                            softWrap = true,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
                 Spacer(modifier = Modifier.weight(1F))
                 if (item.length > 0) {
