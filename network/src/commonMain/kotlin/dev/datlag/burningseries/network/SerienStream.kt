@@ -89,7 +89,9 @@ data object SerienStream {
             Series.Language(value = value, title = displayTitle)
         }.toImmutableSet()
 
-        val selectedLanguage = languages.firstOrNull()?.value
+        val data = SeriesData.fromHref(BSUtil.normalizeHref(href))
+        val selectedLanguage = languages.firstOrNull { it.value.equals(data.language, true) }?.value
+            ?: languages.firstOrNull()?.value
 
         val infoItems = doc.select("li.series-group").mapNotNull { li ->
             val strongText = li.selectFirst("strong")?.text()?.trim()?.ifBlank { null } ?: return@mapNotNull null
@@ -100,7 +102,6 @@ data object SerienStream {
             Series.Info(header = header, data = data)
         }.toImmutableSet()
 
-        val data = SeriesData.fromHref(BSUtil.normalizeHref(href))
         val seasonNum = currentSeasonNum ?: data.season ?: seasons.minByOrNull { it.value }?.value ?: 1
         val slug = data.source
 
