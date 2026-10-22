@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DateRange
 import androidx.compose.material.icons.rounded.Draw
+import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.SportsKabaddi
 import androidx.compose.material.icons.rounded.SupervisorAccount
 import androidx.compose.material.icons.rounded.VideoCameraFront
@@ -21,8 +22,17 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import dev.datlag.burningseries.composeapp.generated.resources.Res
+import dev.datlag.burningseries.composeapp.generated.resources.info_author
+import dev.datlag.burningseries.composeapp.generated.resources.info_cast
+import dev.datlag.burningseries.composeapp.generated.resources.info_country
+import dev.datlag.burningseries.composeapp.generated.resources.info_director
+import dev.datlag.burningseries.composeapp.generated.resources.info_producer
+import dev.datlag.burningseries.composeapp.generated.resources.info_production_years
 import dev.datlag.burningseries.model.Series
 import io.github.aakira.napier.Napier
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
 @Composable
@@ -30,6 +40,7 @@ fun Series.Info.display(
     modifier: Modifier = Modifier
 ) {
     val mapped = remember(header) { InfoMapping.from(header) }
+    val label = mapped?.let { stringResource(it.label) } ?: header
     val useIcon = when (calculateWindowSizeClass().widthSizeClass) {
         WindowWidthSizeClass.Compact -> true
         else -> false
@@ -43,11 +54,11 @@ fun Series.Info.display(
             if (useIcon && mapped != null) {
                 Icon(
                     imageVector = mapped.imageVector,
-                    contentDescription = header
+                    contentDescription = label
                 )
             } else {
                 Text(
-                    text = "${header}:",
+                    text = "$label:",
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1
                 )
@@ -62,74 +73,78 @@ fun Series.Info.display(
 }
 
 private sealed interface InfoMapping {
-    val label: String
-    val alternativeLabel: String
-        get() = label
-
+    val sourceLabels: List<String>
+    val label: StringResource
     val imageVector: ImageVector
 
     fun isInfo(value: String): Boolean {
-        return when {
-            value.equals(label, ignoreCase = true) -> true
-            value.equals(alternativeLabel, ignoreCase = true) -> true
-            else -> false
-        }
+        return sourceLabels.any { it.equals(value, ignoreCase = true) }
     }
 
     data object Year : InfoMapping {
-        override val label: String
-            get() = "Produktionsjahre"
+        override val sourceLabels: List<String>
+            get() = listOf("Produktionsjahre", "Produktionsjahr")
 
-        override val alternativeLabel: String
-            get() = "Produktionsjahr"
+        override val label: StringResource
+            get() = Res.string.info_production_years
 
         override val imageVector: ImageVector
             get() = Icons.Rounded.DateRange
-
     }
 
     data object Actor : InfoMapping {
-        override val label: String
-            get() = "Hauptdarsteller"
+        override val sourceLabels: List<String>
+            get() = listOf("Hauptdarsteller", "Darsteller", "Besetzung")
 
-        override val alternativeLabel: String
-            get() = "Darsteller"
+        override val label: StringResource
+            get() = Res.string.info_cast
 
         override val imageVector: ImageVector
             get() = Icons.Rounded.SportsKabaddi
     }
 
     data object Producer : InfoMapping {
-        override val label: String
-            get() = "Produzenten"
+        override val sourceLabels: List<String>
+            get() = listOf("Produzenten", "Produzent")
 
-        override val alternativeLabel: String
-            get() = "Produzent"
+        override val label: StringResource
+            get() = Res.string.info_producer
 
         override val imageVector: ImageVector
             get() = Icons.Rounded.SupervisorAccount
     }
 
     data object Director : InfoMapping {
-        override val label: String
-            get() = "Regisseure"
+        override val sourceLabels: List<String>
+            get() = listOf("Regisseure", "Regisseur")
 
-        override val alternativeLabel: String
-            get() = "Regisseur"
+        override val label: StringResource
+            get() = Res.string.info_director
 
         override val imageVector: ImageVector
             get() = Icons.Rounded.VideoCameraFront
     }
 
     data object Author : InfoMapping {
-        override val label: String
-            get() = "Autoren"
+        override val sourceLabels: List<String>
+            get() = listOf("Autoren", "Autor")
 
-        override val alternativeLabel: String
-            get() = "Autor"
+        override val label: StringResource
+            get() = Res.string.info_author
 
         override val imageVector: ImageVector
             get() = Icons.Rounded.Draw
+    }
+
+    data object Country : InfoMapping {
+        override val sourceLabels: List<String>
+            get() = listOf("Land")
+
+        override val label: StringResource
+            get() = Res.string.info_country
+
+        override val imageVector: ImageVector
+            get() = Icons.Rounded.Public
     }
 
     companion object {
@@ -140,6 +155,7 @@ private sealed interface InfoMapping {
                 Producer.isInfo(value) -> Producer
                 Director.isInfo(value) -> Director
                 Author.isInfo(value) -> Author
+                Country.isInfo(value) -> Country
                 else -> null
             }
         }

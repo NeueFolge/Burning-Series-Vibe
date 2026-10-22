@@ -102,4 +102,10 @@
     <string name="add_to_favorites">Zu Favoriten hinzufügen</string>
     <string name="no_stream_found">Kein Stream gefunden</string>
     <string name="unknown_host">Unbekannter Host</string>
+    <string name="info_production_years">Produktionsjahre</string>
+    <string name="info_cast">Besetzung</string>
+    <string name="info_producer">Produzenten</string>
+    <string name="info_director">Regisseure</string>
+    <string name="info_author">Autoren</string>
+    <string name="info_country">Land</string>
 </resources>
