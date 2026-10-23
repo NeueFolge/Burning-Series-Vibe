@@ -51,6 +51,31 @@ data class TmdbGenreList(
 )
 
 @Serializable
+data class TmdbTvDetails(
+    @SerialName("id") val id: Int,
+    @SerialName("name") val name: String = "",
+    @SerialName("original_name") val originalName: String = "",
+    @SerialName("overview") val overview: String = "",
+    @SerialName("poster_path") val posterPath: String? = null,
+    @SerialName("backdrop_path") val backdropPath: String? = null,
+    @SerialName("first_air_date") val firstAirDate: String = "",
+    @SerialName("vote_average") val voteAverage: Double = 0.0,
+    @SerialName("genres") val genres: List<TmdbGenre> = emptyList()
+) {
+    fun toTmdbMovie() = TmdbMovie(
+        id = id,
+        name = name,
+        originalName = originalName,
+        posterPath = posterPath,
+        backdropPath = backdropPath,
+        overview = overview,
+        firstAirDate = firstAirDate,
+        voteAverage = voteAverage,
+        genreIds = genres.map { it.id }
+    )
+}
+
+@Serializable
 data class TmdbEpisodeStill(
     @SerialName("still_path") val stillPath: String? = null
 ) {

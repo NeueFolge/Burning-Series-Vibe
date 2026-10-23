@@ -17,6 +17,8 @@ import dev.datlag.burningseries.database.BurningSeries
 import dev.datlag.burningseries.database.ExtendedSeries
 import dev.datlag.burningseries.database.common.favoriteMovies
 import dev.datlag.burningseries.database.common.favoriteMoviesOneShot
+import dev.datlag.burningseries.database.common.favoriteTmdbSeries
+import dev.datlag.burningseries.database.common.favoriteTmdbSeriesOneShot
 import dev.datlag.burningseries.database.common.favoritesSeries
 import dev.datlag.burningseries.database.common.favoritesSeriesOneShot
 import dev.datlag.burningseries.database.common.seriesFullHref
@@ -109,6 +111,13 @@ class HomeScreenComponent(
         scope = ioScope(),
         started = SharingStarted.WhileSubscribed(),
         initialValue = database.favoriteMoviesOneShot()
+    )
+    override val tmdbSeriesFavorites: StateFlow<ImmutableCollection<TmdbMovie>> = database.favoriteTmdbSeries(
+        ioDispatcher()
+    ).stateIn(
+        scope = ioScope(),
+        started = SharingStarted.WhileSubscribed(),
+        initialValue = database.favoriteTmdbSeriesOneShot()
     )
 
     private val settings by instance<Settings.PlatformAppSettings>()
@@ -304,6 +313,10 @@ class HomeScreenComponent(
 
     override fun movieDetail(movie: TmdbMovie) {
         onMovieDetail(movie, false)
+    }
+
+    override fun tmdbSeriesDetail(tmdb: TmdbMovie) {
+        onMovieDetail(tmdb, true)
     }
 
     override fun seriesDetailByTmdb(tmdb: TmdbMovie) {

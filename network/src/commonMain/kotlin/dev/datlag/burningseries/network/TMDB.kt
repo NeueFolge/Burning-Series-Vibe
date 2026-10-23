@@ -2,6 +2,7 @@ package dev.datlag.burningseries.network
 
 import dev.datlag.burningseries.model.TmdbEpisodeStill
 import dev.datlag.burningseries.model.TmdbGenreList
+import dev.datlag.burningseries.model.TmdbTvDetails
 import dev.datlag.burningseries.model.TmdbMovie
 import dev.datlag.burningseries.model.TmdbPage
 import io.ktor.client.HttpClient
@@ -62,6 +63,14 @@ data object TMDB {
             parameter("query", query)
         }.bodyAsText()
         return json.decodeFromString<TmdbPage>(text).results
+    }
+
+    suspend fun tvDetails(client: HttpClient, apiKey: String, id: Int, language: String = "de-DE"): TmdbMovie {
+        val text = client.get("$BASE_URL/tv/$id") {
+            parameter("api_key", apiKey)
+            parameter("language", language)
+        }.bodyAsText()
+        return json.decodeFromString<TmdbTvDetails>(text).toTmdbMovie()
     }
 
     suspend fun movieGenres(client: HttpClient, apiKey: String, language: String = "de-DE"): Map<Int, String> {

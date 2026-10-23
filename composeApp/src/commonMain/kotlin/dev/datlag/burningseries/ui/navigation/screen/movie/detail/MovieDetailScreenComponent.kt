@@ -7,6 +7,8 @@ import dev.datlag.burningseries.Sekret
 import dev.datlag.burningseries.database.BurningSeries
 import dev.datlag.burningseries.database.common.isFavoriteMovie
 import dev.datlag.burningseries.database.common.isFavoriteMovieOneShot
+import dev.datlag.burningseries.database.common.isFavoriteTmdbSeries
+import dev.datlag.burningseries.database.common.isFavoriteTmdbSeriesOneShot
 import dev.datlag.burningseries.database.common.setMovieFavorite
 import dev.datlag.burningseries.database.common.unsetMovieFavorite
 import dev.datlag.burningseries.model.Series
@@ -93,10 +95,11 @@ class MovieDetailScreenComponent(
     )
 
     override val isFavorite: StateFlow<Boolean> = tmdbMovie?.id?.let { id ->
-        database.isFavoriteMovie(id, ioDispatcher()).stateIn(
+        val favoriteFlow = if (isSeries) database.isFavoriteTmdbSeries(id, ioDispatcher()) else database.isFavoriteMovie(id, ioDispatcher())
+        favoriteFlow.stateIn(
             scope = ioScope(),
             started = SharingStarted.WhileSubscribed(),
-            initialValue = database.isFavoriteMovieOneShot(id)
+            initialValue = if (isSeries) database.isFavoriteTmdbSeriesOneShot(id) else database.isFavoriteMovieOneShot(id)
         )
     } ?: MutableStateFlow(false)
 
@@ -104,9 +107,15 @@ class MovieDetailScreenComponent(
         launchIO {
             val movie = tmdbMovie?.takeIf { it.displayTitle.isNotBlank() } ?: return@launchIO
             val locale = settings.language.firstOrNull()?.toTmdbLocale() ?: "de-DE"
-            suspendCatching {
-                TMDB.searchMovies(httpClient, tmdbApiKey, movie.displayTitle, locale).firstOrNull { it.id == movie.id }
-            }.getOrNull()?.let { _enrichedTmdb.value = it }
+            if (isSeries) {
+                suspendCatching {
+                    TMDB.tvDetails(httpClient, tmdbApiKey, movie.id, locale)
+                }.getOrNull()?.let { _enrichedTmdb.value = it }
+            } else {
+                suspendCatching {
+                    TMDB.searchMovies(httpClient, tmdbApiKey, movie.displayTitle, locale).firstOrNull { it.id == movie.id }
+                }.getOrNull()?.let { _enrichedTmdb.value = it }
+            }
             suspendCatching {
                 TMDB.movieGenres(httpClient, tmdbApiKey, locale)
             }.getOrNull()?.let { _genreNames.value = it }
@@ -164,10 +173,11 @@ class MovieDetailScreenComponent(
     override fun toggleFavorite() {
         val movie = _enrichedTmdb.value ?: tmdbMovie ?: return
         launchIO {
-            if (database.isFavoriteMovieOneShot(movie.id)) {
-                database.unsetMovieFavorite(movie)
+            val favorite = if (isSeries) database.isFavoriteTmdbSeriesOneShot(movie.id) else database.isFavoriteMovieOneShot(movie.id)
+            if (favorite) {
+                database.unsetMovieFavorite(movie, isSeries)
             } else {
-                database.setMovieFavorite(movie)
+                database.setMovieFavorite(movie, isSeries)
             }
         }
     }

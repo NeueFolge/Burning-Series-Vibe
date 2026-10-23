@@ -37,6 +37,7 @@ internal fun CompactScreen(
     component: HomeComponent
 ) {
     val favorites by component.favorites.collectAsStateWithLifecycle()
+    val tmdbSeriesFavorites by component.tmdbSeriesFavorites.collectAsStateWithLifecycle()
     val seriesHomeState by component.seriesHome.collectAsStateWithLifecycle()
     val linksSupported by Platform.linksSupported.collectAsStateWithLifecycle()
     val isDesktopOrTv = Platform.isDesktop || Platform.rememberIsTv()
@@ -62,6 +63,15 @@ internal fun CompactScreen(
             itemKey = { it.href }
         ) {
             HomeCard(series = it, modifier = posterModifier, onClick = component::details)
+        }
+
+        mediaRail(
+            key = "favorites-tmdb-series",
+            title = favoritesTitle,
+            items = tmdbSeriesFavorites.toImmutableList(),
+            itemKey = { "tmdb-series-${it.id}" }
+        ) {
+            HomeCard(movie = it, modifier = posterModifier, onClick = { series -> component.tmdbSeriesDetail(series) })
         }
 
         val seriesSuccess = seriesHomeState as? TmdbMovieHomeState.Success

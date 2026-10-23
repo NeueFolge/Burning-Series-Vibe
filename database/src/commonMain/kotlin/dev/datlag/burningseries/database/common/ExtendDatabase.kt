@@ -325,7 +325,15 @@ fun BurningSeries.isFavoriteMovieOneShot(id: Int): Boolean {
     return this.burningSeriesQueries.isFavoriteMovieById(id).executeAsOneOrNull() ?: false
 }
 
-fun BurningSeries.setMovieFavorite(movie: TmdbMovie) {
+fun BurningSeries.isFavoriteTmdbSeries(id: Int, context: CoroutineContext): Flow<Boolean> {
+    return this.burningSeriesQueries.isFavoriteTmdbSeriesById(id).asFlow().mapToOneOrDefault(false, context)
+}
+
+fun BurningSeries.isFavoriteTmdbSeriesOneShot(id: Int): Boolean {
+    return this.burningSeriesQueries.isFavoriteTmdbSeriesById(id).executeAsOneOrNull() ?: false
+}
+
+fun BurningSeries.setMovieFavorite(movie: TmdbMovie, isSeries: Boolean = false) {
     this.burningSeriesQueries.upsertFavoriteMovie(
         id = movie.id,
         title = movie.title,
@@ -335,12 +343,13 @@ fun BurningSeries.setMovieFavorite(movie: TmdbMovie) {
         releaseDate = movie.releaseDate,
         firstAirDate = movie.firstAirDate,
         voteAverage = movie.voteAverage,
-        favoriteSince = Clock.System.now().epochSeconds
+        favoriteSince = Clock.System.now().epochSeconds,
+        isSeries = isSeries
     )
 }
 
-fun BurningSeries.unsetMovieFavorite(movie: TmdbMovie) {
-    this.burningSeriesQueries.deleteFavoriteMovie(movie.id)
+fun BurningSeries.unsetMovieFavorite(movie: TmdbMovie, isSeries: Boolean = false) {
+    this.burningSeriesQueries.deleteFavoriteMovie(movie.id, isSeries)
 }
 
 fun BurningSeries.favoriteMovies(context: CoroutineContext): Flow<ImmutableCollection<TmdbMovie>> {
@@ -351,5 +360,16 @@ fun BurningSeries.favoriteMovies(context: CoroutineContext): Flow<ImmutableColle
 
 fun BurningSeries.favoriteMoviesOneShot(): ImmutableCollection<TmdbMovie> {
     return this.burningSeriesQueries.selectFavoriteMoviesSorted().executeAsList()
+        .map { it.toTmdbMovie() }.toImmutableList()
+}
+
+fun BurningSeries.favoriteTmdbSeries(context: CoroutineContext): Flow<ImmutableCollection<TmdbMovie>> {
+    return this.burningSeriesQueries.selectFavoriteTmdbSeriesSorted().asFlow().mapToList(context).map { list ->
+        list.map { it.toTmdbMovie() }.toImmutableList()
+    }
+}
+
+fun BurningSeries.favoriteTmdbSeriesOneShot(): ImmutableCollection<TmdbMovie> {
+    return this.burningSeriesQueries.selectFavoriteTmdbSeriesSorted().executeAsList()
         .map { it.toTmdbMovie() }.toImmutableList()
 }

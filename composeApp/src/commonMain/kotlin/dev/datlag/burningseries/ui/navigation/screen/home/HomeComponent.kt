@@ -28,6 +28,7 @@ interface HomeComponent : K2KastComponent {
     val showFavorites: StateFlow<Boolean>
     val favorites: StateFlow<ImmutableCollection<ExtendedSeries>>
     val movieFavorites: StateFlow<ImmutableCollection<TmdbMovie>>
+    val tmdbSeriesFavorites: StateFlow<ImmutableCollection<TmdbMovie>>
     val language: StateFlow<Language?>
     val movieHome: StateFlow<TmdbMovieHomeState>
     val seriesHome: StateFlow<TmdbMovieHomeState>
@@ -57,6 +58,7 @@ interface HomeComponent : K2KastComponent {
     fun movies()
     fun movieDetail(movie: TmdbMovie)
     fun seriesDetailByTmdb(tmdb: TmdbMovie)
+    fun tmdbSeriesDetail(tmdb: TmdbMovie)
     fun retryMovieHome()
     fun retrySeriesHome()
     fun searchMovies(query: String)
