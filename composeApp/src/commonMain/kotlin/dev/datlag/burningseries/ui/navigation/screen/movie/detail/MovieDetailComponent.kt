@@ -9,6 +9,7 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.coroutines.flow.StateFlow
 
 interface MovieDetailComponent : Component {
+    val isSeries: Boolean
     val displayTitle: String
     val displayYear: Int?
     val displayOverview: String?

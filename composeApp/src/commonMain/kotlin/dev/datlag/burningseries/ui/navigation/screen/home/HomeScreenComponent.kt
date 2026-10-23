@@ -81,7 +81,7 @@ class HomeScreenComponent(
     private val onMedium: (SeriesData, Language?) -> Unit,
     private val onWatch: (Series, Series.Episode, ImmutableCollection<DirectLink>) -> Unit,
     private val onMovies: () -> Unit = {},
-    private val onMovieDetail: (TmdbMovie) -> Unit = {},
+    private val onMovieDetail: (TmdbMovie, Boolean) -> Unit = { _, _ -> },
 ): HomeComponent, ComponentContext by componentContext {
 
     private val searchStateMachine by instance<SearchStateMachine>()
@@ -303,34 +303,22 @@ class HomeScreenComponent(
     }
 
     override fun movieDetail(movie: TmdbMovie) {
-        onMovieDetail(movie)
+        onMovieDetail(movie, false)
     }
 
     override fun seriesDetailByTmdb(tmdb: TmdbMovie) {
-        val tmdbTitle = tmdb.displayTitle.trim().lowercase()
-        if (tmdbTitle.isBlank()) return
         launchIO {
             // Search auto-loads on startup; wait for it to finish before title-matching.
             val state = search.filterIsInstance<SearchState.Success>().first()
+            val match = SearchStateMachine.matchTmdbTitle(state.allItems, tmdb)
 
-            // Priority 1: exact match on full title (avoids colon-split false positives like
-            // "Attack on Titan: Final Season" matching TMDB "Attack on Titan" via allTitles split)
-            val match = state.allItems.find { it.title.trim().lowercase() == tmdbTitle }
-                // Priority 2: exact match on any allTitle (catches pipe-split alternate names)
-                ?: state.allItems.find { item ->
-                    item.allTitles.any { t -> t.lowercase().trim() == tmdbTitle }
+            withMainContext {
+                if (match != null) {
+                    onMedium(match, language.value)
+                } else {
+                    onMovieDetail(tmdb, true)
                 }
-                // Priority 3: TMDB title contains BS full title (TMDB name is more specific)
-                ?: state.allItems.find { item ->
-                    val tLower = item.title.trim().lowercase()
-                    tLower.isNotBlank() && tmdbTitle.contains(tLower)
-                }
-                // Priority 4: BS full title contains TMDB title
-                ?: state.allItems.find { item ->
-                    item.title.trim().lowercase().contains(tmdbTitle)
-                }
-
-            if (match != null) withMainContext { onMedium(match, language.value) }
+            }
         }
     }
 

@@ -44,6 +44,7 @@ class MovieDetailScreenComponent(
     componentContext: ComponentContext,
     override val di: DI,
     private val tmdbMovie: TmdbMovie?,
+    override val isSeries: Boolean = false,
     private val onBack: () -> Unit,
     private val onWatch: (Series, Series.Episode, ImmutableCollection<DirectLink>) -> Unit,
     private val onActivate: (Series, Series.Episode, String, String?) -> Unit,

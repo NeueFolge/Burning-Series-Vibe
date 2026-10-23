@@ -68,6 +68,7 @@ import dev.datlag.burningseries.composeapp.generated.resources.found_streams
 import dev.datlag.burningseries.composeapp.generated.resources.unknown_host
 import dev.datlag.burningseries.composeapp.generated.resources.activate_manually
 import dev.datlag.burningseries.composeapp.generated.resources.no_stream_found
+import dev.datlag.burningseries.composeapp.generated.resources.search_no_streams
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -152,29 +153,41 @@ fun MovieDetailScreen(component: MovieDetailScreenComponent) {
                 }
             }
 
-            item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    component.availableLanguages.forEach { lang ->
-                        FilterChip(
-                            selected = selectedLanguage == lang,
-                            onClick = { component.selectLanguage(lang) },
-                            label = {
-                                Text(
-                                    text = when (lang) {
-                                        is Language.German.Default -> "Deutsch"
-                                        is Language.English -> "English"
-                                    }
-                                )
-                            }
-                        )
+            if (component.isSeries) {
+                item {
+                    Text(
+                        text = stringResource(Res.string.search_no_streams),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp),
+                        style = Platform.typography().bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            } else {
+                item {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        component.availableLanguages.forEach { lang ->
+                            FilterChip(
+                                selected = selectedLanguage == lang,
+                                onClick = { component.selectLanguage(lang) },
+                                label = {
+                                    Text(
+                                        text = when (lang) {
+                                            is Language.German.Default -> "Deutsch"
+                                            is Language.English -> "English"
+                                        }
+                                    )
+                                }
+                            )
+                        }
                     }
                 }
-            }
 
             if (isUnavailableInLanguage) {
                 item {
@@ -199,6 +212,7 @@ fun MovieDetailScreen(component: MovieDetailScreenComponent) {
                         onActivate = component::activateMovie
                     )
                 }
+            }
             }
 
             effectiveOverview?.let { overview ->

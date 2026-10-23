@@ -135,7 +135,7 @@ class SearchStateMachine(
             return if (language.startsWith("en", ignoreCase = true)) "de-DE" else "en-US"
         }
 
-        private fun matchTmdbTitle(items: ImmutableSet<SearchItem>, tmdb: TmdbMovie): SearchItem? {
+        fun matchTmdbTitle(items: ImmutableSet<SearchItem>, tmdb: TmdbMovie): SearchItem? {
             val candidates = listOf(tmdb.displayTitle, tmdb.originalName, tmdb.originalTitle)
                 .map { it.trim().lowercase() }
                 .filter { it.isNotBlank() }

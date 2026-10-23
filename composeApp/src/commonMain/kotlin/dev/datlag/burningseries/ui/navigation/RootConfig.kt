@@ -47,6 +47,7 @@ sealed class RootConfig {
 
     @Serializable
     data class MovieDetail(
-        val tmdbMovie: TmdbMovie? = null
+        val tmdbMovie: TmdbMovie? = null,
+        val isSeries: Boolean = false
     ) : RootConfig()
 }

@@ -106,8 +106,8 @@ class RootComponent(
                 onMovies = {
                     navigation.bringToFront(RootConfig.Movie)
                 },
-                onMovieDetail = { tmdbMovie ->
-                    navigation.bringToFront(RootConfig.MovieDetail(tmdbMovie = tmdbMovie))
+                onMovieDetail = { tmdbMovie, isSeries ->
+                    navigation.bringToFront(RootConfig.MovieDetail(tmdbMovie = tmdbMovie, isSeries = isSeries))
                 }
             )
             is RootConfig.Medium -> MediumScreenComponent(
@@ -151,6 +151,7 @@ class RootComponent(
                 componentContext = componentContext,
                 di = di,
                 tmdbMovie = rootConfig.tmdbMovie,
+                isSeries = rootConfig.isSeries,
                 onBack = navigation::pop,
                 onWatch = { series, episode, streams ->
                     navigation.bringToFront(RootConfig.Video(series, episode, streams.toImmutableSet()))
