@@ -62,13 +62,28 @@ class SearchStateMachine(
             }
             inState<SearchState.Success> {
                 on<SearchAction.Query> { action, state ->
+                    val tmdbRaw = if (action.query.isNullOrBlank()) {
+                        emptyList()
+                    } else {
+                        coroutineScope {
+                            listOf(action.language, otherLanguage(action.language)).map { lang ->
+                                async {
+                                    suspendCatching {
+                                        TMDB.searchSeries(client, apiKey, action.query, lang)
+                                    }.getOrElse { emptyList() }
+                                }
+                            }.awaitAll().flatten()
+                        }
+                    }
+                    val matchedByTmdb = tmdbRaw.associateWith { matchTmdbTitle(state.snapshot.allItems, it) }
+                    val unmatchedTmdb = matchedByTmdb.filterValues { it == null }.keys
+                        .distinctBy { it.id }
+                        .toImmutableSet()
+
                     val search = if (action.query.isNullOrBlank()) {
                         state.snapshot.allItems
                     } else {
-                        val tmdbMatches = suspendCatching {
-                            TMDB.searchSeries(client, apiKey, action.query)
-                        }.getOrElse { emptyList() }
-                            .mapNotNull { matchTmdbTitle(state.snapshot.allItems, it) }
+                        val tmdbMatches = matchedByTmdb.values.filterNotNull()
                             .distinct()
                             .toImmutableSet()
 
@@ -99,7 +114,10 @@ class SearchStateMachine(
                     }
 
                     state.mutate {
-                        copy(queriedItems = filteredItems.toImmutableSet())
+                        copy(
+                            queriedItems = filteredItems.toImmutableSet(),
+                            unmatchedTmdb = if (action.genres.isEmpty()) unmatchedTmdb else persistentSetOf()
+                        )
                     }
                 }
             }
@@ -113,12 +131,21 @@ class SearchStateMachine(
                 StateSaver.searchState = value
             }
 
+        private fun otherLanguage(language: String): String {
+            return if (language.startsWith("en", ignoreCase = true)) "de-DE" else "en-US"
+        }
+
         private fun matchTmdbTitle(items: ImmutableSet<SearchItem>, tmdb: TmdbMovie): SearchItem? {
-            val t = tmdb.displayTitle.trim().lowercase()
-            return items.find { it.title.trim().lowercase() == t }
-                ?: items.find { item -> item.allTitles.any { it.lowercase().trim() == t } }
-                ?: items.find { item -> t.contains(item.title.trim().lowercase()) }
-                ?: items.find { item -> item.title.trim().lowercase().contains(t) }
+            val candidates = listOf(tmdb.displayTitle, tmdb.originalName, tmdb.originalTitle)
+                .map { it.trim().lowercase() }
+                .filter { it.isNotBlank() }
+                .distinct()
+            if (candidates.isEmpty()) return null
+
+            return candidates.firstNotNullOfOrNull { t ->
+                items.find { it.title.trim().lowercase() == t }
+                    ?: items.find { item -> item.allTitles.any { it.lowercase().trim() == t } }
+            }
         }
     }
 }

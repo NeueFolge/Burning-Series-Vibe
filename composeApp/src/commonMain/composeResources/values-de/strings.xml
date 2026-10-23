@@ -108,4 +108,5 @@
     <string name="info_director">Regisseure</string>
     <string name="info_author">Autoren</string>
     <string name="info_country">Land</string>
+    <string name="search_no_streams">Keine Streams verfügbar</string>
 </resources>

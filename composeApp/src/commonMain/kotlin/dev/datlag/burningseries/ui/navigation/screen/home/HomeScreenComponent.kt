@@ -52,9 +52,12 @@ import dev.datlag.tooling.compose.ioDispatcher
 import dev.datlag.tooling.compose.withIOContext
 import dev.datlag.tooling.compose.withMainContext
 import dev.datlag.tooling.decompose.ioScope
+import kotlinx.coroutines.launch
 import io.github.aakira.napier.Napier
 import io.ktor.client.HttpClient
 import kotlinx.collections.immutable.ImmutableCollection
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -64,6 +67,7 @@ import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.updateAndGet
 import org.kodein.di.DI
@@ -232,9 +236,16 @@ class HomeScreenComponent(
         }
     }
 
+    private var seriesSearchJob: Job? = null
+
     override fun search(query: String?, genres: Collection<String>) {
-        launchIO {
-            searchStateMachine.dispatchIgnoreCollect(SearchAction.Query(query?.ifBlank { null }, genres))
+        val normalized = query?.ifBlank { null }
+        seriesSearchJob?.cancel()
+        seriesSearchJob = ioScope().launch {
+            if (normalized != null) delay(SEARCH_DEBOUNCE_MILLIS)
+            val lang = settings.language.firstOrNull()?.toTmdbLocale() ?: "de-DE"
+            search.filterIsInstance<SearchState.Success>().first()
+            searchStateMachine.dispatchIgnoreCollect(SearchAction.Query(normalized, genres, lang))
         }
     }
 
@@ -335,9 +346,16 @@ class HomeScreenComponent(
         }
     }
 
+    private var movieSearchJob: Job? = null
+
     override fun searchMovies(query: String) {
-        launchIO {
-            movieStateMachine.dispatchIgnoreCollect(MovieAction.Search(query))
+        movieSearchJob?.cancel()
+        movieSearchJob = ioScope().launch {
+            delay(SEARCH_DEBOUNCE_MILLIS)
+            val lang = settings.language.firstOrNull()?.toTmdbLocale() ?: "de-DE"
+            movieStateMachine.dispatchIgnoreCollect(MovieAction.Search(query, lang))
         }
     }
 }
+
+private const val SEARCH_DEBOUNCE_MILLIS = 1_000L

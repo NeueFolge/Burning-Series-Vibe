@@ -10,7 +10,7 @@ sealed interface MovieState {
 
     data object None : MovieState
 
-    data class Loading(val query: String) : MovieState
+    data class Loading(val query: String, val language: String = "de-DE") : MovieState
 
     sealed interface PostLoading : MovieState
 
@@ -21,11 +21,12 @@ sealed interface MovieState {
 
     data class Failure(
         val query: String,
+        val language: String = "de-DE",
         internal val throwable: Throwable?
     ) : PostLoading
 }
 
 sealed interface MovieAction {
-    data class Search(val query: String) : MovieAction
+    data class Search(val query: String, val language: String = "de-DE") : MovieAction
     data object Retry : MovieAction
 }

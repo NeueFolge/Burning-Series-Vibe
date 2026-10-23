@@ -108,4 +108,5 @@
     <string name="info_director">Directors</string>
     <string name="info_author">Writers</string>
     <string name="info_country">Country</string>
+    <string name="search_no_streams">No streams available</string>
 </resources>

@@ -6,9 +6,11 @@ import dev.datlag.burningseries.model.TmdbMovie
 import dev.datlag.burningseries.network.MovieStateMachine
 import dev.datlag.burningseries.network.state.MovieAction
 import dev.datlag.burningseries.network.state.MovieState
+import dev.datlag.burningseries.settings.Settings
 import dev.datlag.tooling.compose.ioDispatcher
 import dev.datlag.tooling.decompose.ioScope
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
@@ -23,6 +25,7 @@ class MovieScreenComponent(
 ) : MovieComponent, ComponentContext by componentContext {
 
     private val movieStateMachine by instance<MovieStateMachine>()
+    private val settings by instance<Settings.PlatformAppSettings>()
     override val movieState: StateFlow<MovieState> = movieStateMachine.state.flowOn(
         context = ioDispatcher()
     ).stateIn(
@@ -40,7 +43,8 @@ class MovieScreenComponent(
 
     override fun search(query: String) {
         launchIO {
-            movieStateMachine.dispatch(MovieAction.Search(query))
+            val lang = settings.language.firstOrNull()?.toTmdbLocale() ?: "de-DE"
+            movieStateMachine.dispatch(MovieAction.Search(query, lang))
         }
     }
 

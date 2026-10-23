@@ -26,20 +26,20 @@ class MovieStateMachine(
             inState<MovieState> {
                 onEnterEffect { currentState = it }
                 on<MovieAction.Search> { action, state ->
-                    state.override { MovieState.Loading(action.query) }
+                    state.override { MovieState.Loading(action.query, action.language) }
                 }
             }
             inState<MovieState.Loading> {
                 onEnter { state ->
                     val query = state.snapshot.query
                     val result = suspendCatching {
-                        TMDB.searchMovies(client, apiKey, query)
+                        TMDB.searchMovies(client, apiKey, query, state.snapshot.language)
                     }
                     val movies = result.getOrElse { emptyList() }
 
                     state.override {
                         if (movies.isEmpty()) {
-                            MovieState.Failure(query, result.exceptionOrNull())
+                            MovieState.Failure(query, state.snapshot.language, result.exceptionOrNull())
                         } else {
                             MovieState.Success(query, movies.toImmutableList())
                         }
@@ -49,7 +49,7 @@ class MovieStateMachine(
             inState<MovieState.Failure> {
                 onEnterEffect { crashlytics?.log(it.throwable) }
                 on<MovieAction.Retry> { _, state ->
-                    state.override { MovieState.Loading(state.snapshot.query) }
+                    state.override { MovieState.Loading(state.snapshot.query, state.snapshot.language) }
                 }
             }
         }

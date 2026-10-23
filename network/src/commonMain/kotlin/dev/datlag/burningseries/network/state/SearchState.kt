@@ -1,6 +1,7 @@
 package dev.datlag.burningseries.network.state
 
 import dev.datlag.burningseries.model.SearchItem
+import dev.datlag.burningseries.model.TmdbMovie
 import kotlinx.collections.immutable.ImmutableCollection
 import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.persistentSetOf
@@ -27,6 +28,7 @@ sealed interface SearchState {
     data class Success(
         val allItems: ImmutableSet<SearchItem>,
         val queriedItems: ImmutableSet<SearchItem> = persistentSetOf(),
+        val unmatchedTmdb: ImmutableSet<TmdbMovie> = persistentSetOf(),
     ) : PostLoading {
 
         val queriedGenres: ImmutableSet<String> = allItems.mapNotNull {
@@ -56,5 +58,9 @@ sealed interface SearchState {
 sealed interface SearchAction {
     data object Retry : SearchAction
 
-    data class Query(val query: String?, val genres: Collection<String> = emptySet()) : SearchAction
+    data class Query(
+        val query: String?,
+        val genres: Collection<String> = emptySet(),
+        val language: String = "de-DE"
+    ) : SearchAction
 }

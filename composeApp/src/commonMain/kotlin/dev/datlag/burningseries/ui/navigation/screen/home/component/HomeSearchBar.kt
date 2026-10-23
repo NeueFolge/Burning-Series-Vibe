@@ -69,6 +69,7 @@ import dev.datlag.burningseries.common.rememberIsTv
 import dev.datlag.burningseries.composeapp.generated.resources.Res
 import dev.datlag.burningseries.composeapp.generated.resources.search
 import dev.datlag.burningseries.composeapp.generated.resources.search_movies
+import dev.datlag.burningseries.composeapp.generated.resources.search_no_streams
 import dev.datlag.burningseries.network.state.MovieState
 import dev.datlag.burningseries.network.state.SearchState
 import dev.datlag.burningseries.other.AniFlow
@@ -319,6 +320,13 @@ internal fun HomeSearchBar(component: HomeComponent, selectedTab: Int) {
                                 onClick = { data ->
                                     component.details(data, language)
                                 }
+                            )
+                        }
+                        items(current.unmatchedTmdb.toImmutableList(), key = { "tmdb-${it.id}" }) { movie ->
+                            ListItem(
+                                headlineContent = { Text(movie.displayTitle) },
+                                supportingContent = { Text(stringResource(Res.string.search_no_streams)) },
+                                modifier = Modifier.fillParentMaxWidth()
                             )
                         }
                     }
