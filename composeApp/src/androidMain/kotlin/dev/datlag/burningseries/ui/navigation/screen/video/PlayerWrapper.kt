@@ -207,8 +207,6 @@ class PlayerWrapper(
         override fun onRenderedFirstFrame() {
             super.onRenderedFirstFrame()
 
-            // Playing works, can switch to casting
-            castSupported = true
             onFirstFrame()
         }
     }
@@ -289,6 +287,7 @@ class PlayerWrapper(
 
     @OptIn(InternalCoilApi::class)
     fun play(mediaItem: MediaItem) {
+        castSupported = true
         this.mediaItem = mediaItem
     }
 

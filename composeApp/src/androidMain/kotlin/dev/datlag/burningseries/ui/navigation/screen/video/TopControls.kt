@@ -203,6 +203,9 @@ fun TopControls(
                             },
                             onDismissRequest = {
                                 Kast.Android.passiveDiscovery()
+                                if (connectionState !is ConnectionState.CONNECTED) {
+                                    playerWrapper.player.play()
+                                }
                                 playerWrapper.showControls()
                             },
                             onFinishedRequest = {
@@ -265,6 +268,7 @@ fun TopControls(
                             is ConnectionState.DISCONNECTED -> {
                                 IconButton(
                                     onClick = {
+                                        playerWrapper.player.pause()
                                         Kast.Android.activeDiscovery()
                                         connectDialog.show()
                                         playerWrapper.showControlsFor5Min()

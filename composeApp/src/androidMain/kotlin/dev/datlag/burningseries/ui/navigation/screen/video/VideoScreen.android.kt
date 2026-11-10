@@ -8,6 +8,7 @@ import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.annotation.OptIn
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -219,7 +220,7 @@ actual fun VideoScreen(component: VideoComponent) {
 
             if (castConnectionState is ConnectionState.CONNECTED) {
                 CastingOverlay(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().clickable { playerWrapper.toggleControls() },
                     coverUrl = component.series.coverHref,
                     title = component.episode.mainTitle,
                     deviceName = castDevices.firstOrNull { it.isSelected }?.name
