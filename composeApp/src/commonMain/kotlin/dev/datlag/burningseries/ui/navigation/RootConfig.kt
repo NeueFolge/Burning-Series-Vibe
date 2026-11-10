@@ -39,7 +39,8 @@ sealed class RootConfig {
         val series: Series,
         val episode: Series.Episode,
         val embedUrl: String? = null,
-        val languageValue: String? = null
+        val languageValue: String? = null,
+        val autoWatch: Boolean = false
     ) : RootConfig()
 
     @Serializable

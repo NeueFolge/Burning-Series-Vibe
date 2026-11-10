@@ -31,6 +31,8 @@ internal data object YesMovies : MovieScraper {
         coerceInputValues = true
     }
 
+    override fun browseUrl(query: String): String = BASE_URL
+
     override suspend fun search(client: HttpClient, query: String): List<Movie> {
         val text = suspendCatching {
             client.get("$BASE_URL/searching") {

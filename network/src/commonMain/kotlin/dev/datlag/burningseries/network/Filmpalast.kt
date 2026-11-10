@@ -6,14 +6,17 @@ import dev.datlag.burningseries.network.common.parseGet
 import dev.datlag.tooling.async.suspendCatching
 import io.ktor.client.HttpClient
 import io.ktor.client.request.header
+import io.ktor.http.encodeURLPathPart
 
 internal data object Filmpalast : MovieScraper {
 
     override val source = "filmpalast"
     private const val BASE_URL = "https://filmpalast.to"
 
+    override fun browseUrl(query: String): String = "$BASE_URL/search/title/${query.encodeURLPathPart()}"
+
     override suspend fun search(client: HttpClient, query: String): List<Movie> {
-        val url = "$BASE_URL/search/title/$query"
+        val url = browseUrl(query)
         val doc = suspendCatching {
             Ksoup.parseGet(url, client) {
                 header("User-Agent", BROWSER_UA)

@@ -1,5 +1,6 @@
 package dev.datlag.burningseries.ui.navigation.screen.activate
 
+import android.net.Uri
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
@@ -9,6 +10,7 @@ import kotlinx.collections.immutable.persistentSetOf
 
 class WebViewClient(
     private val allowedHosts: ImmutableSet<String> = persistentSetOf(),
+    private val captureFromHosters: List<String>? = null,
     private val onStreamFound: ((String, Map<String, String>) -> Unit)? = null
 ) : AccompanistWebViewClient() {
 
@@ -25,12 +27,18 @@ class WebViewClient(
                 // Catches Doodstream-style CDN URLs (/dl/hash?md5=…) that carry no file extension.
                 val headers = request.requestHeaders?.toMap() ?: emptyMap()
                 val isRangeRequest = headers["Range"]?.startsWith("bytes=") == true
-                when {
-                    ".m3u8" in url -> onFound(url, headers)
-                    url.endsWith(".mp4") || ".mp4?" in url -> onFound(url, headers)
-                    url.endsWith(".ts") || ".ts?" in url -> onFound(url, headers)
-                    ".mpd" in url -> onFound(url, headers)
-                    isRangeRequest -> onFound(url, headers)
+                val pageHost = headers["Referer"]?.let { Uri.parse(it).host }
+                val fromHoster = captureFromHosters == null || captureFromHosters.any { domain ->
+                    pageHost != null && (pageHost == domain || pageHost.endsWith(".$domain"))
+                }
+                if (fromHoster) {
+                    when {
+                        ".m3u8" in url -> onFound(url, headers)
+                        url.endsWith(".mp4") || ".mp4?" in url -> onFound(url, headers)
+                        url.endsWith(".ts") || ".ts?" in url -> onFound(url, headers)
+                        ".mpd" in url -> onFound(url, headers)
+                        isRangeRequest -> onFound(url, headers)
+                    }
                 }
             }
         }

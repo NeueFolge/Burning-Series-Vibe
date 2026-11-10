@@ -46,6 +46,7 @@ class ActivateScreenComponent(
     override val episode: Series.Episode,
     override val cachedEmbedUrl: String? = null,
     override val languageValue: String? = null,
+    override val autoWatch: Boolean = false,
     private val onBack: () -> Unit,
     private val onWatch: (Series, Series.Episode, ImmutableCollection<DirectLink>) -> Unit
 ) : ActivateComponent, ComponentContext by componentContext {
@@ -121,7 +122,12 @@ class ActivateScreenComponent(
 
         val cleanUrl = url.replace("&amp;", "&")
         val stream = persistentListOf(DirectLink(cleanUrl, headers))
-        success(series = series, episode = episode, stream = stream)
+        if (autoWatch) {
+            streamCapturedFromPlayer = true
+            launchMain { onWatch(series, episode, stream) }
+        } else {
+            success(series = series, episode = episode, stream = stream)
+        }
     }
 
     override fun onScraped(episodeHref: String?, data: String?) {

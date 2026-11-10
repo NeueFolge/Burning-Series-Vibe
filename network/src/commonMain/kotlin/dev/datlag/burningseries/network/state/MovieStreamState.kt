@@ -12,7 +12,8 @@ data class ResolvedStream(
 
 data class ManualEmbed(
     val source: String,
-    val embedUrl: String
+    val host: String?,
+    val url: String
 )
 
 sealed interface MovieStreamState {
@@ -26,7 +27,10 @@ sealed interface MovieStreamState {
         val manualEmbeds: ImmutableList<ManualEmbed> = persistentListOf()
     ) : MovieStreamState
 
-    data class Failure(val hasAnyMatch: Boolean) : MovieStreamState
+    data class Failure(
+        val hasAnyMatch: Boolean,
+        val manualSites: ImmutableList<ManualEmbed> = persistentListOf()
+    ) : MovieStreamState
 }
 
 sealed interface MovieStreamAction {

@@ -1,5 +1,6 @@
 package dev.datlag.burningseries.ui.navigation.screen.activate
 
+import android.net.Uri
 import android.webkit.WebView
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.runtime.LaunchedEffect
@@ -25,6 +26,7 @@ import com.kevinnzou.web.rememberWebViewState
 import dev.datlag.burningseries.composeapp.generated.resources.Res
 import dev.datlag.burningseries.composeapp.generated.resources.finding_stream
 import dev.datlag.burningseries.model.BSUtil
+import dev.datlag.burningseries.network.MovieSources
 import dev.datlag.burningseries.network.state.SaveState
 import dev.datlag.tooling.compose.launchIO
 import dev.datlag.tooling.compose.withMainContext
@@ -81,6 +83,13 @@ actual fun ActivateScreen(component: ActivateComponent) {
                 else -> persistentSetOf(BSUtil.HOST_BS_TO)
             }
         }
+        val captureHosters = remember(component.cachedEmbedUrl, component.autoWatch) {
+            if (component.autoWatch) {
+                MovieSources.HOSTER_DOMAINS + listOfNotNull(component.cachedEmbedUrl?.let { Uri.parse(it).host })
+            } else {
+                null
+            }
+        }
         val state = rememberWebViewState(url)
         val scope = rememberCoroutineScope()
 
@@ -106,6 +115,7 @@ actual fun ActivateScreen(component: ActivateComponent) {
                 captureBackPresses = true,
                 client = WebViewClient(
                     allowedHosts = allowedHosts,
+                    captureFromHosters = captureHosters,
                     onStreamFound = component::onStreamFound
                 ),
                 onCreated = {

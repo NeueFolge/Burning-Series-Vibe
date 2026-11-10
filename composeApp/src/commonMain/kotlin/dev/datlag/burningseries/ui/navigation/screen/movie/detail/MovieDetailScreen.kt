@@ -312,6 +312,22 @@ private fun MovieHero(
 }
 
 @Composable
+private fun ManualActivateButton(label: String, onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Icon(
+            imageVector = Icons.Rounded.PlayArrow,
+            contentDescription = null,
+            modifier = Modifier.size(ButtonDefaults.IconSize)
+        )
+        Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+        Text(label)
+    }
+}
+
+@Composable
 private fun PlaySection(
     streamState: MovieStreamState,
     selectedLanguage: Language?,
@@ -379,18 +395,10 @@ private fun PlaySection(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         streamState.manualEmbeds.forEach { embed ->
-                            Button(
-                                onClick = { onActivate(embed.embedUrl) },
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.PlayArrow,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(ButtonDefaults.IconSize)
-                                )
-                                Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-                                Text(MovieSources.displayName(embed.source))
-                            }
+                            ManualActivateButton(
+                                label = "${embed.host ?: MovieSources.displayName(embed.source)} · ${MovieSources.displayName(embed.source)}",
+                                onClick = { onActivate(embed.url) }
+                            )
                         }
                     }
                 }
@@ -408,6 +416,19 @@ private fun PlaySection(
                         },
                         color = MaterialTheme.colorScheme.error
                     )
+                    if (streamState.manualSites.isNotEmpty()) {
+                        Text(
+                            text = stringResource(Res.string.activate_manually),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        streamState.manualSites.forEach { site ->
+                            ManualActivateButton(
+                                label = MovieSources.displayName(site.source),
+                                onClick = { onActivate(site.url) }
+                            )
+                        }
+                    }
                     FilledTonalButton(onClick = onClear) {
                         Text(stringResource(Res.string.back))
                     }

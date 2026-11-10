@@ -14,6 +14,7 @@ interface ActivateComponent : Component {
     val episode: Series.Episode
     val cachedEmbedUrl: String?
     val languageValue: String?
+    val autoWatch: Boolean
     val saveState: StateFlow<SaveState>
 
     val dialog: Value<ChildSlot<DialogConfig, DialogComponent>>

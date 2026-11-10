@@ -41,6 +41,10 @@ class MovieStreamStateMachine(
                 onEnter { state ->
                     val title = state.snapshot.title
                     val scrapers = ALL_MOVIE_SCRAPERS.filter { it.source in state.snapshot.sources }
+                    val manualSites = ALL_MOVIE_SITES
+                        .filter { it.source in state.snapshot.sources }
+                        .map { ManualEmbed(it.source, null, it.browseUrl(title)) }
+                        .toImmutableList()
 
                     val movieMatches = coroutineScope {
                         scrapers.map { scraper ->
@@ -54,57 +58,50 @@ class MovieStreamStateMachine(
                     }.filterNotNull()
 
                     if (movieMatches.isEmpty()) {
-                        return@onEnter state.override { MovieStreamState.Failure(hasAnyMatch = false) }
+                        return@onEnter state.override {
+                            MovieStreamState.Failure(hasAnyMatch = false, manualSites = manualSites)
+                        }
                     }
 
-                    val results = coroutineScope {
+                    val outcomes = coroutineScope {
                         movieMatches.map { (scraper, movie) ->
                             async {
                                 val embedUrls = suspendCatching { scraper.streams(client, movie.id) }
                                     .getOrElse { emptyList() }
-
-                                val resolved = coroutineScope {
-                                    embedUrls.map { url ->
-                                        async {
-                                            val host = suspendCatching {
-                                                KtorUrl(url).host.removePrefix("www.")
-                                            }.getOrNull()
-                                            suspendCatching { Skeo.resolveStreams(url, client) }
-                                                .getOrElse { emptyList() }
-                                                .map { resolvedUrl ->
-                                                    ResolvedStream(
-                                                        source = scraper.source,
-                                                        host = host,
-                                                        link = DirectLink(resolvedUrl, provider = host)
-                                                    )
-                                                }
-                                        }
-                                    }.awaitAll()
-                                }.flatten()
-
-                                val manual = if (resolved.isEmpty()) {
-                                    embedUrls.map { ManualEmbed(scraper.source, it) }
-                                } else {
-                                    emptyList()
-                                }
-
-                                resolved to manual
+                                embedUrls.map { url ->
+                                    async { resolveEmbed(client, scraper.source, url) }
+                                }.awaitAll()
                             }
-                        }.awaitAll()
+                        }.awaitAll().flatten()
                     }
 
-                    val allResolved = results.flatMap { it.first }
-                    val allManual = results.flatMap { it.second }
+                    val allResolved = outcomes.flatMap { it.streams }.distinctBy { it.link.url }
+                    val allManual = outcomes.mapNotNull { it.manual }
 
                     state.override {
                         if (allResolved.isNotEmpty() || allManual.isNotEmpty()) {
                             MovieStreamState.Success(allResolved.toImmutableList(), allManual.toImmutableList())
                         } else {
-                            MovieStreamState.Failure(hasAnyMatch = true)
+                            MovieStreamState.Failure(hasAnyMatch = true, manualSites = manualSites)
                         }
                     }
                 }
             }
+        }
+    }
+
+    private data class EmbedOutcome(val streams: List<ResolvedStream>, val manual: ManualEmbed?)
+
+    private suspend fun resolveEmbed(client: HttpClient, source: String, url: String): EmbedOutcome {
+        val host = suspendCatching { KtorUrl(url).host.removePrefix("www.") }.getOrNull()
+        val resolved = suspendCatching { Skeo.resolveStreams(url, client) }.getOrElse { emptyList() }
+        return if (resolved.isEmpty()) {
+            EmbedOutcome(emptyList(), ManualEmbed(source, host, url))
+        } else {
+            EmbedOutcome(
+                streams = resolved.map { ResolvedStream(source, host, DirectLink(it, provider = host)) },
+                manual = null
+            )
         }
     }
 }

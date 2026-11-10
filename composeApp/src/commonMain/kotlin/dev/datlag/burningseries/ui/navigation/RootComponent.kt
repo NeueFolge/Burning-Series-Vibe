@@ -157,7 +157,9 @@ class RootComponent(
                     navigation.bringToFront(RootConfig.Video(series, episode, streams.toImmutableSet()))
                 },
                 onActivate = { series, episode, embedUrl, languageValue ->
-                    navigation.bringToFront(RootConfig.Activate(series, episode, embedUrl, languageValue))
+                    navigation.bringToFront(
+                        RootConfig.Activate(series, episode, embedUrl, languageValue, autoWatch = true)
+                    )
                 }
             )
             is RootConfig.Activate -> ActivateScreenComponent(
@@ -167,6 +169,7 @@ class RootComponent(
                 episode = rootConfig.episode,
                 cachedEmbedUrl = rootConfig.embedUrl,
                 languageValue = rootConfig.languageValue,
+                autoWatch = rootConfig.autoWatch,
                 onBack = navigation::pop,
                 onWatch = { series, episode, stream ->
                     navigation.replaceCurrent(RootConfig.Video(series, episode, stream.toImmutableSet()))
