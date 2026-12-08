@@ -34,7 +34,9 @@ import dev.datlag.burningseries.database.common.updateSeriesHref
 import dev.datlag.burningseries.model.BSUtil
 import dev.datlag.burningseries.model.Series
 import dev.datlag.burningseries.model.SeriesData
+import dev.datlag.burningseries.network.BurningSeries as BSNetwork
 import dev.datlag.burningseries.network.EpisodeStateMachine
+import dev.datlag.burningseries.network.SerienStream
 import dev.datlag.burningseries.network.SeriesStateMachine
 import dev.datlag.burningseries.network.TMDB
 import dev.datlag.burningseries.network.common.dispatchIgnoreCollect
@@ -245,6 +247,9 @@ class MediumScreenComponent(
     private val _episodeStills = MutableStateFlow<Map<String, String?>>(emptyMap())
     override val episodeStills: StateFlow<Map<String, String?>> = _episodeStills.asStateFlow()
 
+    private val _randomEpisodeLoading = MutableStateFlow(false)
+    override val randomEpisodeLoading: StateFlow<Boolean> = _randomEpisodeLoading.asStateFlow()
+
     override val focus: MediumComponent.Focus = MediumComponent.Focus.create()
 
     init {
@@ -329,6 +334,36 @@ class MediumScreenComponent(
             } else {
                 val languageValue = successState.firstOrNull()?.series?.currentLanguage?.value
                 episodeStateMachine.dispatchIgnoreCollect(EpisodeAction.Load(episode, languageValue))
+            }
+        }
+    }
+
+    override fun randomEpisode() {
+        if (!_randomEpisodeLoading.compareAndSet(expect = false, update = true)) return
+
+        launchIO {
+            try {
+                val series = successState.firstOrNull()?.series ?: return@launchIO
+                // Load every season, not just the selected one, so the pick is not limited to it.
+                val episodes = if (series.seasons.isEmpty()) {
+                    series.episodes
+                } else {
+                    coroutineScope {
+                        series.seasons.map { season ->
+                            async {
+                                val href = seriesData.toHref(newSeason = season.value)
+                                suspendCatching {
+                                    SerienStream.series(httpClient, href) ?: BSNetwork.series(httpClient, href)
+                                }.getOrNull()?.episodes.orEmpty()
+                            }
+                        }.awaitAll().flatten()
+                    }
+                }
+
+                // ponytail: refetches every season per tap, cache per series if it feels slow
+                episodes.filter { it.hoster.isNotEmpty() }.randomOrNull()?.let { episode(it) }
+            } finally {
+                _randomEpisodeLoading.value = false
             }
         }
     }

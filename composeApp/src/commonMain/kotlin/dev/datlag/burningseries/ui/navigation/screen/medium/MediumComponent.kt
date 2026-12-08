@@ -50,6 +50,7 @@ interface MediumComponent : Component {
     val episodeStills: StateFlow<Map<String, String?>>
 
     val episodeState: StateFlow<EpisodeState>
+    val randomEpisodeLoading: StateFlow<Boolean>
 
     val dialog: Value<ChildSlot<DialogConfig, DialogComponent>>
 
@@ -61,6 +62,7 @@ interface MediumComponent : Component {
     fun season(value: Series.Season)
     fun language(value: Series.Language)
     fun episode(episode: Series.Episode)
+    fun randomEpisode()
     fun episode(combinedEpisode: CombinedEpisode) = episode(combinedEpisode.default)
     fun watched(series: Series, episode: Series.Episode)
     fun watched(series: Series, combinedEpisode: CombinedEpisode) = watched(series, combinedEpisode.default)
