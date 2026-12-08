@@ -2,6 +2,7 @@ package dev.datlag.burningseries.network
 
 import com.freeletics.flowredux.dsl.FlowReduxStateMachine
 import dev.datlag.burningseries.firebase.FirebaseFactory
+import dev.datlag.burningseries.model.BSUtil
 import dev.datlag.burningseries.network.common.resolveStreamUrls
 import dev.datlag.burningseries.network.common.toDirectLinks
 import dev.datlag.burningseries.network.state.EpisodeAction
@@ -72,8 +73,9 @@ class EpisodeStateMachine(
                     // Always try Firebase first — it may have cached embed URLs from a prior activation.
                     // Skipping it for SS episodes was the original bug: SS pages need JS to render the
                     // player, so server-side scraping always returned empty and Firebase was never consulted.
+                    // Stored ids carry the language suffix (see activation save in ActivateScreenComponent), so look up the same keys.
                     val firebaseResult = suspendCatching {
-                        fireStore?.streams(hosterHrefs)
+                        fireStore?.streams(hosterHrefs.map { BSUtil.languageKey(it, state.snapshot.languageValue) })
                     }
                     val lists = firebaseResult.getOrNull()
 
