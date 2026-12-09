@@ -101,6 +101,13 @@ internal fun HomeSearchBar(component: HomeComponent, selectedTab: Int) {
     var isActive by remember(selectedTab) { mutableStateOf(if (isMovieTab) false else searchState.hasQueryItems) }
     val isDesktopOrTv = Platform.isDesktop || Platform.rememberIsTv()
     val filterSearch = remember { mutableStateListOf<String>() }
+    val isEnabled = isMovieTab || searchState.isSuccess
+    val changeActive = { active: Boolean ->
+        if (active && !isMovieTab && searchState.isError) {
+            component.retryLoadingSearch()
+        }
+        isActive = active
+    }
 
     DockedSearchBar(
         modifier = Modifier
@@ -116,15 +123,8 @@ internal fun HomeSearchBar(component: HomeComponent, selectedTab: Int) {
             }
         },
         active = isActive,
-        enabled = if (isMovieTab) true else searchState.isSuccess,
-        onActiveChange = {
-            if (it && !isMovieTab) {
-                if (searchState.isError) {
-                    component.retryLoadingSearch()
-                }
-            }
-            isActive = it
-        },
+        enabled = isEnabled,
+        onActiveChange = changeActive,
         onSearch = {
             query = it
             if (isMovieTab) {
@@ -148,7 +148,7 @@ internal fun HomeSearchBar(component: HomeComponent, selectedTab: Int) {
             } else {
                 IconButton(
                     onClick = {
-                        if (!isMovieTab) component.search(query, filterSearch)
+                        if (isEnabled) changeActive(true)
                     }
                 ) {
                     Icon(

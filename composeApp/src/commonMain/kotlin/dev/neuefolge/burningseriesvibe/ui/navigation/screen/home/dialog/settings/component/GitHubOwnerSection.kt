@@ -34,7 +34,7 @@ fun GitHubOwnerSection(
             .defaultMinSize(minHeight = ButtonDefaults.MinHeight)
             .clip(Platform.shapes().medium)
             .onClick {
-                uriHandler.openUri(Constants.GITHUB_OWNER)
+                uriHandler.openUri(Constants.GITHUB_DATLAG)
             },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
