@@ -18,7 +18,7 @@ plugins {
     alias(libs.plugins.serialization)
 }
 
-val artifact = "dev.datlag.burningseries"
+val artifact = "dev.neuefolge.burningseriesvibe"
 val appVersion = "7.0.0"
 val appVersionCode = 700
 
@@ -171,7 +171,7 @@ android {
     namespace = artifact
 
     defaultConfig {
-        applicationId = "dev.neuefolge.burningseriesvibe"
+        applicationId = artifact
         minSdk = 23
         targetSdk = 37
         versionCode = appVersionCode

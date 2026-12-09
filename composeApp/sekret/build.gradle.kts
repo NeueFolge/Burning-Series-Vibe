@@ -79,7 +79,7 @@ kotlin {
 
 android {
     compileSdkVersion("android-37.0")
-    namespace = "dev.datlag.burningseries.sekret"
+    namespace = "dev.neuefolge.burningseriesvibe.sekret"
 
     defaultConfig {
         minSdk = 23

@@ -94,7 +94,7 @@
 
         <meta-data
             android:name="com.google.android.gms.cast.framework.OPTIONS_PROVIDER_CLASS_NAME"
-            android:value="dev.datlag.burningseries.other.CastOptionsProvider" />
+            android:value="dev.neuefolge.burningseriesvibe.other.CastOptionsProvider" />
 
         <meta-data
             android:name="instantapps.clients.allowed"

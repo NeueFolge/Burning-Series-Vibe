@@ -45,7 +45,7 @@ dependencies {
 
 android {
     compileSdkVersion("android-37.0")
-    namespace = "dev.datlag.burningseries.firebase"
+    namespace = "dev.neuefolge.burningseriesvibe.firebase"
 
     defaultConfig {
         minSdk = 23

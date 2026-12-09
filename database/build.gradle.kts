@@ -36,7 +36,7 @@ kotlin {
 sqldelight {
     databases {
         create("BurningSeries") {
-            packageName.set("dev.datlag.burningseries.database")
+            packageName.set("dev.neuefolge.burningseriesvibe.database")
             srcDirs("src/commonMain/bs")
         }
     }
@@ -44,7 +44,7 @@ sqldelight {
 
 android {
     compileSdkVersion("android-37.0")
-    namespace = "dev.datlag.burningseries.database"
+    namespace = "dev.neuefolge.burningseriesvibe.database"
 
     defaultConfig {
         minSdk = 23

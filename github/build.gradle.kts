@@ -6,7 +6,7 @@ plugins {
     alias(libs.plugins.ktorfit)
 }
 
-val artifact = "dev.datlag.burningseries.github"
+val artifact = "dev.neuefolge.burningseriesvibe.github"
 
 kotlin {
     jvmToolchain(21)

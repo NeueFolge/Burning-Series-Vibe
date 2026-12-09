@@ -28,7 +28,7 @@ kotlin {
 
 android {
     compileSdkVersion("android-37.0")
-    namespace = "dev.datlag.burningseries.model"
+    namespace = "dev.neuefolge.burningseriesvibe.model"
     sourceSets {
         getByName("main") {
             aidl.srcDirs("src/androidMain/aidl")
