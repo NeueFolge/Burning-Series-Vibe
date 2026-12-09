@@ -1,4 +1,4 @@
-rootProject.name = "Burning-Series"
+rootProject.name = "Burning-Series-Vibe"
 include(":composeApp", ":composeApp:sekret")
 include(":settings")
 include(":model")

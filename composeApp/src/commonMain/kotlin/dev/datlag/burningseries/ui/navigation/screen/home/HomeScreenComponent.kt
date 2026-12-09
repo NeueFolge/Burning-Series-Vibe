@@ -22,7 +22,7 @@ import dev.datlag.burningseries.database.common.favoriteTmdbSeriesOneShot
 import dev.datlag.burningseries.database.common.favoritesSeries
 import dev.datlag.burningseries.database.common.favoritesSeriesOneShot
 import dev.datlag.burningseries.database.common.seriesFullHref
-import dev.datlag.burningseries.github.model.UserAndRelease
+import dev.datlag.burningseries.github.model.GitHubRelease
 import dev.datlag.burningseries.model.BSUtil
 import dev.datlag.burningseries.model.Series
 import dev.datlag.burningseries.model.SeriesData
@@ -39,7 +39,7 @@ import dev.datlag.burningseries.network.state.SearchState
 import dev.datlag.burningseries.network.state.TmdbMovieHomeAction
 import dev.datlag.burningseries.network.state.TmdbMovieHomeState
 import dev.datlag.burningseries.other.K2Kast
-import dev.datlag.burningseries.other.UserHelper
+import dev.datlag.burningseries.other.UpdateChecker
 import dev.datlag.burningseries.settings.Settings
 import dev.datlag.burningseries.settings.model.Language
 import dev.datlag.burningseries.ui.navigation.DialogComponent
@@ -127,8 +127,8 @@ class HomeScreenComponent(
         initialValue = null
     )
 
-    private val userHelper by instance<UserHelper>()
-    override val release: Flow<UserAndRelease.Release?> = userHelper.release
+    private val updateChecker by instance<UpdateChecker>()
+    override val release: Flow<GitHubRelease?> = updateChecker.release
     override val displayRelease: MutableStateFlow<Boolean> = MutableStateFlow(true)
 
     private val dialogNavigation = SlotNavigation<DialogConfig>()
@@ -272,7 +272,7 @@ class HomeScreenComponent(
         dialogNavigation.activate(DialogConfig.Settings)
     }
 
-    override fun release(release: UserAndRelease.Release) {
+    override fun release(release: GitHubRelease) {
         dialogNavigation.activate(DialogConfig.Release(release))
     }
 

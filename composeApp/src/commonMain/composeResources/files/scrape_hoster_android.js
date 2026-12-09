@@ -1,5 +1,5 @@
 (function() {
-    const requestedLang = (typeof window.__mimasuLang === "string" ? window.__mimasuLang : "").toLowerCase();
+    const requestedLang = (typeof window.__bsvLang === "string" ? window.__bsvLang : "").toLowerCase();
     if (requestedLang === "en") {
         const englishBox = Array.from(document.querySelectorAll("button.link-box[data-play-url]"))
             .find(b => b.getAttribute("data-language-label") === "Englisch" || b.querySelector("use[href='#icon-flag-english']"));

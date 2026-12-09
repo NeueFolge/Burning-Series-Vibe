@@ -2,8 +2,6 @@ package dev.datlag.burningseries.ui.navigation.screen.home.dialog.settings
 
 import androidx.compose.runtime.Composable
 import com.arkivanov.decompose.ComponentContext
-import dev.datlag.burningseries.github.model.UserAndRelease
-import dev.datlag.burningseries.other.UserHelper
 import dev.datlag.burningseries.other.applyAppLocale
 import dev.datlag.burningseries.settings.Settings
 import dev.datlag.burningseries.settings.model.Language
@@ -23,9 +21,6 @@ class SettingsDialogComponent(
 
     private val settings by instance<Settings.PlatformAppSettings>()
     override val language: Flow<Language?> = settings.language.flowOn(ioDispatcher())
-
-    private val userHelper by instance<UserHelper>()
-    override val user: Flow<UserAndRelease.User?> = userHelper.user
 
     @Composable
     override fun render() {

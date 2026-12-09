@@ -47,7 +47,7 @@ import dev.datlag.burningseries.composeapp.generated.resources.install
 import dev.datlag.burningseries.composeapp.generated.resources.release_text_1
 import dev.datlag.burningseries.composeapp.generated.resources.release_text_2
 import dev.datlag.burningseries.composeapp.generated.resources.view
-import dev.datlag.burningseries.github.model.UserAndRelease
+import dev.datlag.burningseries.github.model.GitHubRelease
 import dev.datlag.burningseries.other.Constants
 import dev.datlag.burningseries.other.DownloadManager
 import dev.datlag.tooling.Platform
@@ -165,7 +165,7 @@ actual fun ReleaseDialog(component: ReleaseComponent) {
 }
 
 @Composable
-private fun ViewButton(release: UserAndRelease.Release) {
+private fun ViewButton(release: GitHubRelease) {
     val uriHandler = LocalUriHandler.current
 
     TextButton(

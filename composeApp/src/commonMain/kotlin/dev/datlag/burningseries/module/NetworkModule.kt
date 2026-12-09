@@ -7,11 +7,6 @@ import coil3.memory.MemoryCache
 import coil3.network.ktor3.KtorNetworkFetcherFactory
 import coil3.request.crossfade
 import coil3.svg.SvgDecoder
-import com.apollographql.apollo.ApolloClient
-import com.apollographql.apollo.api.http.HttpRequest
-import com.apollographql.apollo.api.http.HttpResponse
-import com.apollographql.apollo.network.http.HttpInterceptor
-import com.apollographql.apollo.network.http.HttpInterceptorChain
 import de.jensklingenberg.ktorfit.ktorfit
 import dev.datlag.burningseries.BuildKonfig
 import dev.datlag.burningseries.Sekret
@@ -28,7 +23,7 @@ import dev.datlag.burningseries.network.SeriesStateMachine
 import dev.datlag.burningseries.network.TMDB
 import dev.datlag.burningseries.network.TmdbHomeStateMachine
 import dev.datlag.burningseries.other.SyncHelper
-import dev.datlag.burningseries.other.UserHelper
+import dev.datlag.burningseries.other.UpdateChecker
 import dev.datlag.tooling.compose.ioDispatcher
 import io.ktor.client.HttpClient
 import kotlinx.serialization.json.Json
@@ -38,16 +33,11 @@ import org.kodein.di.bindProvider
 import org.kodein.di.bindSingleton
 import org.kodein.di.instance
 import org.kodein.di.instanceOrNull
-import org.publicvalue.multiplatform.oidc.ExperimentalOpenIdConnect
-import org.publicvalue.multiplatform.oidc.OpenIdConnectClient
-import org.publicvalue.multiplatform.oidc.flows.CodeAuthFlowFactory
-import org.publicvalue.multiplatform.oidc.flows.CodeAuthFlow
 
 data object NetworkModule {
 
     const val NAME = "NetworkModule"
 
-    @OptIn(ExperimentalOpenIdConnect::class)
     val di = DI.Module(NAME) {
         import(DatabaseModule.di)
 
@@ -136,7 +126,7 @@ data object NetworkModule {
             OpenSubtitles(
                 client = instance(),
                 apiKey = runCatching { Sekret.openSubtitlesApiKey(BuildKonfig.packageName) }.getOrNull() ?: "",
-                userAgent = "Mimasu v7.0.0"
+                userAgent = instanceOrNull<String>("APP_VERSION")?.let { "Burning Series Vibe v$it" } ?: "Burning Series Vibe"
             )
         }
         bindProvider<SaveStateMachine> {
@@ -155,33 +145,15 @@ data object NetworkModule {
             }
             ktorfit.createGitHub()
         }
-        bindSingleton<OpenIdConnectClient> {
-            OpenIdConnectClient {
-                endpoints {
-                    authorizationEndpoint = "https://github.com/login/oauth/authorize"
-                    tokenEndpoint = "https://github.com/login/oauth/access_token"
-                }
-
-                clientId = runCatching { Sekret.githubClientId(BuildKonfig.packageName) }.getOrNull() ?: ""
-                clientSecret = runCatching { Sekret.githubClientSecret(BuildKonfig.packageName) }.getOrNull() ?: ""
-                scope = "read:user"
-            }
-        }
-        bindProvider<CodeAuthFlow> {
-            instance<CodeAuthFlowFactory>().createAuthFlow(instance())
-        }
-        bindSingleton<UserHelper> {
-            UserHelper(
+        bindSingleton<UpdateChecker> {
+            UpdateChecker(
                 github = instance(),
-                appVersion = instanceOrNull("APP_VERSION"),
-                oidcClient = instance(),
-                tokenStore = instance()
+                appVersion = instanceOrNull("APP_VERSION")
             )
         }
         bindSingleton<SyncHelper> {
             SyncHelper(
-                appSettings = instance(),
-                userSettings = instance()
+                appSettings = instance()
             )
         }
     }

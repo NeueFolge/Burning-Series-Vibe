@@ -7,10 +7,6 @@ kotlin {
     jvmToolchain(21)
     jvm()
 
-    iosX64()
-    iosArm64()
-    iosSimulatorArm64()
-
     applyDefaultHierarchyTemplate()
 
     sourceSets {
@@ -22,7 +18,6 @@ kotlin {
             implementation(libs.serialization.protobuf)
             implementation(libs.tooling)
             implementation(libs.datetime)
-            implementation(libs.oidc.tokenstore)
             implementation(libs.napier)
         }
     }

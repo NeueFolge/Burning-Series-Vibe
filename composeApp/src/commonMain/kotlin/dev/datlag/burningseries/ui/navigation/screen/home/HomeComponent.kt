@@ -5,7 +5,7 @@ import androidx.compose.ui.graphics.Color
 import com.arkivanov.decompose.router.slot.ChildSlot
 import com.arkivanov.decompose.value.Value
 import dev.datlag.burningseries.database.ExtendedSeries
-import dev.datlag.burningseries.github.model.UserAndRelease
+import dev.datlag.burningseries.github.model.GitHubRelease
 import dev.datlag.burningseries.model.Series
 import dev.datlag.burningseries.model.SeriesData
 import dev.datlag.burningseries.network.state.EpisodeState
@@ -36,7 +36,7 @@ interface HomeComponent : K2KastComponent {
 
     val selectedTab: MutableStateFlow<Int>
 
-    val release: Flow<UserAndRelease.Release?>
+    val release: Flow<GitHubRelease?>
     val displayRelease: StateFlow<Boolean>
 
     val dialog: Value<ChildSlot<DialogConfig, DialogComponent>>
@@ -48,7 +48,7 @@ interface HomeComponent : K2KastComponent {
     fun retryLoadingSearch()
     fun toggleFavorites()
     fun settings()
-    fun release(release: UserAndRelease.Release)
+    fun release(release: GitHubRelease)
     fun showQrCode()
 
     val k2KastState: Flow<EpisodeState>

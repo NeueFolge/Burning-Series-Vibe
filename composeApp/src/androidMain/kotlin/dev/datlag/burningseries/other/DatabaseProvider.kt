@@ -5,6 +5,7 @@ import android.content.ContentValues
 import android.content.UriMatcher
 import android.database.Cursor
 import android.net.Uri
+import dev.datlag.burningseries.BuildConfig
 import dev.datlag.burningseries.database.DriverFactory
 
 class DatabaseProvider : ContentProvider() {
@@ -103,7 +104,8 @@ class DatabaseProvider : ContentProvider() {
     }
 
     companion object {
-        const val PROVIDER_NAME = "dev.datlag.burningseries.provider"
+        // must match android:authorities in the manifest
+        val PROVIDER_NAME = "${BuildConfig.APPLICATION_ID}.provider"
         const val SERIES_URI_CODE = 1337
         const val EPISODES_URI_CODE = 1338
     }

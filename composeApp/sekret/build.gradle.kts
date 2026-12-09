@@ -33,21 +33,6 @@ kotlin {
         }
     }
 
-    iosArm64 {
-        binaries {
-            sharedLib()
-        }
-    }
-    iosSimulatorArm64 {
-        binaries {
-            sharedLib()
-        }
-    }
-    iosX64 {
-        binaries {
-            sharedLib()
-        }
-    }
     androidNativeX86 {
         binaries {
             sharedLib()

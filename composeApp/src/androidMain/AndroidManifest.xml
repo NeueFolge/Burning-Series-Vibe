@@ -9,11 +9,7 @@
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
-    <permission android:name="dev.datlag.burningseries.READ_DATABASE" />
-
-    <queries>
-        <package android:name="dev.datlag.aniflow" />
-    </queries>
+    <permission android:name="${applicationId}.READ_DATABASE" />
 
     <uses-feature
         android:name="android.hardware.wifi"
@@ -117,19 +113,12 @@
             android:exported="true" />
 
         <provider
-            android:authorities="dev.datlag.burningseries.provider"
+            android:authorities="${applicationId}.provider"
             android:name=".other.DatabaseProvider"
             android:enabled="true"
             android:exported="true"
-            android:readPermission="dev.datlag.burningseries.READ_DATABASE"
+            android:readPermission="${applicationId}.READ_DATABASE"
             android:grantUriPermissions="true" />
-
-        <service android:name=".other.MimasuUpdateService"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="dev.datlag.mimasu.core.update.IUpdateService" />
-            </intent-filter>
-        </service>
     </application>
 
 </manifest>

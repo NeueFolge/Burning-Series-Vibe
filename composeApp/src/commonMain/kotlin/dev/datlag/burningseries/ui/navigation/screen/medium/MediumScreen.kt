@@ -66,10 +66,7 @@ import dev.datlag.burningseries.common.rememberIsTv
 import dev.datlag.burningseries.common.scrollUpVisible
 import dev.datlag.burningseries.network.state.EpisodeState
 import dev.datlag.burningseries.network.state.SeriesState
-import dev.datlag.burningseries.other.AniFlow
-import dev.datlag.burningseries.other.isInstalled
 import dev.datlag.burningseries.ui.custom.ErrorContent
-import dev.datlag.burningseries.ui.navigation.screen.medium.component.AniFlowCard
 import dev.datlag.burningseries.ui.navigation.screen.medium.component.CoverSection
 import dev.datlag.burningseries.ui.navigation.screen.medium.component.DescriptionSection
 import dev.datlag.burningseries.ui.navigation.screen.medium.component.EpisodeItem
@@ -161,8 +158,6 @@ fun MediumScreen(component: MediumComponent, updater: SchemeTheme.Updater?) {
         }
     ) { padding ->
         val isAnime by component.seriesIsAnime.collectAsStateWithLifecycle(component.initialIsAnime)
-        val isAndroidPhone = Platform.isAndroidJvm && !Platform.rememberIsTv()
-        val isAniFlowInstalled = AniFlow.isInstalled()
         val episodes by component.combinedEpisodes.collectAsStateWithLifecycle(persistentListOf())
         val episodeStills by component.episodeStills.collectAsStateWithLifecycle(emptyMap())
 
@@ -192,11 +187,6 @@ fun MediumScreen(component: MediumComponent, updater: SchemeTheme.Updater?) {
                             next = component.focus.descriptionExtender
                         }
                 )
-            }
-            if (isAndroidPhone && !isAniFlowInstalled) {
-                item {
-                    AniFlowCard(modifier = Modifier.fillParentMaxWidth().padding(horizontal = 16.dp).padding(top = 8.dp))
-                }
             }
             item {
                 DescriptionSection(

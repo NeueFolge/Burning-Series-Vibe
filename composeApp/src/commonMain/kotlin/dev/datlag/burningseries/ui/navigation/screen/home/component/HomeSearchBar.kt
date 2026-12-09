@@ -72,7 +72,6 @@ import dev.datlag.burningseries.composeapp.generated.resources.search_movies
 import dev.datlag.burningseries.composeapp.generated.resources.search_no_streams
 import dev.datlag.burningseries.network.state.MovieState
 import dev.datlag.burningseries.network.state.SearchState
-import dev.datlag.burningseries.other.AniFlow
 import dev.datlag.burningseries.ui.navigation.screen.home.HomeComponent
 import dev.datlag.tooling.Platform
 import dev.datlag.tooling.compose.onClick
@@ -83,7 +82,6 @@ import org.jetbrains.compose.resources.stringResource
 import dev.datlag.burningseries.MokoRes
 import dev.datlag.burningseries.composeapp.generated.resources.error
 import dev.datlag.burningseries.composeapp.generated.resources.loading
-import dev.datlag.burningseries.other.isInstalled
 import dev.datlag.tooling.compose.platform.PlatformFilterChip
 import dev.datlag.tooling.compose.platform.PlatformIcon
 import dev.datlag.tooling.compose.platform.PlatformSelectableChipBorder
@@ -148,11 +146,16 @@ internal fun HomeSearchBar(component: HomeComponent, selectedTab: Int) {
                     )
                 }
             } else {
-                AniFlowIconButton(
+                IconButton(
                     onClick = {
                         if (!isMovieTab) component.search(query, filterSearch)
                     }
-                )
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Search,
+                        contentDescription = null
+                    )
+                }
             }
         },
         placeholder = {

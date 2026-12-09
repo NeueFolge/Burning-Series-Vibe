@@ -65,17 +65,6 @@ kotlin {
     androidTarget()
     jvm()
 
-    /*listOf(
-        iosX64(),
-        iosArm64(),
-        iosSimulatorArm64()
-    ).forEach {
-        it.binaries.framework {
-            baseName = "ComposeApp"
-            isStatic = true
-        }
-    }*/
-
     applyDefaultHierarchyTemplate()
 
     sourceSets {
@@ -121,7 +110,6 @@ kotlin {
             implementation(libs.nanoid)
             implementation(libs.serialization.json)
             implementation(libs.serialization.protobuf)
-            implementation(libs.oidc)
             implementation(libs.aboutlibraries)
             implementation("com.maxkeppeler.sheets-compose-dialogs:core:1.3.0")
             implementation("com.maxkeppeler.sheets-compose-dialogs:option:1.3.0")
@@ -183,7 +171,7 @@ android {
     namespace = artifact
 
     defaultConfig {
-        applicationId = artifact
+        applicationId = "dev.neuefolge.burningseriesvibe"
         minSdk = 23
         targetSdk = 37
         versionCode = appVersionCode
@@ -191,10 +179,6 @@ android {
 
         multiDexEnabled = true
         vectorDrawables.useSupportLibrary = true
-
-        addManifestPlaceholders(
-            mapOf("oidcRedirectScheme" to "burningseries")
-        )
     }
     packaging {
         resources {
@@ -228,10 +212,10 @@ compose {
             }
 
             nativeDistributions {
-                packageName = "Burning-Series"
+                packageName = "Burning-Series-Vibe"
                 packageVersion = appVersion
-                description = "Watch any series from Burning-Series using this (unofficial) app."
-                copyright = "© 2020 Jeff Retz (DatLag). All rights reserved."
+                description = "Watch series from Burning Series using this unofficial app."
+                copyright = "© 2020 Jeff Retz (DatLag), © 2026 NeueFolge. Licensed under GPL-3.0."
                 licenseFile.set(rootProject.file("LICENSE"))
 
                 outputBaseDir.set(rootProject.layout.buildDirectory.asFile.get().resolve("release"))
@@ -252,12 +236,12 @@ compose {
                 linux {
                     iconFile.set(File(rootProject.project("composeApp").projectDir, "src/commonMain/moko-resources/assets/png/launcher_128.png"))
                     rpmLicenseType = "GPL-3.0"
-                    debMaintainer = "Jeff Retz (DatLag)"
+                    debMaintainer = "NeueFolge"
                     appCategory = "Video"
                 }
                 windows {
                     iconFile.set(File(rootProject.project("composeApp").projectDir, "src/commonMain/moko-resources/assets/ico/launcher_128.ico"))
-                    upgradeUuid = "3487d337-1ef5-4e01-87cb-d1ede6e10752"
+                    upgradeUuid = "9a52c0b6-aac5-436c-b3a9-8d788ab8ae3a"
                 }
                 macOS {
                     iconFile.set(File(rootProject.project("composeApp").projectDir, "src/commonMain/moko-resources/assets/icns/launcher.icns"))
@@ -267,7 +251,6 @@ compose {
             }
         }
     }
-    web { }
 }
 
 fun getHost(): Host {

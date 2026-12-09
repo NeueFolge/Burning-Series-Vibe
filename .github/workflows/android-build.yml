@@ -26,9 +26,7 @@ jobs:
 
       - name: Create Sekrets
         run: |
-          # keys must exist because the code references them; "placeholder" makes the app skip that feature
-          ./gradlew createSekretProperties -Pkey=githubClientId -Pvalue=placeholder;
-          ./gradlew createSekretProperties -Pkey=githubClientSecret -Pvalue=placeholder;
+          # keys must exist because the code references them; "placeholder" makes the app skip Firebase
           ./gradlew createSekretProperties -Pkey=firebaseProject -Pvalue=placeholder;
           ./gradlew createSekretProperties -Pkey=firebaseApplication -Pvalue=placeholder;
           ./gradlew createSekretProperties -Pkey=firebaseApiKey -Pvalue=placeholder;
@@ -91,4 +89,6 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.event.release.tag_name }}
-          files: composeApp/release/*.apk
+          files: |
+            composeApp/release/*.apk
+            composeApp/release/*.aab

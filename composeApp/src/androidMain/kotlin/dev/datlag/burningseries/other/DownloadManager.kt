@@ -10,7 +10,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.core.net.toUri
 import dev.datlag.burningseries.github.model.Asset
-import dev.datlag.burningseries.github.model.UserAndRelease
+import dev.datlag.burningseries.github.model.GitHubRelease
 import dev.datlag.tooling.async.suspendCatching
 import dev.datlag.tooling.compose.launchIO
 import dev.datlag.tooling.compose.withIOContext

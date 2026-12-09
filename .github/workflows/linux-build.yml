@@ -1,0 +1,74 @@
+name: Build Linux Packages
+
+on:
+  workflow_dispatch:
+
+jobs:
+  linux-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Setup Ubuntu
+        continue-on-error: true
+        run: sudo apt-get install -y fuse3; sudo apt-get install -y fuse
+
+      - name: Create Sekrets
+        run: |
+          # keys must exist because the code references them; "placeholder" makes the app skip Firebase
+          ./gradlew createSekretProperties -Pkey=firebaseProject -Pvalue=placeholder;
+          ./gradlew createSekretProperties -Pkey=firebaseApplication -Pvalue=placeholder;
+          ./gradlew createSekretProperties -Pkey=firebaseApiKey -Pvalue=placeholder;
+          ./gradlew createSekretProperties -Pkey=tmdbApiKey -Pvalue=${{ secrets.TMDB_API_KEY }};
+          ./gradlew createSekretProperties -Pkey=openSubtitlesApiKey -Pvalue=${{ secrets.OPEN_SUBTITLES_API_KEY }}
+
+      - name: Generate Sekrets
+        run: ./gradlew composeApp:generateSekret
+
+      - name: Build Sekret binary
+        run: ./gradlew composeApp:createSekretNativeBinary
+
+      - name: Copy Sekrets
+        run: ./gradlew composeApp:copySekretNativeBinary
+
+      - name: Build
+        continue-on-error: true
+        run: ./gradlew build
+
+      - name: Package deb, AppImage and uber jar
+        run: ./gradlew composeApp:packageDeb composeApp:packageAppImage composeApp:packageUberJarForCurrentOS
+
+      - name: Create AppImage and tarball
+        run: |
+          APP=Burning-Series-Vibe
+          IMG=./build/release/main/image
+          mkdir -p $IMG/$APP/usr
+          curl --request GET --url https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage --location --output $IMG/appimagetool.AppImage
+          curl --request GET --url https://github.com/AppImage/AppImageKit/releases/download/continuous/AppRun-x86_64 --location --output $IMG/$APP/AppRun
+          chmod +x $IMG/appimagetool.AppImage $IMG/$APP/AppRun
+          cp ./composeApp/$APP.desktop $IMG/$APP/
+          cp ./build/release/main/app/$APP/lib/$APP.png $IMG/$APP/
+          cp -r ./build/release/main/app/$APP/bin $IMG/$APP/usr/
+          cp -r ./build/release/main/app/$APP/lib $IMG/$APP/usr/
+          $IMG/appimagetool.AppImage $IMG/$APP $IMG/$APP-${{ github.ref_name }}-x86_64.AppImage
+          tar cJf ./build/release/main/app/$APP.tar.xz ./build/release/main/app/$APP
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          path: |
+            build/release/main/app/Burning-Series-Vibe.tar.xz
+            build/release/main/image/Burning-Series-Vibe-*-x86_64.AppImage
+            build/release/main/deb/*.deb
+            composeApp/build/compose/jars/Burning-Series-Vibe-*.jar
+          retention-days: 1

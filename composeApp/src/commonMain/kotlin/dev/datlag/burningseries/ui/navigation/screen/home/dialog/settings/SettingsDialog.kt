@@ -25,7 +25,6 @@ import dev.datlag.burningseries.ui.navigation.screen.home.dialog.settings.compon
 import dev.datlag.burningseries.ui.navigation.screen.home.dialog.settings.component.InfoSection
 import dev.datlag.burningseries.ui.navigation.screen.home.dialog.settings.component.LanguageSection
 import dev.datlag.burningseries.ui.navigation.screen.home.dialog.settings.component.SyncSection
-import dev.datlag.tooling.decompose.lifecycle.collectAsStateWithLifecycle
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -47,8 +46,6 @@ fun SettingsDialog(component: SettingsComponent) {
         contentWindowInsets = { insets },
         sheetState = sheetState
     ) {
-        val userState by component.user.collectAsStateWithLifecycle(null)
-
         LazyColumn(
             modifier = Modifier.fillMaxWidth(),
             contentPadding = bottomPadding.merge(16.dp),
@@ -57,7 +54,6 @@ fun SettingsDialog(component: SettingsComponent) {
             item {
                 InfoSection(
                     dismissVisible = sheetState.isFullyExpandedOrTargeted(forceFullExpand = true),
-                    user = userState,
                     modifier = Modifier.fillParentMaxWidth(),
                     onDismiss = component::dismiss
                 )

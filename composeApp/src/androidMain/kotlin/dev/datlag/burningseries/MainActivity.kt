@@ -49,8 +49,6 @@ import kotlinx.coroutines.runBlocking
 import org.kodein.di.DIAware
 import org.kodein.di.instance
 import org.kodein.di.instanceOrNull
-import org.publicvalue.multiplatform.oidc.appsupport.AndroidCodeAuthFlowFactory
-import org.publicvalue.multiplatform.oidc.appsupport.CodeAuthFlowFactory
 
 class MainActivity : AppCompatActivity() {
 
@@ -82,7 +80,6 @@ class MainActivity : AppCompatActivity() {
         val lifecycleOwner = object : LifecycleOwner {
             override val lifecycle: Lifecycle = essentyLifecycle()
         }
-        val authFactory by di.instance<AndroidCodeAuthFlowFactory>()
         val httpClient by di.instance<HttpClient>()
         val appContext by di.instanceOrNull<Context>()
 
@@ -96,7 +93,6 @@ class MainActivity : AppCompatActivity() {
             seriesHref = intent.data?.findSeries()
         )
 
-        authFactory.registerActivity(this)
         Kast.setup(this)
         DownloadManager.setClient(httpClient).setFile(appContext ?: this)
         DomainVerifier.verify(this)

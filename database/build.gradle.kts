@@ -30,10 +30,6 @@ kotlin {
         jvmMain.get().dependencies {
             implementation(libs.sqldelight.jvm)
         }
-
-        iosMain.get().dependencies {
-            implementation(libs.sqldelight.native)
-        }
     }
 }
 

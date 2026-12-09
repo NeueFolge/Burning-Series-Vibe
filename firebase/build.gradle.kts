@@ -9,21 +9,6 @@ kotlin {
     jvm()
     androidTarget()
 
-    iosX64()
-    iosArm64()
-    iosSimulatorArm64()
-
-    linuxX64()
-    linuxArm64()
-
-    mingwX64()
-
-    js {
-        nodejs()
-        browser()
-        binaries.executable()
-    }
-
     applyDefaultHierarchyTemplate()
 
     sourceSets {
@@ -37,8 +22,6 @@ kotlin {
 
             androidMain.orNull?.dependsOn(this)
             jvmMain.orNull?.dependsOn(this)
-            iosMain.orNull?.dependsOn(this)
-            jsMain.orNull?.dependsOn(this)
 
             dependencies {
                 implementation(libs.firebase.auth)
@@ -52,10 +35,6 @@ kotlin {
         }
         jvmMain.dependencies {
             implementation(libs.firebase.java)
-        }
-
-        iosMain.dependencies {
-            implementation(libs.firebase.crashlytics)
         }
     }
 }

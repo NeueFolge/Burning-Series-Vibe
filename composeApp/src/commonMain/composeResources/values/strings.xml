@@ -1,7 +1,5 @@
 <resources>
-    <string name="app_name">Burning-Series</string>
-    <string name="home">Home</string>
-    <string name="sponsor">Sponsor</string>
+    <string name="app_name">Burning Series Vibe</string>
     <string name="favorites">Favorites</string>
     <string name="select_default_language">Default Language</string>
     <string name="select_default_language_text">This language will be preferred when you watch series</string>
@@ -9,8 +7,6 @@
     <string name="german">German</string>
     <string name="welcome_to">Welcome to</string>
     <string name="lets_go">Let's Go</string>
-    <string name="aniflow">Mimasu</string>
-    <string name="aniflow_subtitle">Discover, track, and bookmark your favorite movies and TV shows.</string>
     <string name="description">Description</string>
     <string name="season_placeholder">Season %1$d</string>
     <string name="select_season">Select Season</string>
@@ -18,7 +14,6 @@
     <string name="cast">Cast</string>
     <string name="subtitles">Subtitles</string>
     <string name="subtitles_off">Off</string>
-    <string name="casting_not_supported">Casting is not supported on this device yet.</string>
     <string name="casting_to">Casting to %1$s</string>
     <string name="casting">Casting</string>
     <string name="back">Back</string>
@@ -40,14 +35,6 @@
     <string name="watch">Watch</string>
     <string name="close">Close</string>
     <string name="search">Search</string>
-    <string name="sponsor_text">Maintaining this project is time and money consuming, please consider contributing financially to support it's upkeep.</string>
-    <string name="sponsor_hint">The amount you want to donate is completely up to you, but keep in mind that only GitHub Sponsors or Patreon (linked with GitHub) can be recognized.</string>
-    <string name="open_domains_title">Open Links</string>
-    <string name="open_domains_text_1">You are not protected against fake domains right now!</string>
-    <string name="open_domains_text_2">Additionally you can view Burning-Series search results directly in this app then.</string>
-    <string name="open_domains_text_3">Make sure to check the option to open supported links and add every link below.</string>
-    <string name="enable">Enable</string>
-    <string name="episodes">Episodes</string>
     <string name="series">Series</string>
     <string name="loading">Loading</string>
     <string name="finding_stream">Finding stream…</string>
@@ -63,11 +50,7 @@
     <string name="sync_connection_refused">The target device refused the connection.</string>
     <string name="github_repository">GitHub Repository</string>
     <string name="developed_by_datlag">Developed by DatLag</string>
-    <string name="login">Login</string>
-    <string name="logout">Logout</string>
     <string name="github">GitHub</string>
-    <string name="polar">Polar</string>
-    <string name="patreon">Patreon</string>
     <string name="install">Install</string>
     <string name="view">View</string>
     <string name="open_in_browser">Open in Browser</string>
