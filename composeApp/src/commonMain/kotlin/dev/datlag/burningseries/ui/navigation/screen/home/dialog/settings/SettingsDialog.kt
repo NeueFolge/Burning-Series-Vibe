@@ -24,8 +24,6 @@ import dev.datlag.burningseries.ui.navigation.screen.home.dialog.settings.compon
 import dev.datlag.burningseries.ui.navigation.screen.home.dialog.settings.component.GitHubRepoSection
 import dev.datlag.burningseries.ui.navigation.screen.home.dialog.settings.component.InfoSection
 import dev.datlag.burningseries.ui.navigation.screen.home.dialog.settings.component.LanguageSection
-import dev.datlag.burningseries.ui.navigation.screen.home.dialog.settings.component.LoginSection
-import dev.datlag.burningseries.ui.navigation.screen.home.dialog.settings.component.SponsorSection
 import dev.datlag.burningseries.ui.navigation.screen.home.dialog.settings.component.SyncSection
 import dev.datlag.tooling.decompose.lifecycle.collectAsStateWithLifecycle
 
@@ -71,22 +69,7 @@ fun SettingsDialog(component: SettingsComponent) {
                     onSelect = component::setLanguage
                 )
             }
-            item {
-                LoginSection(
-                    isLoggedIn = userState != null,
-                    modifier = Modifier.fillParentMaxWidth(),
-                    onLogin = {
-                        component.login()
-                    },
-                    onLogout = {
-                        component.logout()
-                    }
-                )
-            }
             SyncSection()
-            item {
-                SponsorSection(modifier = Modifier.fillParentMaxWidth())
-            }
             item {
                 GitHubRepoSection(modifier = Modifier.fillParentMaxWidth())
             }

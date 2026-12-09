@@ -37,8 +37,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 actual fun ReleaseDialog(component: ReleaseComponent) {
-    val isDraftOrPreRelease = remember(component.release) { component.release.isDraft || component.release.isPrerelease }
-    var dismissRequests by remember(isDraftOrPreRelease) { mutableIntStateOf(if (isDraftOrPreRelease) 5 else 0) }
+    var dismissRequests by remember { mutableIntStateOf(0) }
 
     AlertDialog(
         onDismissRequest = {

@@ -74,7 +74,7 @@ interface MediumComponent : Component {
     fun tryLocalCacheOrActivate(series: Series, episode: CombinedEpisode) = tryLocalCacheOrActivate(series, episode.default)
     fun setFavorite(series: Series)
     fun unsetFavorite(series: Series)
-    fun showSponsoringOrWatch(
+    fun watch(
         series: Series,
         episode: Series.Episode,
         streams: ImmutableCollection<DirectLink>

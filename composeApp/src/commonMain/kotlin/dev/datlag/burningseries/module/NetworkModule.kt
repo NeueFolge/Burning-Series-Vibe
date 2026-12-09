@@ -175,9 +175,7 @@ data object NetworkModule {
                 github = instance(),
                 appVersion = instanceOrNull("APP_VERSION"),
                 oidcClient = instance(),
-                tokenStore = instance(),
-                appSettings = instance(),
-                database = instance()
+                tokenStore = instance()
             )
         }
         bindSingleton<SyncHelper> {

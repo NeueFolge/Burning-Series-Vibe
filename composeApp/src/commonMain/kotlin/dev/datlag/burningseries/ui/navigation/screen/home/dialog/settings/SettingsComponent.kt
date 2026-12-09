@@ -11,7 +11,5 @@ interface SettingsComponent : DialogComponent {
     val user: Flow<UserAndRelease.User?>
 
     fun setLanguage(language: Language)
-    fun login()
-    fun logout()
     fun about()
 }

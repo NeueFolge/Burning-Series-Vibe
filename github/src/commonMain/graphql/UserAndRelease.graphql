@@ -4,20 +4,6 @@ query UserAndRelease($owner: String!, $repo: String!) {
         isViewer
     }
     repository(owner: $owner, name: $repo) {
-        latestRelease {
-            url,
-            tagName,
-            name,
-            isPrerelease,
-            isDraft,
-            releaseAssets(first: 20) {
-                nodes {
-                    contentType,
-                    downloadUrl,
-                    name
-                }
-            }
-        }
         viewerHasStarred
     }
     viewer {

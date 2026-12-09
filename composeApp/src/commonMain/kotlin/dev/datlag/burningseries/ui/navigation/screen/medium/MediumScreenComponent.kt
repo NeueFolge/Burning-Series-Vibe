@@ -44,12 +44,10 @@ import dev.datlag.burningseries.network.state.EpisodeAction
 import dev.datlag.burningseries.network.state.EpisodeState
 import dev.datlag.burningseries.network.state.SeriesState
 import dev.datlag.burningseries.other.K2Kast
-import dev.datlag.burningseries.other.UserHelper
 import dev.datlag.burningseries.settings.Settings
 import dev.datlag.burningseries.settings.model.Language
 import dev.datlag.burningseries.ui.navigation.DialogComponent
 import dev.datlag.burningseries.ui.navigation.screen.medium.dialog.activate.ActivateDialogComponent
-import dev.datlag.burningseries.ui.navigation.screen.medium.dialog.sponsor.SponsorDialogComponent
 import dev.datlag.burningseries.model.DirectLink
 import dev.datlag.tooling.async.suspendCatching
 import dev.datlag.tooling.compose.ioDispatcher
@@ -175,19 +173,6 @@ class MediumScreenComponent(
                     }
                 }
             )
-            is DialogConfig.Sponsor -> SponsorDialogComponent(
-                componentContext = context,
-                di = di,
-                onDismiss = {
-                    dialogNavigation.dismiss {
-                        watch(
-                            config.series,
-                            config.episode,
-                            config.streams
-                        )
-                    }
-                }
-            )
         }
     }
 
@@ -239,7 +224,6 @@ class MediumScreenComponent(
         }
     }
 
-    private val userHelper by instance<UserHelper>()
 
     private val httpClient by instance<HttpClient>()
     private val tmdbApiKey = runCatching { Sekret.tmdbApiKey(BuildKonfig.packageName) }.getOrNull() ?: ""
@@ -368,7 +352,7 @@ class MediumScreenComponent(
         }
     }
 
-    private fun watch(
+    override fun watch(
         series: Series,
         episode: Series.Episode,
         streams: ImmutableCollection<DirectLink>
@@ -425,29 +409,5 @@ class MediumScreenComponent(
     override fun unwatched(series: Series, episode: Series.Episode) {
         database.insertEpisodeOrIgnore(episode, series)
         database.setEpisodeUnwatched(episode)
-    }
-
-    override fun showSponsoringOrWatch(
-        series: Series,
-        episode: Series.Episode,
-        streams: ImmutableCollection<DirectLink>
-    ) {
-        val isSponsor = userHelper.isSponsoring
-        if (isSponsor) {
-            watch(series, episode, streams)
-        } else {
-            launchMain {
-                if (withIOContext { userHelper.requiresSponsoring() }) {
-                    episodeStateMachine.dispatchIgnoreCollect(EpisodeAction.Clear)
-                    dialogNavigation.activate(
-                        DialogConfig.Sponsor(
-                            series, episode, streams
-                        )
-                    )
-                } else {
-                    watch(series, episode, streams)
-                }
-            }
-        }
     }
 }

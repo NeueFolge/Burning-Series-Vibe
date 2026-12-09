@@ -1,8 +1,7 @@
 name: Release
 
 on:
-  release:
-    types: [published]
+  # desktop packages need the original author's secrets; manual runs only
   workflow_dispatch:
 
 jobs:

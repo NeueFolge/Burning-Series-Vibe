@@ -1,11 +1,11 @@
 package dev.datlag.burningseries.github.model
 
 import dev.datlag.burningseries.github.UserAndReleaseQuery
+import dev.datlag.burningseries.github.compareVersions
+import dev.datlag.burningseries.github.toVersionOrNull
 import dev.datlag.burningseries.model.serializer.SerializableImmutableSet
-import dev.datlag.tooling.getDigitsOrNull
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentSetOf
-import kotlinx.collections.immutable.toImmutableSet
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 
@@ -15,9 +15,10 @@ data class UserAndRelease(
     val release: Release?
 ) {
 
+    // release comes from GitHub.getLatestSeriesRelease, never from GraphQL (it would return 10.x)
     constructor(info: UserAndReleaseQuery.Data) : this(
         user = User(info),
-        release = info.repository?.latestRelease?.let(UserAndRelease::Release)
+        release = null
     )
 
     constructor(release: RESTRelease) : this(
@@ -57,9 +58,6 @@ data class UserAndRelease(
     ) {
 
         @Transient
-        val tagNumber = tagName.getDigitsOrNull()?.toIntOrNull()
-
-        @Transient
         val androidAsset = assets.maxByOrNull { it.apkIdentifier }?.let { a ->
             if (a.hasAnyApkIdentifier) {
                 a
@@ -67,15 +65,6 @@ data class UserAndRelease(
                 null
             }
         }
-
-        constructor(release: UserAndReleaseQuery.LatestRelease) : this(
-            url = (release.url as? CharSequence)?.toString()?.ifBlank { null },
-            tagName = release.tagName,
-            title = release.name?.ifBlank { null },
-            isPrerelease = release.isPrerelease,
-            isDraft = release.isDraft,
-            assets = release.releaseAssets.nodesFilterNotNull()?.map(::Asset).orEmpty().toImmutableSet()
-        )
 
         constructor(release: RESTRelease) : this(
             url = release.htmlUrl,
@@ -87,13 +76,10 @@ data class UserAndRelease(
         )
 
         fun asUpdateOrNull(currentVersion: String?): Release? {
-            if (currentVersion.isNullOrBlank()) {
-                return null
-            }
-            val releaseNumber = tagNumber ?: return null
-            val currentNumber = currentVersion.getDigitsOrNull()?.toIntOrNull() ?: return null
+            val current = currentVersion?.toVersionOrNull() ?: return null
+            val latest = tagName.toVersionOrNull() ?: return null
 
-            if (releaseNumber > currentNumber) {
+            if (compareVersions(latest, current) > 0) {
                 return this
             }
             return null

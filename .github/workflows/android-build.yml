@@ -2,6 +2,11 @@ name: Build Android Release Package
 
 on:
   workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
 
 jobs:
   android-build:
@@ -21,11 +26,14 @@ jobs:
 
       - name: Create Sekrets
         run: |
-          ./gradlew createSekretProperties -Pkey=GITHUB_CLIENT_ID -Pvalue=${{ secrets.GH_CLIENT_ID }};
-          ./gradlew createSekretProperties -Pkey=GITHUB_CLIENT_SECRET -Pvalue=${{ secrets.GH_CLIENT_SECRET }};
-          ./gradlew createSekretProperties -Pkey=FIREBASE_PROJECT -Pvalue=${{ secrets.FIREBASE_PROJECT }};
-          ./gradlew createSekretProperties -Pkey=FIREBASE_APPLICATION -Pvalue=${{ secrets.FIREBASE_APPLICATION }};
-          ./gradlew createSekretProperties -Pkey=FIREBASE_API_KEY -Pvalue=${{ secrets.FIREBASE_API_KEY }}
+          # keys must exist because the code references them; "placeholder" makes the app skip that feature
+          ./gradlew createSekretProperties -Pkey=githubClientId -Pvalue=placeholder;
+          ./gradlew createSekretProperties -Pkey=githubClientSecret -Pvalue=placeholder;
+          ./gradlew createSekretProperties -Pkey=firebaseProject -Pvalue=placeholder;
+          ./gradlew createSekretProperties -Pkey=firebaseApplication -Pvalue=placeholder;
+          ./gradlew createSekretProperties -Pkey=firebaseApiKey -Pvalue=placeholder;
+          ./gradlew createSekretProperties -Pkey=tmdbApiKey -Pvalue=${{ secrets.TMDB_API_KEY }};
+          ./gradlew createSekretProperties -Pkey=openSubtitlesApiKey -Pvalue=${{ secrets.OPEN_SUBTITLES_API_KEY }}
 
       - name: Generate Sekrets
         run: ./gradlew composeApp:generateSekret
@@ -77,3 +85,10 @@ jobs:
             ${{ steps.split.outputs._0 }}
             ${{ steps.split.outputs._1 }}
           retention-days: 1
+
+      - name: Attach signed APK to release
+        if: github.event_name == 'release'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.release.tag_name }}
+          files: composeApp/release/*.apk

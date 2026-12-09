@@ -1,6 +1,5 @@
 package dev.datlag.burningseries.github.model
 
-import dev.datlag.burningseries.github.UserAndReleaseQuery
 import dev.datlag.burningseries.model.common.toInt
 import io.ktor.http.ContentType
 import io.ktor.http.Url
@@ -34,10 +33,4 @@ data class Asset(
 
     @Transient
     val hasAnyApkIdentifier = apkIdentifier > 0
-
-    constructor(node: UserAndReleaseQuery.Node) : this(
-        name = node.name,
-        contentType = node.contentType.ifBlank { null },
-        _downloadUrl = (node.downloadUrl as? CharSequence)?.toString()?.ifBlank { null } ?: node.downloadUrl.toString()
-    )
 }

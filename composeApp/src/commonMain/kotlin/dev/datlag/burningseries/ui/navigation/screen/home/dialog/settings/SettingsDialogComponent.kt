@@ -13,8 +13,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
 import org.kodein.di.DI
 import org.kodein.di.instance
-import org.publicvalue.multiplatform.oidc.ExperimentalOpenIdConnect
-import org.publicvalue.multiplatform.oidc.flows.CodeAuthFlow
 
 class SettingsDialogComponent(
     componentContext: ComponentContext,
@@ -27,7 +25,6 @@ class SettingsDialogComponent(
     override val language: Flow<Language?> = settings.language.flowOn(ioDispatcher())
 
     private val userHelper by instance<UserHelper>()
-    private val authFlow by instance<CodeAuthFlow>()
     override val user: Flow<UserAndRelease.User?> = userHelper.user
 
     @Composable
@@ -46,22 +43,6 @@ class SettingsDialogComponent(
             settings.setLanguage(language)
             withMainContext {
                 applyAppLocale(language)
-            }
-        }
-    }
-
-    @OptIn(ExperimentalOpenIdConnect::class)
-    override fun login() {
-        launchIO {
-            userHelper.login(authFlow)
-        }
-    }
-
-    override fun logout() {
-        launchIO {
-            userHelper.logout()
-            withMainContext {
-                onDismiss()
             }
         }
     }

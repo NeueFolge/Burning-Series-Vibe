@@ -15,6 +15,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
@@ -37,7 +38,15 @@ import org.jetbrains.compose.resources.stringResource
 fun HomeScreen(component: HomeComponent) {
     AndroidFixWindowSize {
         val dialogState by component.dialog.subscribeAsState()
+        val release by component.release.collectAsStateWithLifecycle(null)
+        val displayRelease by component.displayRelease.collectAsStateWithLifecycle()
         val defaultView by StateSaver.defaultHome.collectAsStateWithLifecycle()
+
+        LaunchedEffect(release, displayRelease) {
+            if (displayRelease) {
+                release?.let(component::release)
+            }
+        }
 
         dialogState.child?.instance?.render()
 

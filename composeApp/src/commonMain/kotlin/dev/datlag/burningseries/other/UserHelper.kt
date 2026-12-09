@@ -44,9 +44,7 @@ class UserHelper(
     private val github: GitHub,
     private val appVersion: String?,
     private val oidcClient: OpenIdConnectClient,
-    private val tokenStore: TokenStore,
-    private val appSettings: Settings.PlatformAppSettings,
-    private val database: BurningSeries
+    private val tokenStore: TokenStore
 ) {
 
     private val client = ApolloClient.Builder()
@@ -82,15 +80,13 @@ class UserHelper(
         )
     }.map {
         it.data?.let(::UserAndRelease)
-    }.map {
-        it ?: suspendCatching {
-            github.getLatestRelease(query.owner, query.repo)
-        }.getOrNull()?.let(::UserAndRelease)
     }.map { data ->
         if (data?.user != null) {
             _user.update { data.user }
         }
-        val latestRelease = data?.release?.asUpdateOrNull(appVersion)
+        val latestRelease = suspendCatching {
+            github.getLatestRelease(query.owner, query.repo)
+        }.getOrNull()?.let { UserAndRelease.Release(it) }?.asUpdateOrNull(appVersion)
         if (latestRelease != null) {
             _release.update { latestRelease }
         }
@@ -109,52 +105,6 @@ class UserHelper(
     private val _release: MutableStateFlow<UserAndRelease.Release?> = MutableStateFlow(null)
     val release: StateFlow<UserAndRelease.Release?> = _release
 
-    val isSponsoring: Boolean
-        get() = user.value?.isSponsoring == true
-
-    suspend fun login(authFlow: CodeAuthFlow): AccessTokenResponse? {
-        val access = suspendCatching {
-            authFlow.getAccessToken()
-        }.getOrNull()
-
-        access?.let {
-            tokenStore.saveTokens(it)
-            tokenDate.update { Clock.System.now().epochSeconds }
-        }
-
-        return access
-    }
-
-    suspend fun logout() {
-        tokenStore.saveTokens(
-            accessToken = "",
-            refreshToken = null,
-            idToken = null
-        )
-        _user.update { null }
-        tokenDate.update { Clock.System.now().epochSeconds }
-    }
-
-    suspend fun getAccessWithAuthFlowToken(authFlow: CodeAuthFlow): String? {
-        val oldToken = tokenStore.getAccessToken()
-
-        if (oldToken.isNullOrBlank()) {
-            return login(authFlow)?.access_token?.ifBlank { null } ?: oldToken
-        }
-
-        val token = suspendCatching {
-            withTimeout(2000) {
-                refreshHandler.refreshAndSaveToken(oidcClient, oldToken)
-            }
-        }.getOrNull()
-
-        if (token == null) {
-            return login(authFlow)?.access_token?.ifBlank { null } ?: oldToken
-        }
-
-        return token.accessToken.ifBlank { null }
-    }
-
     suspend fun getAccessToken(): String? {
         val oldToken = tokenStore.getAccessToken() ?: return null
 
@@ -165,15 +115,6 @@ class UserHelper(
         }.getOrNull()
 
         return token?.accessToken?.ifBlank { null } ?: oldToken
-    }
-
-    suspend fun requiresSponsoring(): Boolean {
-        if ((appSettings.startCounter.firstOrNull() ?: 0) >= 15) {
-            return true
-        }
-
-        val watched = database.countWatchedEpisodes()
-        return watched >= 30
     }
 
     private data class Query(

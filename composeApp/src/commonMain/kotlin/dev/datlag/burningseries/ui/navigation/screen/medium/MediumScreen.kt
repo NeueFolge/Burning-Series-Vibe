@@ -97,7 +97,7 @@ fun MediumScreen(component: MediumComponent, updater: SchemeTheme.Updater?) {
     LaunchedEffect(episodeState) {
         val series = (seriesState as? SeriesState.Success)?.series ?: return@LaunchedEffect
         when (val current = episodeState) {
-            is EpisodeState.SuccessStream -> component.showSponsoringOrWatch(series, current.episode, current.results)
+            is EpisodeState.SuccessStream -> component.watch(series, current.episode, current.results)
             is EpisodeState.ErrorHoster -> component.tryLocalCacheOrActivate(series, current.episode)
             is EpisodeState.ErrorStream -> component.tryLocalCacheOrActivate(series, current.episode)
             else -> {}

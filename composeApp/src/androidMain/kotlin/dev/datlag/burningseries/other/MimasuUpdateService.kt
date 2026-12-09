@@ -81,8 +81,7 @@ class MimasuUpdateService : LifecycleService() {
                         repo = Constants.GITHUB_REPO_NAME
                     )
                 }.getOrNull()
-                    ?.let(::UserAndRelease)
-                    ?.release
+                    ?.let { UserAndRelease.Release(it) }
                     ?.asUpdateOrNull(installed)
 
                 withContext(Dispatchers.Main) {
