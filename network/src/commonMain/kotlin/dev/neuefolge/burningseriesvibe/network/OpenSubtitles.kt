@@ -10,6 +10,7 @@ import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -27,8 +28,26 @@ class OpenSubtitles(
         coerceInputValues = true
     }
 
+    private var token: String? = null
+    private var baseUrl = BASE_URL
+
+    /** Throws on network errors, returns false on wrong credentials. */
+    suspend fun login(username: String, password: String): Boolean {
+        val text = client.post("$BASE_URL/login") {
+            header("Api-Key", apiKey)
+            header("User-Agent", userAgent)
+            contentType(ContentType.Application.Json)
+            setBody(json.encodeToString(LoginRequest(username, password)))
+        }.bodyAsText()
+
+        val response = suspendCatching { json.decodeFromString<LoginResponse>(text) }.getOrNull()
+        token = response?.token?.ifBlank { null }
+        baseUrl = response?.baseUrl?.ifBlank { null }?.let { "https://$it/api/v1" } ?: BASE_URL
+        return token != null
+    }
+
     suspend fun search(query: String, season: Int?, episode: Int?): List<SubtitleTrack> {
-        val text = client.get("$BASE_URL/subtitles") {
+        val text = client.get("$baseUrl/subtitles") {
             header("Api-Key", apiKey)
             header("User-Agent", userAgent)
             parameter("query", query)
@@ -46,15 +65,21 @@ class OpenSubtitles(
         }.distinctBy { it.language }
     }
 
+    /** Returns null without a valid login token, call [login] first. */
     suspend fun download(fileId: Int): String? {
-        val text = client.post("$BASE_URL/download") {
+        val bearer = token ?: return null
+        val response = client.post("$baseUrl/download") {
             header("Api-Key", apiKey)
+            header("Authorization", "Bearer $bearer")
             header("User-Agent", userAgent)
             contentType(ContentType.Application.Json)
-            setBody(json.encodeToString(DownloadRequest(fileId, "vtt")))
-        }.bodyAsText()
+            setBody(json.encodeToString(DownloadRequest(fileId, "webvtt")))
+        }
+        if (response.status == HttpStatusCode.Unauthorized) {
+            token = null
+        }
 
-        return suspendCatching { json.decodeFromString<DownloadResponse>(text).link }.getOrNull()
+        return suspendCatching { json.decodeFromString<DownloadResponse>(response.bodyAsText()).link }.getOrNull()
     }
 
     @Serializable
@@ -77,6 +102,18 @@ class OpenSubtitles(
     @Serializable
     private data class SearchFile(
         @SerialName("file_id") val fileId: Int
+    )
+
+    @Serializable
+    private data class LoginRequest(
+        @SerialName("username") val username: String,
+        @SerialName("password") val password: String
+    )
+
+    @Serializable
+    private data class LoginResponse(
+        @SerialName("token") val token: String? = null,
+        @SerialName("base_url") val baseUrl: String? = null
     )
 
     @Serializable

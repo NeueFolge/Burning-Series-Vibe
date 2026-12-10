@@ -15,6 +15,7 @@ import dev.neuefolge.burningseriesvibe.database.DriverFactory
 import dev.neuefolge.burningseriesvibe.firebase.FirebaseFactory
 import dev.neuefolge.burningseriesvibe.firebase.initialize
 import dev.neuefolge.burningseriesvibe.other.StateSaver
+import dev.neuefolge.burningseriesvibe.other.KeystoreSecretCipher
 import dev.neuefolge.burningseriesvibe.settings.DataStoreAppSettings
 import dev.neuefolge.burningseriesvibe.settings.Settings
 import dev.neuefolge.burningseriesvibe.settings.model.AppSettings
@@ -127,7 +128,7 @@ actual object PlatformModule {
             )
         }
         bindSingleton<Settings.PlatformAppSettings> {
-            DataStoreAppSettings(instance())
+            DataStoreAppSettings(instance(), KeystoreSecretCipher())
         }
         bindSingleton<FirebaseFactory> {
             val apiKey = if (StateSaver.sekretLibraryLoaded) Sekret.firebaseApiKey(BuildKonfig.packageName) else null

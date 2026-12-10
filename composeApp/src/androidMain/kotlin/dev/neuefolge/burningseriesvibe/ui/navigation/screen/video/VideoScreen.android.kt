@@ -158,6 +158,7 @@ actual fun VideoScreen(component: VideoComponent) {
 
     val subtitleTracks by component.subtitleTracks.collectAsStateWithLifecycle()
     val selectedSubtitle by component.selectedSubtitle.collectAsStateWithLifecycle()
+    val subtitleLoggedIn by component.subtitleLoggedIn.collectAsStateWithLifecycle()
 
     LaunchedEffect(playerWrapper, selectedSubtitle) {
         playerWrapper.setSubtitle(selectedSubtitle?.url, selectedSubtitle?.track?.language)
@@ -199,6 +200,8 @@ actual fun VideoScreen(component: VideoComponent) {
                 subtitleTracks = subtitleTracks,
                 selectedSubtitle = selectedSubtitle?.track,
                 onSelectSubtitle = component::selectSubtitle,
+                subtitleLoggedIn = subtitleLoggedIn,
+                onSubtitleLogin = component::loginSubtitles,
                 onBack = component::back
             )
         },

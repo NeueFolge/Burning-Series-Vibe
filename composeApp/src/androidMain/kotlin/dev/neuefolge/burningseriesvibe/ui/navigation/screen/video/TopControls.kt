@@ -20,7 +20,11 @@ import androidx.compose.material.icons.rounded.ClosedCaptionOff
 import androidx.compose.material.icons.rounded.Devices
 import androidx.compose.material.icons.rounded.Speaker
 import androidx.compose.material.icons.rounded.Tv
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -29,6 +33,9 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -50,6 +57,12 @@ import dev.neuefolge.burningseriesvibe.composeapp.generated.resources.Res
 import dev.neuefolge.burningseriesvibe.composeapp.generated.resources.cast
 import dev.neuefolge.burningseriesvibe.composeapp.generated.resources.subtitles
 import dev.neuefolge.burningseriesvibe.composeapp.generated.resources.subtitles_off
+import dev.neuefolge.burningseriesvibe.composeapp.generated.resources.subtitles_login_failed
+import dev.neuefolge.burningseriesvibe.composeapp.generated.resources.subtitles_login_info
+import dev.neuefolge.burningseriesvibe.composeapp.generated.resources.username
+import dev.neuefolge.burningseriesvibe.composeapp.generated.resources.password
+import dev.neuefolge.burningseriesvibe.composeapp.generated.resources.login
+import dev.neuefolge.burningseriesvibe.composeapp.generated.resources.cancel
 import dev.neuefolge.burningseriesvibe.model.SubtitleTrack
 import dev.neuefolge.burningseriesvibe.other.K2Kast
 import dev.datlag.kast.ConnectionState
@@ -77,6 +90,8 @@ fun TopControls(
     subtitleTracks: ImmutableList<SubtitleTrack>,
     selectedSubtitle: SubtitleTrack?,
     onSelectSubtitle: (SubtitleTrack?) -> Unit,
+    subtitleLoggedIn: Boolean,
+    onSubtitleLogin: (String, String, (Boolean) -> Unit) -> Unit,
     modifier: Modifier = Modifier,
     onBack: () -> Unit,
 ) {
@@ -182,9 +197,28 @@ fun TopControls(
                         )
                     )
 
+                    var showLogin by remember { mutableStateOf(false) }
+                    if (showLogin) {
+                        OpenSubtitlesLoginDialog(
+                            onLogin = onSubtitleLogin,
+                            onDismiss = { loggedIn ->
+                                showLogin = false
+                                if (loggedIn) {
+                                    subtitleDialog.show()
+                                } else {
+                                    playerWrapper.showControls()
+                                }
+                            }
+                        )
+                    }
+
                     IconButton(
                         onClick = {
-                            subtitleDialog.show()
+                            if (subtitleLoggedIn) {
+                                subtitleDialog.show()
+                            } else {
+                                showLogin = true
+                            }
                             playerWrapper.showControlsFor5Min()
                         }
                     ) {
@@ -293,4 +327,65 @@ fun TopControls(
             )
         }
     }
+}
+
+@Composable
+private fun OpenSubtitlesLoginDialog(
+    onLogin: (String, String, (Boolean) -> Unit) -> Unit,
+    onDismiss: (loggedIn: Boolean) -> Unit
+) {
+    var user by remember { mutableStateOf("") }
+    var pass by remember { mutableStateOf("") }
+    var loading by remember { mutableStateOf(false) }
+    var failed by remember { mutableStateOf(false) }
+
+    AlertDialog(
+        onDismissRequest = { if (!loading) onDismiss(false) },
+        title = { Text(stringResource(Res.string.subtitles)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(Res.string.subtitles_login_info))
+                OutlinedTextField(
+                    value = user,
+                    onValueChange = { user = it; failed = false },
+                    label = { Text(stringResource(Res.string.username)) },
+                    singleLine = true,
+                    isError = failed
+                )
+                OutlinedTextField(
+                    value = pass,
+                    onValueChange = { pass = it; failed = false },
+                    label = { Text(stringResource(Res.string.password)) },
+                    singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(),
+                    isError = failed,
+                    supportingText = if (failed) {
+                        { Text(stringResource(Res.string.subtitles_login_failed)) }
+                    } else {
+                        null
+                    }
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = !loading && user.isNotBlank() && pass.isNotBlank(),
+                onClick = {
+                    loading = true
+                    onLogin(user.trim(), pass) { success ->
+                        loading = false
+                        failed = !success
+                        if (success) onDismiss(true)
+                    }
+                }
+            ) {
+                Text(stringResource(Res.string.login))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = { onDismiss(false) }, enabled = !loading) {
+                Text(stringResource(Res.string.cancel))
+            }
+        }
+    )
 }

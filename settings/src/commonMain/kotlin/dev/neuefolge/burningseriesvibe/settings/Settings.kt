@@ -12,9 +12,13 @@ data object Settings {
         val startCounter: Flow<Int>
         val subtitleLanguage: Flow<String?>
 
+        /** OpenSubtitles login (user to password), device local, never synced. */
+        val openSubtitlesCredentials: Flow<Pair<String, String>?>
+
         suspend fun updateAll(value: AppSettings)
         suspend fun setLanguage(language: Language)
         suspend fun increaseStartCounter()
         suspend fun setSubtitleLanguage(language: String?)
+        suspend fun setOpenSubtitlesCredentials(user: String?, pass: String?)
     }
 }

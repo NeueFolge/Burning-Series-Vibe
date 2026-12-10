@@ -66,6 +66,9 @@ class VideoScreenComponent(
     private val _selectedSubtitle = MutableStateFlow<ResolvedSubtitle?>(null)
     override val selectedSubtitle: StateFlow<ResolvedSubtitle?> = _selectedSubtitle
 
+    private val _subtitleLoggedIn = MutableStateFlow(false)
+    override val subtitleLoggedIn: StateFlow<Boolean> = _subtitleLoggedIn
+
     init {
         database.insertEpisodeOrIgnore(
             episode = episode,
@@ -73,6 +76,8 @@ class VideoScreenComponent(
         )
 
         launchIO {
+            _subtitleLoggedIn.value = runCatching { appSettings.openSubtitlesCredentials.first() }.getOrNull() != null
+
             val tracks = runCatching {
                 openSubtitles.search(
                     query = series.title,
@@ -84,12 +89,8 @@ class VideoScreenComponent(
             _subtitleTracks.value = tracks.toImmutableList()
 
             val persistedLanguage = runCatching { appSettings.subtitleLanguage.first() }.getOrNull()
-            val preselect = if (persistedLanguage != null) {
-                tracks.firstOrNull { it.language.equals(persistedLanguage, ignoreCase = true) }
-            } else {
-                val currentLanguage = runCatching { appSettings.language.first() }.getOrNull()
-                    ?.toTmdbLocale()?.take(2)
-                currentLanguage?.let { code -> tracks.firstOrNull { it.language.equals(code, ignoreCase = true) } }
+            val preselect = persistedLanguage?.let { lang ->
+                tracks.firstOrNull { it.language.equals(lang, ignoreCase = true) }
             }
 
             if (preselect != null) {
@@ -151,9 +152,7 @@ class VideoScreenComponent(
         }
 
         launchIO {
-            val url = subtitleDownloadCache[track.fileId] ?: runCatching {
-                openSubtitles.download(track.fileId)
-            }.getOrNull()
+            val url = subtitleDownloadCache[track.fileId] ?: download(track.fileId)
 
             if (url != null) {
                 subtitleDownloadCache[track.fileId] = url
@@ -161,6 +160,34 @@ class VideoScreenComponent(
                 appSettings.setSubtitleLanguage(track.language)
             }
         }
+    }
+
+    override fun loginSubtitles(user: String, pass: String, onResult: (Boolean) -> Unit) {
+        launchIO {
+            val success = runCatching { openSubtitles.login(user, pass) }.getOrDefault(false)
+            if (success) {
+                appSettings.setOpenSubtitlesCredentials(user, pass)
+            }
+            _subtitleLoggedIn.value = success || _subtitleLoggedIn.value
+            withMainContext {
+                onResult(success)
+            }
+        }
+    }
+
+    // First try uses the cached token, then (re-)login with the stored credentials and retry once.
+    private suspend fun download(fileId: Int): String? {
+        runCatching { openSubtitles.download(fileId) }.getOrNull()?.let { return it }
+
+        val (user, pass) = runCatching { appSettings.openSubtitlesCredentials.first() }.getOrNull() ?: return null
+        val loggedIn = runCatching { openSubtitles.login(user, pass) }.getOrNull() ?: return null // null = network error
+        if (!loggedIn) {
+            // stored credentials no longer valid, ask again
+            appSettings.setOpenSubtitlesCredentials(null, null)
+            _subtitleLoggedIn.value = false
+            return null
+        }
+        return runCatching { openSubtitles.download(fileId) }.getOrNull()
     }
 
     override fun next(episode: Series.Episode, streams: ImmutableCollection<DirectLink>) {

@@ -19,7 +19,7 @@ class SyncHelper(
     suspend fun encodeSettingsToByteArray(): ByteArray {
         val app = appSettings.all.firstOrNull() ?: return ByteArray(0)
 
-        val data = SyncSettings(app)
+        val data = SyncSettings(app.copy(openSubtitlesUser = null, openSubtitlesPass = null))
         return protoBuf.encodeToByteArray<SyncSettings>(data)
     }
 
