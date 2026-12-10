@@ -318,6 +318,10 @@ class PlayerWrapper(
         _showControlsTime.update { Clock.System.now().toEpochMilliseconds() }
     }
 
+    fun setFastPlayback(enabled: Boolean) {
+        player.setPlaybackSpeed(if (enabled) 2F else 1F)
+    }
+
     fun togglePlay() {
         player.togglePlay()
         _showControlsTime.update { Clock.System.now().toEpochMilliseconds() }

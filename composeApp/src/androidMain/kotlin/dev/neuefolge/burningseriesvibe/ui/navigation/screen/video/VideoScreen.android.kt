@@ -8,7 +8,7 @@ import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.annotation.OptIn
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -37,6 +37,7 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
@@ -226,7 +227,7 @@ actual fun VideoScreen(component: VideoComponent) {
 
             if (castConnectionState is ConnectionState.CONNECTED) {
                 CastingOverlay(
-                    modifier = Modifier.fillMaxSize().clickable { playerWrapper.toggleControls() },
+                    modifier = Modifier.fillMaxSize(),
                     coverUrl = component.series.coverHref,
                     title = component.episode.mainTitle,
                     deviceName = castDevices.firstOrNull { it.isSelected }?.name
@@ -240,9 +241,6 @@ actual fun VideoScreen(component: VideoComponent) {
                         PlayerView(viewContext)
                     },
                     update = { player ->
-                        player.setOnClickListener {
-                            playerWrapper.toggleControls()
-                        }
                         player.isSoundEffectsEnabled = false
                         player.useController = false
                         player.keepScreenOn = true
@@ -250,6 +248,22 @@ actual fun VideoScreen(component: VideoComponent) {
                     }
                 )
             }
+            // tap = toggle controls, double tap left/right half = rewind/forward, hold = 2x speed
+            Box(
+                modifier = Modifier.fillMaxSize().pointerInput(playerWrapper) {
+                    detectTapGestures(
+                        onPress = {
+                            tryAwaitRelease()
+                            playerWrapper.setFastPlayback(false)
+                        },
+                        onLongPress = { playerWrapper.setFastPlayback(true) },
+                        onTap = { playerWrapper.toggleControls() },
+                        onDoubleTap = { offset ->
+                            if (offset.x < size.width / 2) playerWrapper.rewind() else playerWrapper.forward()
+                        }
+                    )
+                }
+            )
             CenterControls(
                 modifier = Modifier.padding(padding).fillMaxWidth(),
                 isVisible = controlsVisible,
