@@ -56,6 +56,7 @@ class ActivateScreenComponent(
     private val savedData: MutableSet<String> = mutableSetOf()
     private val saveStateMachine by instance<SaveStateMachine>()
     @Volatile private var streamCapturedFromPlayer = false
+    @Volatile private var embedSaved = false
 
     override val saveState: StateFlow<SaveState> = saveStateMachine.state.flowOn(
         context = ioDispatcher()
@@ -127,6 +128,23 @@ class ActivateScreenComponent(
             launchMain { onWatch(series, episode, stream) }
         } else {
             success(series = series, episode = episode, stream = stream)
+        }
+    }
+
+    /**
+     * SerienStream hides the hoster behind a captcha-gated redirect, so the iframe src is useless for caching.
+     * The hoster page the player iframe actually loads is what gets cached locally and shared via Firestore.
+     */
+    override fun onEmbedFound(url: String) {
+        if (embedSaved || streamCapturedFromPlayer || cachedEmbedUrl != null) return
+        val href = episode.hoster.firstOrNull { it.href.contains("staffel-") && it.href.contains("episode-") }?.href ?: return
+        embedSaved = true
+
+        val key = BSUtil.languageKey(href, languageValue)
+        Napier.d("onEmbedFound href=$key url=$url", tag = "EpisodeCache")
+        launchIO {
+            database.saveActivatedHoster(key, url)
+            saveStateMachine.dispatchIgnoreCollect(SaveAction.Save(href, HosterScraping(href = key, url = url, embed = true)))
         }
     }
 

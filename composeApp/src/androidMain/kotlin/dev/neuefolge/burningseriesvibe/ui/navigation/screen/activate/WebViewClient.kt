@@ -7,14 +7,17 @@ import android.webkit.WebView
 import com.kevinnzou.web.AccompanistWebViewClient
 import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.persistentSetOf
+import dev.neuefolge.burningseriesvibe.network.MovieSources
 
 class WebViewClient(
     private val allowedHosts: ImmutableSet<String> = persistentSetOf(),
     private val captureFromHosters: List<String>? = null,
-    private val onStreamFound: ((String, Map<String, String>) -> Unit)? = null
+    private val onStreamFound: ((String, Map<String, String>) -> Unit)? = null,
+    private val onEmbedFound: ((String) -> Unit)? = null
 ) : AccompanistWebViewClient() {
 
     override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? {
+        onEmbedFound?.let { reportEmbed(request, it) }
         val onFound = onStreamFound
         if (onFound != null) {
             val url = request?.url?.toString()
@@ -43,5 +46,25 @@ class WebViewClient(
             }
         }
         return super.shouldInterceptRequest(view, request)
+    }
+
+    /**
+     * The hoster page loaded inside the player iframe, e.g. https://voe.sx/e/<id>. Hosters redirect to rotating mirror domains,
+     * so prefer the Referer's host (the original hoster) over the mirror the request ended up on.
+     */
+    private fun reportEmbed(request: WebResourceRequest?, onEmbed: (String) -> Unit) {
+        if (request == null || request.isForMainFrame) return
+        val headers = request.requestHeaders.orEmpty()
+        if (headers["Accept"]?.contains("text/html") != true) return
+
+        fun known(host: String?) = host != null && MovieSources.HOSTER_DOMAINS.any { host == it || host.endsWith(".$it") }
+        val referer = headers["Referer"]?.let(Uri::parse)
+        val origin = when {
+            known(referer?.host) -> "${referer?.scheme}://${referer?.host}"
+            known(request.url.host) -> "${request.url.scheme}://${request.url.host}"
+            else -> return
+        }
+        val path = request.url.encodedPath?.takeIf { it.length > 1 } ?: return
+        onEmbed(origin + path)
     }
 }

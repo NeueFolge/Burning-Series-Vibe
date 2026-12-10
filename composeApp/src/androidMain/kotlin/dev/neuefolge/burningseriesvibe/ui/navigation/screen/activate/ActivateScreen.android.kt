@@ -116,7 +116,8 @@ actual fun ActivateScreen(component: ActivateComponent) {
                 client = WebViewClient(
                     allowedHosts = allowedHosts,
                     captureFromHosters = captureHosters,
-                    onStreamFound = component::onStreamFound
+                    onStreamFound = component::onStreamFound,
+                    onEmbedFound = component::onEmbedFound
                 ),
                 onCreated = {
                     it.settings.allowFileAccess = false
