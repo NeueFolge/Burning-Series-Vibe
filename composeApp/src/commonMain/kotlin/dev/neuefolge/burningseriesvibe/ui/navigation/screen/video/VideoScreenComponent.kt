@@ -97,7 +97,8 @@ class VideoScreenComponent(
             val tracks = runCatching {
                 openSubtitles.search(
                     query = series.mainTitle,
-                    season = series.currentSeason?.value,
+                    // the episode href always carries its own season, series.currentSeason may fall back to the first one
+                    season = episode.season ?: series.season ?: series.currentSeason?.value,
                     episode = episode.convertedNumber,
                     tmdbId = tmdbId
                 )
