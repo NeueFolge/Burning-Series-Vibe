@@ -21,10 +21,10 @@ jobs:
 
       - name: Create Sekrets
         run: |
-          # keys must exist because the code references them; "placeholder" makes the app skip Firebase
-          gradle createSekretProperties -Pkey=firebaseProject -Pvalue=placeholder;
-          gradle createSekretProperties -Pkey=firebaseApplication -Pvalue=placeholder;
-          gradle createSekretProperties -Pkey=firebaseApiKey -Pvalue=placeholder;
+          # keys must exist because the code references them; an empty or "placeholder" value makes the app skip Firebase
+          gradle createSekretProperties -Pkey=firebaseProject -Pvalue=${{ secrets.FIREBASE_PROJECT }};
+          gradle createSekretProperties -Pkey=firebaseApplication -Pvalue=${{ secrets.FIREBASE_APP_ID }};
+          gradle createSekretProperties -Pkey=firebaseApiKey -Pvalue=${{ secrets.FIREBASE_API_KEY }};
           gradle createSekretProperties -Pkey=tmdbApiKey -Pvalue=${{ secrets.TMDB_API_KEY }};
           gradle createSekretProperties -Pkey=openSubtitlesApiKey -Pvalue=${{ secrets.OPEN_SUBTITLES_API_KEY }}
         working-directory: ${{ github.workspace }}
