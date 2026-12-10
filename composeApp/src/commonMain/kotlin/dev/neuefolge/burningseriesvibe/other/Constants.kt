@@ -7,7 +7,7 @@ data object Constants {
     const val GITHUB_REPO_NAME = "Burning-Series-Vibe"
 
     const val GITHUB_OWNER = "https://github.com/$GITHUB_OWNER_NAME"
-    const val GITHUB_DATLAG = "https://github.com/DatLag"
+    const val GITHUB_DATLAG = "https://github.com/DatL4g"
     const val GITHUB_REPO = "$GITHUB_OWNER/$GITHUB_REPO_NAME"
     const val GITHUB_RELEASE = "$GITHUB_REPO/releases/latest"
 
