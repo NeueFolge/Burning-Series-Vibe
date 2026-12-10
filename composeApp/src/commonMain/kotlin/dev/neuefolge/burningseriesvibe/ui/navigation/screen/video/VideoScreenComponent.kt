@@ -13,7 +13,13 @@ import dev.neuefolge.burningseriesvibe.database.common.updateLength
 import dev.neuefolge.burningseriesvibe.database.common.updateProgress
 import dev.neuefolge.burningseriesvibe.model.Series
 import dev.neuefolge.burningseriesvibe.network.EpisodeStateMachine
+import dev.neuefolge.burningseriesvibe.BuildKonfig
+import dev.neuefolge.burningseriesvibe.Sekret
 import dev.neuefolge.burningseriesvibe.network.OpenSubtitles
+import dev.neuefolge.burningseriesvibe.network.TMDB
+import io.ktor.client.HttpClient
+import kotlin.io.encoding.Base64
+import kotlin.io.encoding.ExperimentalEncodingApi
 import dev.neuefolge.burningseriesvibe.network.common.dispatchIgnoreCollect
 import dev.neuefolge.burningseriesvibe.network.state.EpisodeAction
 import dev.neuefolge.burningseriesvibe.network.state.EpisodeState
@@ -58,7 +64,12 @@ class VideoScreenComponent(
 
     private val openSubtitles by instance<OpenSubtitles>()
     private val appSettings by instance<Settings.PlatformAppSettings>()
+    private val httpClient by instance<HttpClient>()
     private val subtitleDownloadCache = mutableMapOf<Int, String>()
+    private val vttCache = mutableMapOf<Int, String>()
+
+    private val _subtitleOffset = MutableStateFlow(0L)
+    override val subtitleOffset: StateFlow<Long> = _subtitleOffset
 
     private val _subtitleTracks = MutableStateFlow<ImmutableList<SubtitleTrack>>(persistentListOf())
     override val subtitleTracks: StateFlow<ImmutableList<SubtitleTrack>> = _subtitleTracks
@@ -78,11 +89,17 @@ class VideoScreenComponent(
         launchIO {
             _subtitleLoggedIn.value = runCatching { appSettings.openSubtitlesCredentials.first() }.getOrNull() != null
 
+            val tmdbId = runCatching {
+                val key = Sekret.tmdbApiKey(BuildKonfig.packageName).orEmpty()
+                TMDB.resolveTvId(httpClient, key, series.mainTitle)
+            }.getOrNull()
+
             val tracks = runCatching {
                 openSubtitles.search(
-                    query = series.title,
+                    query = series.mainTitle,
                     season = series.currentSeason?.value,
-                    episode = episode.convertedNumber
+                    episode = episode.convertedNumber,
+                    tmdbId = tmdbId
                 )
             }.getOrNull() ?: emptyList()
 
@@ -144,9 +161,31 @@ class VideoScreenComponent(
 
             if (url != null) {
                 subtitleDownloadCache[track.fileId] = url
-                _selectedSubtitle.value = ResolvedSubtitle(track, url)
+                _selectedSubtitle.value = ResolvedSubtitle(track, withOffset(track, url, _subtitleOffset.value) ?: url)
             }
         }
+    }
+
+    override fun changeSubtitleOffset(deltaMs: Long) {
+        val track = _selectedSubtitle.value?.track ?: return
+        _subtitleOffset.value += deltaMs
+
+        launchIO {
+            val url = subtitleDownloadCache[track.fileId] ?: return@launchIO
+            withOffset(track, url, _subtitleOffset.value)?.let {
+                _selectedSubtitle.value = ResolvedSubtitle(track, it)
+            }
+        }
+    }
+
+    // Offset 0 keeps the original link (needed for casting), otherwise the shifted file is inlined as data URI.
+    @OptIn(ExperimentalEncodingApi::class)
+    private suspend fun withOffset(track: SubtitleTrack, url: String, offsetMs: Long): String? {
+        if (offsetMs == 0L) {
+            return url
+        }
+        val vtt = vttCache[track.fileId] ?: openSubtitles.fetch(url)?.also { vttCache[track.fileId] = it } ?: return null
+        return "data:text/vtt;base64," + Base64.encode(OpenSubtitles.shiftVtt(vtt, offsetMs).encodeToByteArray())
     }
 
     override fun loginSubtitles(user: String, pass: String, onResult: (Boolean) -> Unit) {

@@ -25,6 +25,7 @@ interface VideoComponent : Component {
     val subtitleTracks: StateFlow<ImmutableList<SubtitleTrack>>
     val selectedSubtitle: StateFlow<ResolvedSubtitle?>
     val subtitleLoggedIn: StateFlow<Boolean>
+    val subtitleOffset: StateFlow<Long>
 
     fun back()
     fun length(value: Long)
@@ -32,5 +33,6 @@ interface VideoComponent : Component {
     fun ended()
     fun next(episode: Series.Episode, streams: ImmutableCollection<DirectLink>)
     fun selectSubtitle(track: SubtitleTrack?)
+    fun changeSubtitleOffset(deltaMs: Long)
     fun loginSubtitles(user: String, pass: String, onResult: (Boolean) -> Unit)
 }

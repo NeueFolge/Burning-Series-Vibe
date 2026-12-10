@@ -46,16 +46,18 @@ class OpenSubtitles(
         return token != null
     }
 
-    suspend fun search(query: String, season: Int?, episode: Int?): List<SubtitleTrack> {
-        val text = client.get("$baseUrl/subtitles") {
-            header("Api-Key", apiKey)
-            header("User-Agent", userAgent)
-            parameter("query", query)
-            season?.let { parameter("season_number", it) }
-            episode?.let { parameter("episode_number", it) }
-        }.bodyAsText()
+    /**
+     * Searches by TMDB series id when given (exact), otherwise by title.
+     * Per language the most downloaded, non machine translated subtitle wins.
+     */
+    suspend fun search(query: String, season: Int?, episode: Int?, tmdbId: Int? = null): List<SubtitleTrack> {
+        val byId = tmdbId?.let { request(season, episode) { parameter("parent_tmdb_id", it) } }.orEmpty()
+        val results = byId.ifEmpty { request(season, episode) { parameter("query", query) } }
 
-        return json.decodeFromString<SearchResponse>(text).data.mapNotNull { item ->
+        return results.sortedWith(
+            compareBy<SearchResult> { it.attributes.aiTranslated || it.attributes.machineTranslated }
+                .thenByDescending { it.attributes.downloadCount }
+        ).mapNotNull { item ->
             val fileId = item.attributes.files.firstOrNull()?.fileId ?: return@mapNotNull null
             SubtitleTrack(
                 language = item.attributes.language,
@@ -64,6 +66,26 @@ class OpenSubtitles(
             )
         }.distinctBy { it.language }
     }
+
+    private suspend fun request(
+        season: Int?,
+        episode: Int?,
+        filter: io.ktor.client.request.HttpRequestBuilder.() -> Unit
+    ): List<SearchResult> {
+        val text = client.get("$baseUrl/subtitles") {
+            header("Api-Key", apiKey)
+            header("User-Agent", userAgent)
+            filter()
+            parameter("type", "episode")
+            season?.let { parameter("season_number", it) }
+            episode?.let { parameter("episode_number", it) }
+        }.bodyAsText()
+
+        return suspendCatching { json.decodeFromString<SearchResponse>(text).data }.getOrNull().orEmpty()
+    }
+
+    /** Plain download of a (WebVTT) file, e.g. to shift its timing. */
+    suspend fun fetch(url: String): String? = suspendCatching { client.get(url).bodyAsText() }.getOrNull()
 
     /** Returns null without a valid login token, call [login] first. */
     suspend fun download(fileId: Int): String? {
@@ -96,6 +118,9 @@ class OpenSubtitles(
     private data class SearchAttributes(
         @SerialName("language") val language: String,
         @SerialName("release") val release: String = "",
+        @SerialName("download_count") val downloadCount: Int = 0,
+        @SerialName("ai_translated") val aiTranslated: Boolean = false,
+        @SerialName("machine_translated") val machineTranslated: Boolean = false,
         @SerialName("files") val files: List<SearchFile> = emptyList()
     )
 
@@ -129,5 +154,24 @@ class OpenSubtitles(
 
     companion object {
         private const val BASE_URL = "https://api.opensubtitles.com/api/v1"
+
+        private val timestamp = Regex("""(?:(\d+):)?(\d{2}):(\d{2})\.(\d{3})""")
+
+        /** Shifts all cue timings of a WebVTT file by [offsetMs] (positive = later). */
+        fun shiftVtt(vtt: String, offsetMs: Long): String = vtt.lineSequence().joinToString("\n") { line ->
+            if ("-->" !in line) {
+                line
+            } else {
+                timestamp.replace(line) { m ->
+                    val h = m.groupValues[1].ifEmpty { "0" }.toLong()
+                    val total = (h * 3_600_000 + m.groupValues[2].toLong() * 60_000 +
+                            m.groupValues[3].toLong() * 1_000 + m.groupValues[4].toLong() + offsetMs).coerceAtLeast(0)
+                    "${(total / 3_600_000).toString().padStart(2, '0')}:" +
+                            "${(total / 60_000 % 60).toString().padStart(2, '0')}:" +
+                            "${(total / 1_000 % 60).toString().padStart(2, '0')}." +
+                            (total % 1_000).toString().padStart(3, '0')
+                }
+            }
+        }
     }
 }

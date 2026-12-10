@@ -16,6 +16,7 @@
     <string name="subtitles_off">Off</string>
     <string name="subtitles_login_info">Subtitles are loaded from OpenSubtitles. Please log in with your free OpenSubtitles account.</string>
     <string name="subtitles_login_failed">Login failed. Check username and password.</string>
+    <string name="subtitles_delay">Delay</string>
     <string name="username">Username</string>
     <string name="password">Password</string>
     <string name="login">Log in</string>

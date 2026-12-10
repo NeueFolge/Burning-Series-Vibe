@@ -16,6 +16,7 @@
     <string name="subtitles_off">Aus</string>
     <string name="subtitles_login_info">Untertitel werden von OpenSubtitles geladen. Bitte melde dich mit deinem kostenlosen OpenSubtitles-Konto an.</string>
     <string name="subtitles_login_failed">Anmeldung fehlgeschlagen. Benutzername oder Passwort prüfen.</string>
+    <string name="subtitles_delay">Verzögerung</string>
     <string name="username">Benutzername</string>
     <string name="password">Passwort</string>
     <string name="login">Anmelden</string>

@@ -67,6 +67,7 @@ import dev.neuefolge.burningseriesvibe.composeapp.generated.resources.subtitles_
 import dev.neuefolge.burningseriesvibe.composeapp.generated.resources.subtitles_login_failed
 import dev.neuefolge.burningseriesvibe.composeapp.generated.resources.subtitles_login_info
 import dev.neuefolge.burningseriesvibe.composeapp.generated.resources.username
+import dev.neuefolge.burningseriesvibe.composeapp.generated.resources.subtitles_delay
 import dev.neuefolge.burningseriesvibe.composeapp.generated.resources.password
 import dev.neuefolge.burningseriesvibe.composeapp.generated.resources.login
 import dev.neuefolge.burningseriesvibe.composeapp.generated.resources.cancel
@@ -98,6 +99,8 @@ fun TopControls(
     selectedSubtitle: SubtitleTrack?,
     onSelectSubtitle: (SubtitleTrack?) -> Unit,
     subtitleLoggedIn: Boolean,
+    subtitleOffset: Long,
+    onSubtitleOffsetChange: (Long) -> Unit,
     onSubtitleLogin: (String, String, (Boolean) -> Unit) -> Unit,
     modifier: Modifier = Modifier,
     onBack: () -> Unit,
@@ -169,6 +172,8 @@ fun TopControls(
                             tracks = subtitleTracks,
                             selected = selectedSubtitle,
                             onSelect = onSelectSubtitle,
+                            offset = subtitleOffset,
+                            onOffsetChange = onSubtitleOffsetChange,
                             onDismiss = {
                                 showSubtitles = false
                                 playerWrapper.showControls()
@@ -374,13 +379,16 @@ private fun SubtitleSelectDialog(
     tracks: ImmutableList<SubtitleTrack>,
     selected: SubtitleTrack?,
     onSelect: (SubtitleTrack?) -> Unit,
+    offset: Long,
+    onOffsetChange: (Long) -> Unit,
     onDismiss: () -> Unit
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.subtitles)) },
         text = {
-            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+            Column {
+                Column(modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
                 (listOf<SubtitleTrack?>(null) + tracks).forEach { track ->
                     Row(
                         modifier = Modifier
@@ -402,6 +410,21 @@ private fun SubtitleSelectDialog(
                         )
                     }
                 }
+                }
+                if (selected != null) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        TextButton(onClick = { onOffsetChange(-OFFSET_STEP) }) { Text("−") }
+                        Text(
+                            text = stringResource(Res.string.subtitles_delay) + " " +
+                                    (if (offset > 0) "+" else "") + (offset / 1000f) + " s"
+                        )
+                        TextButton(onClick = { onOffsetChange(OFFSET_STEP) }) { Text("+") }
+                    }
+                }
             }
         },
         confirmButton = {},
@@ -412,3 +435,5 @@ private fun SubtitleSelectDialog(
         }
     )
 }
+
+private const val OFFSET_STEP = 500L
