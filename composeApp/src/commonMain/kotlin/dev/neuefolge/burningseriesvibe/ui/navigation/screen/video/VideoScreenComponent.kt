@@ -87,15 +87,6 @@ class VideoScreenComponent(
             }.getOrNull() ?: emptyList()
 
             _subtitleTracks.value = tracks.toImmutableList()
-
-            val persistedLanguage = runCatching { appSettings.subtitleLanguage.first() }.getOrNull()
-            val preselect = persistedLanguage?.let { lang ->
-                tracks.firstOrNull { it.language.equals(lang, ignoreCase = true) }
-            }
-
-            if (preselect != null) {
-                selectSubtitle(preselect)
-            }
         }
     }
 
@@ -145,9 +136,6 @@ class VideoScreenComponent(
     override fun selectSubtitle(track: SubtitleTrack?) {
         if (track == null) {
             _selectedSubtitle.value = null
-            launchIO {
-                appSettings.setSubtitleLanguage(null)
-            }
             return
         }
 
@@ -157,7 +145,6 @@ class VideoScreenComponent(
             if (url != null) {
                 subtitleDownloadCache[track.fileId] = url
                 _selectedSubtitle.value = ResolvedSubtitle(track, url)
-                appSettings.setSubtitleLanguage(track.language)
             }
         }
     }

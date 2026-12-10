@@ -20,7 +20,14 @@ import androidx.compose.material.icons.rounded.ClosedCaptionOff
 import androidx.compose.material.icons.rounded.Devices
 import androidx.compose.material.icons.rounded.Speaker
 import androidx.compose.material.icons.rounded.Tv
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.RadioButton
+import androidx.compose.ui.semantics.Role
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.TextButton
@@ -156,46 +163,18 @@ fun TopControls(
                     }
                 },
                 actions = {
-                    val subtitleDialog = rememberUseCaseState(
-                        onCloseRequest = {
-                            playerWrapper.showControls()
-                        },
-                        onDismissRequest = {
-                            playerWrapper.showControls()
-                        },
-                        onFinishedRequest = {
-                            playerWrapper.showControls()
-                        }
-                    )
-
-                    OptionDialog(
-                        state = subtitleDialog,
-                        selection = OptionSelection.Single(
-                            options = listOf(
-                                Option(
-                                    titleText = stringResource(Res.string.subtitles_off),
-                                    selected = selectedSubtitle == null
-                                )
-                            ) + subtitleTracks.map { track ->
-                                Option(
-                                    titleText = track.language,
-                                    selected = track == selectedSubtitle
-                                )
-                            },
-                            onSelectOption = { option, _ ->
-                                onSelectSubtitle(if (option == 0) null else subtitleTracks[option - 1])
+                    var showSubtitles by remember { mutableStateOf(false) }
+                    if (showSubtitles) {
+                        SubtitleSelectDialog(
+                            tracks = subtitleTracks,
+                            selected = selectedSubtitle,
+                            onSelect = onSelectSubtitle,
+                            onDismiss = {
+                                showSubtitles = false
+                                playerWrapper.showControls()
                             }
-                        ),
-                        config = OptionConfig(
-                            mode = DisplayMode.LIST
-                        ),
-                        header = Header.Default(
-                            icon = IconSource(
-                                imageVector = Icons.Rounded.ClosedCaption
-                            ),
-                            title = stringResource(Res.string.subtitles)
                         )
-                    )
+                    }
 
                     var showLogin by remember { mutableStateOf(false) }
                     if (showLogin) {
@@ -204,7 +183,7 @@ fun TopControls(
                             onDismiss = { loggedIn ->
                                 showLogin = false
                                 if (loggedIn) {
-                                    subtitleDialog.show()
+                                    showSubtitles = true
                                 } else {
                                     playerWrapper.showControls()
                                 }
@@ -215,7 +194,7 @@ fun TopControls(
                     IconButton(
                         onClick = {
                             if (subtitleLoggedIn) {
-                                subtitleDialog.show()
+                                showSubtitles = true
                             } else {
                                 showLogin = true
                             }
@@ -384,6 +363,50 @@ private fun OpenSubtitlesLoginDialog(
         },
         dismissButton = {
             TextButton(onClick = { onDismiss(false) }, enabled = !loading) {
+                Text(stringResource(Res.string.cancel))
+            }
+        }
+    )
+}
+
+@Composable
+private fun SubtitleSelectDialog(
+    tracks: ImmutableList<SubtitleTrack>,
+    selected: SubtitleTrack?,
+    onSelect: (SubtitleTrack?) -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(Res.string.subtitles)) },
+        text = {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                (listOf<SubtitleTrack?>(null) + tracks).forEach { track ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .selectable(
+                                selected = track == selected,
+                                role = Role.RadioButton,
+                                onClick = {
+                                    onSelect(track)
+                                    onDismiss()
+                                }
+                            ),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(selected = track == selected, onClick = null)
+                        Text(
+                            text = track?.language ?: stringResource(Res.string.subtitles_off),
+                            modifier = Modifier.padding(start = 12.dp, top = 12.dp, bottom = 12.dp)
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
                 Text(stringResource(Res.string.cancel))
             }
         }
